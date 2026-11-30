@@ -99,6 +99,9 @@ class AuthController extends Controller
 
         // Utiliza o hash real quando a conta existe.
         // Caso contrario, utiliza um hash ficticio.
+        //
+        // Isso evita ignorar a verificacao de hash
+        // quando o e-mail nao esta cadastrado.
         $hashVerificacao = $user?->password
             ?? config('hashing.dummy_hash');
 
@@ -173,6 +176,9 @@ class AuthController extends Controller
      *
      * Utiliza UserResource para controlar os
      * atributos retornados ao cliente.
+     *
+     * Os tokens possuem expiracao individual,
+     * respeitando a configuracao do Sanctum.
      */
     private function responderAutenticacao(
         Request $request,
@@ -198,9 +204,21 @@ class AuthController extends Controller
             ], $status);
         }
 
-        // Compatibilidade com clientes da API.
+        // Obtem o prazo de validade dos tokens
+        // diretamente da configuracao do Sanctum.
+        $expiracao = (int) config('sanctum.expiration');
+
+        // Emite um Bearer Token com expiracao individual.
+        //
+        // O Sanctum armazena apenas o hash do segredo.
+        // O token em texto puro e retornado ao cliente
+        // somente no momento de sua emissao.
         $token = $user
-            ->createToken('auth_token')
+            ->createToken(
+                'auth_token',
+                ['*'],
+                now()->addMinutes($expiracao)
+            )
             ->plainTextToken;
 
         return response()->json([
