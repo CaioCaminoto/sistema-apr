@@ -3,13 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Apr extends Model
 {
-        /**
+    /**
      * Atributos permitidos para atribuicao em massa.
      */
-     protected $fillable = [
+    protected $fillable = [
         'cliente_id',
         'local',
         'atividade',
@@ -17,6 +19,7 @@ class Apr extends Model
         'responsavel_crea',
         'data_emissao',
     ];
+
     /**
      * Valores iniciais dos atributos do model.
      */
@@ -34,7 +37,7 @@ class Apr extends Model
     /**
      * Usuario proprietario da APR.
      */
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
@@ -42,7 +45,7 @@ class Apr extends Model
     /**
      * Cliente associado a APR.
      */
-    public function cliente()
+    public function cliente(): BelongsTo
     {
         return $this->belongsTo(Cliente::class);
     }
@@ -50,7 +53,7 @@ class Apr extends Model
     /**
      * Etapas registradas na APR.
      */
-    public function etapas()
+    public function etapas(): HasMany
     {
         return $this->hasMany(EtapaApr::class);
     }
@@ -58,7 +61,7 @@ class Apr extends Model
     /**
      * Executantes registrados na APR.
      */
-    public function executantes()
+    public function executantes(): HasMany
     {
         return $this->hasMany(ExecutanteApr::class);
     }

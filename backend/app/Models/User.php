@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
-use Laravel\Sanctum\HasApiTokens;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -17,10 +18,13 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasApiTokens;
 
-    // Perfis de acesso
+    // Perfis de acesso.
     public const ROLE_ALUNO = 'aluno';
     public const ROLE_ADMIN = 'admin';
 
+    /**
+     * Conversao dos tipos dos atributos.
+     */
     protected function casts(): array
     {
         return [
@@ -29,26 +33,34 @@ class User extends Authenticatable
         ];
     }
 
-    // Verifica se o usuário é administrador
+    /**
+     * Verifica se o usuario e administrador.
+     */
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;
     }
 
-    // Verifica se o usuário é aluno
+    /**
+     * Verifica se o usuario e aluno.
+     */
     public function isAluno(): bool
     {
         return $this->role === self::ROLE_ALUNO;
     }
 
-    // Relacionamento com as APRs
-    public function aprs()
+    /**
+     * APRs pertencentes ao usuario.
+     */
+    public function aprs(): HasMany
     {
         return $this->hasMany(Apr::class);
     }
 
-    // Relacionamento com os clientes
-    public function clientes()
+    /**
+     * Clientes pertencentes ao usuario.
+     */
+    public function clientes(): HasMany
     {
         return $this->hasMany(Cliente::class);
     }
