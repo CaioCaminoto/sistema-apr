@@ -320,6 +320,8 @@ class AprTransactionTest extends TestCase
             'Atualizado'
         );
 
+        $dados['versao'] = $apr['versao'];
+
         $this->simularFalha(
             EtapaApr::class,
 
@@ -361,6 +363,8 @@ class AprTransactionTest extends TestCase
             'Atualizado'
         );
 
+        $dados['versao'] = $apr['versao'];
+
         $this->simularFalha(
             ExecutanteApr::class,
 
@@ -398,6 +402,8 @@ class AprTransactionTest extends TestCase
             $clienteId,
             'Atualizado'
         );
+
+        $dados['versao'] = $apr['versao'];
 
         $this->patchJson(
             "/api/aprs/{$apr['id']}",

@@ -71,6 +71,40 @@ class UpdateAprRequest extends StoreAprRequest
 
         }
 
+        // A versao e obrigatoria em toda atualizacao.
+        //
+        // O limite respeita o tipo INTEGER do PostgreSQL.
+        $regras['versao'] = [
+            'bail',
+            'required',
+            'integer',
+            'min:1',
+            'max:2147483647',
+        ];
+
         return $regras;
+    }
+
+    /**
+     * Personaliza as mensagens de validacao.
+     */
+    public function messages(): array
+    {
+        return array_merge(
+            parent::messages(),
+            [
+                'versao.required' =>
+                    'Informe a versao atual da APR.',
+
+                'versao.integer' =>
+                    'A versao da APR deve ser um numero inteiro.',
+
+                'versao.min' =>
+                    'A versao da APR deve ser positiva.',
+
+                'versao.max' =>
+                    'A versao da APR ultrapassa o limite permitido.',
+            ]
+        );
     }
 }

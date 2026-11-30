@@ -110,8 +110,11 @@ class AprController extends Controller
     }
 
     /**
-     * Atualiza uma APR de forma atomica,
-     * protegendo contra operacoes concorrentes.
+     * Atualiza uma APR de forma atomica.
+     *
+     * Utiliza bloqueio pessimista para coordenar
+     * operacoes concorrentes e controle de versao
+     * para impedir sobrescritas desatualizadas.
      */
     public function update(
         UpdateAprRequest $request,
@@ -133,9 +136,36 @@ class AprController extends Controller
                 bloquear: true
             );
 
-            // Se um cliente foi informado, revalida
-            // sua existencia e propriedade dentro
-            // da transacao.
+            // Obtem a versao informada pelo cliente da API.
+            $versaoInformada = (int) $dados['versao'];
+
+            // Obtem a versao atual armazenada no banco.
+            $versaoAtual = (int) $apr->versao;
+
+            // Impede que uma edicao desatualizada
+            // sobrescreva alteracoes mais recentes.
+            if ($versaoInformada !== $versaoAtual) {
+
+                abort(
+                    409,
+                    'A APR foi modificada. Atualize os dados antes de continuar.'
+                );
+            }
+
+            // Impede ultrapassar o limite do INTEGER
+            // utilizado pelo PostgreSQL.
+            if ($versaoAtual >= 2147483647) {
+
+                abort(
+                    409,
+                    'O limite de versionamento da APR foi atingido.'
+                );
+            }
+
+            // Revalida e bloqueia o cliente informado.
+            //
+            // Preserva a protecao contra inconsistencias
+            // implementada na etapa anterior.
             if (array_key_exists('cliente_id', $dados)) {
 
                 $this->validarEBloquearCliente(
@@ -144,13 +174,20 @@ class AprController extends Controller
                 );
             }
 
-            // Atualiza somente os campos permitidos.
-            $apr->update(
+            // Preenche somente os campos autorizados.
+            $apr->fill(
                 Arr::only(
                     $dados,
                     self::CAMPOS_APR
                 )
             );
+
+            // A proxima versao e definida exclusivamente
+            // pelo servidor, nunca pelo usuario.
+            $apr->versao = $versaoAtual + 1;
+
+            // Salva os campos principais e a nova versao.
+            $apr->save();
 
             // Substitui as etapas somente quando enviadas.
             if (isset($dados['etapas'])) {

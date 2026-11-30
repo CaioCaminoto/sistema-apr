@@ -66,6 +66,7 @@ class AprAuthorizationTest extends TestCase
         Sanctum::actingAs($usuarioB);
 
         $resposta = $this->patchJson("/api/aprs/{$apr->id}", [
+            'versao' => $apr->versao,
             'local' => 'Local alterado indevidamente',
         ]);
 
@@ -221,6 +222,7 @@ class AprAuthorizationTest extends TestCase
         Sanctum::actingAs($usuario);
 
         $resposta = $this->patchJson("/api/aprs/{$apr->id}", [
+            'versao' => $apr->versao,
             'local' => 'Laboratório de Manutenção',
         ]);
 
@@ -323,6 +325,7 @@ class AprAuthorizationTest extends TestCase
 
         // Tentamos associar a APR ao cliente de outro usuário.
         $response = $this->putJson("/api/aprs/{$apr->id}", [
+            'versao' => $apr->versao,
             'cliente_id' => $clienteB->id,
         ]);
 

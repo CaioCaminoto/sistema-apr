@@ -127,6 +127,7 @@ class AprCamposOpcionaisTest extends TestCase
         Sanctum::actingAs($usuario);
 
         $resposta = $this->patchJson("/api/aprs/{$apr->id}", [
+            'versao' => $apr->versao,
             'responsavel_crea' => null,
         ]);
 

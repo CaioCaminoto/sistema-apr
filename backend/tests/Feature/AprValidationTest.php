@@ -288,6 +288,7 @@ class AprValidationTest extends TestCase
         $apr = $this->criarApr();
 
         $this->patchJson("/api/aprs/{$apr['id']}", [
+            'versao' => $apr['versao'],
             'local' => 'Local atualizado',
         ])
             ->assertOk()
@@ -314,6 +315,7 @@ class AprValidationTest extends TestCase
         $apr = $this->criarApr();
 
         $this->patchJson("/api/aprs/{$apr['id']}", [
+            'versao' => $apr['versao'],
             'local' => 'Local alterado',
             'etapas' => [],
         ])
@@ -349,6 +351,7 @@ class AprValidationTest extends TestCase
         Sanctum::actingAs($outroUsuario);
 
         $this->patchJson("/api/aprs/{$apr['id']}", [
+            'versao' => $apr['versao'],
             'local' => '',
             'cliente_id' => 'invalido',
         ])->assertNotFound();
@@ -372,6 +375,7 @@ class AprValidationTest extends TestCase
             ->assertNotFound();
 
         $this->patchJson('/api/aprs/invalido', [
+            'versao' => 1,
             'local' => 'Local de teste',
         ])->assertNotFound();
 

@@ -194,6 +194,7 @@ class AprClientConsistencyTest extends TestCase
         $response = $this->patchJson(
             "/api/aprs/{$aprId}",
             [
+                'versao' => 1,
                 'cliente_id' => $novoCliente->id,
                 'local' => 'Local Alterado',
             ]
@@ -205,12 +206,13 @@ class AprClientConsistencyTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['cliente_id']);
 
-        // Preserva o cliente e os dados originais.
+        // Preserva o cliente, os dados e a versao originais.
         $this->assertDatabaseHas('aprs', [
             'id' => $aprId,
             'user_id' => $usuario->id,
             'cliente_id' => $clienteOriginal->id,
             'local' => 'Setor de Teste',
+            'versao' => 1,
         ]);
 
         $this->assertDatabaseMissing('clientes', [
