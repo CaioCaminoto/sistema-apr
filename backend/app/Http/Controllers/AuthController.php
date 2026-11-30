@@ -74,6 +74,10 @@ class AuthController extends Controller
 
     /**
      * Autentica um usuario existente.
+     *
+     * Atualiza automaticamente hashes desatualizados,
+     * preservando a integridade das senhas durante
+     * operacoes concorrentes.
      */
     public function login(
         LoginRequest $request
@@ -104,6 +108,48 @@ class AuthController extends Controller
                     'E-mail ou senha incorretos.',
                 ],
             ]);
+        }
+
+        // Preserva o hash utilizado na verificacao.
+        $hashOriginal = $user->password;
+
+        // Verifica se o hash precisa ser atualizado.
+        if (Hash::needsRehash($hashOriginal)) {
+
+            // Gera um novo hash utilizando
+            // a configuracao atual da aplicacao.
+            $novoHash = Hash::make(
+                $dados['password']
+            );
+
+            // Atualizacao condicional e atomica.
+            //
+            // Impede sobrescrever uma senha modificada
+            // por outra operacao concorrente.
+            //
+            // A atualizacao somente ocorre quando
+            // o hash armazenado permanece igual
+            // ao hash previamente verificado.
+            $registrosAtualizados = User::query()
+                ->whereKey($user->id)
+                ->where('password', $hashOriginal)
+                ->update([
+                    'password' => $novoHash,
+                ]);
+
+            // Caso outra operacao tenha modificado
+            // o hash, interrompe esta autenticacao.
+            if ($registrosAtualizados !== 1) {
+
+                throw ValidationException::withMessages([
+                    'email' => [
+                        'E-mail ou senha incorretos.',
+                    ],
+                ]);
+            }
+
+            // Atualiza os dados do model em memoria.
+            $user->refresh();
         }
 
         return $this->responderAutenticacao(
