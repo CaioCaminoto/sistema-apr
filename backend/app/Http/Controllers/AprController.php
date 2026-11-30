@@ -48,7 +48,7 @@ class AprController extends Controller
     }
 
     /**
-     * Cria uma nova APR.
+     * Cria uma nova APR de forma atomica.
      */
     public function store(StoreAprRequest $request): JsonResponse
     {
@@ -56,7 +56,6 @@ class AprController extends Controller
 
         $apr = DB::transaction(function () use ($dados, $request) {
 
-            // Seleciona somente os campos permitidos.
             $dadosApr = Arr::only(
                 $dados,
                 self::CAMPOS_APR
@@ -80,13 +79,11 @@ class AprController extends Controller
                 $dados['executantes']
             );
 
-            return $apr;
+            // Carrega os relacionamentos antes do commit.
+            return $apr->load(self::RELACIONAMENTOS);
         });
 
-        return response()->json(
-            $apr->load(self::RELACIONAMENTOS),
-            201
-        );
+        return response()->json($apr, 201);
     }
 
     /**
@@ -105,18 +102,28 @@ class AprController extends Controller
     }
 
     /**
-     * Atualiza uma APR existente.
+     * Atualiza uma APR de forma atomica,
+     * protegendo contra operacoes concorrentes.
      */
     public function update(
         UpdateAprRequest $request,
         string $id
     ): JsonResponse {
 
-        $apr = $this->buscarApr($request, $id);
-
         $dados = $request->validated();
 
-        DB::transaction(function () use ($apr, $dados) {
+        $apr = DB::transaction(function () use (
+            $request,
+            $id,
+            $dados
+        ) {
+
+            // Busca e bloqueia a APR dentro da transacao.
+            $apr = $this->buscarApr(
+                $request,
+                $id,
+                bloquear: true
+            );
 
             // Atualiza somente os campos permitidos.
             $apr->update(
@@ -147,24 +154,35 @@ class AprController extends Controller
                     $dados['executantes']
                 );
             }
+
+            // Carrega os dados antes de liberar o bloqueio.
+            return $apr->load(self::RELACIONAMENTOS);
         });
 
-        return response()->json(
-            $apr->load(self::RELACIONAMENTOS)
-        );
+        return response()->json($apr);
     }
 
     /**
-     * Exclui uma APR pertencente ao usuario.
+     * Exclui uma APR de forma atomica,
+     * coordenando atualizacoes e exclusoes concorrentes.
      */
     public function destroy(
         Request $request,
         string $id
     ): JsonResponse {
 
-        $apr = $this->buscarApr($request, $id);
+        DB::transaction(function () use ($request, $id) {
 
-        $apr->delete();
+            // Bloqueia a APR antes da exclusao.
+            $apr = $this->buscarApr(
+                $request,
+                $id,
+                bloquear: true
+            );
+
+            // O banco remove os dependentes em cascata.
+            $apr->delete();
+        });
 
         return response()->json([
             'mensagem' => 'APR excluída com sucesso.',
@@ -173,10 +191,14 @@ class AprController extends Controller
 
     /**
      * Localiza uma APR pertencente ao usuario autenticado.
+     *
+     * O bloqueio deve ser utilizado exclusivamente
+     * dentro de uma transacao.
      */
     private function buscarApr(
         Request $request,
-        string $id
+        string $id,
+        bool $bloquear = false
     ): Apr {
 
         $idValidado = filter_var(
@@ -191,13 +213,20 @@ class AprController extends Controller
 
         // Impede consultas com identificadores invalidos.
         if ($idValidado === false) {
+
             abort(404, 'APR nao encontrada.');
         }
 
-        // Impede o acesso a APRs de outros usuarios.
-        return $request->user()
-            ->aprs()
-            ->findOrFail($idValidado);
+        // Restringe a consulta ao usuario autenticado.
+        $consulta = $request->user()->aprs();
+
+        // Aplica o bloqueio somente quando necessario.
+        if ($bloquear) {
+
+            $consulta->lockForUpdate();
+        }
+
+        return $consulta->findOrFail($idValidado);
     }
 
     /**
