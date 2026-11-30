@@ -69,8 +69,11 @@ class StoreAprRequest extends FormRequest
             ],
 
             'data_emissao' => [
+                'bail',
                 'required',
+                'string',
                 'date_format:Y-m-d',
+                'not_regex:/\A0000-/',
             ],
 
             // ==========================================
@@ -232,8 +235,14 @@ class StoreAprRequest extends FormRequest
             'data_emissao.required' =>
                 'Informe a data de emissao.',
 
+            'data_emissao.string' =>
+                'A data de emissao deve ser um texto.',
+
             'data_emissao.date_format' =>
                 'A data deve estar no formato AAAA-MM-DD.',
+
+            'data_emissao.not_regex' =>
+                'O ano da data de emissao deve ser maior que zero.',
 
             'etapas.required' =>
                 'Adicione pelo menos uma etapa.',
