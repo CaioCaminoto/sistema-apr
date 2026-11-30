@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use DateTimeImmutable;
+use Illuminate\Support\Facades\Route;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -122,5 +124,114 @@ class ApiCacheSecurityTest extends TestCase
             ->assertUnauthorized();
 
         $this->assertRespostaSemCache($response);
+    }
+
+        /**
+     * Garante que a API remova validadores de cache
+     * definidos anteriormente na resposta.
+     */
+    public function test_api_remove_validadores_de_cache(): void
+    {
+        Route::get('/api/teste-validadores-cache', function () {
+
+            return response()
+                ->json([
+                    'mensagem' => 'Resposta de teste.',
+                ])
+                ->setEtag('versao-teste')
+                ->setLastModified(
+                    new DateTimeImmutable('2026-01-01T00:00:00Z')
+                )
+                ->setPublic()
+                ->setMaxAge(600);
+        });
+
+        $response = $this->getJson(
+            '/api/teste-validadores-cache'
+        );
+
+        $response
+            ->assertOk()
+            ->assertHeaderMissing('ETag')
+            ->assertHeaderMissing('Last-Modified');
+
+        $this->assertRespostaSemCache($response);
+
+        $this->assertFalse(
+            $response->baseResponse->headers
+                ->hasCacheControlDirective('max-age')
+        );
+    }
+
+        /**
+     * Impede o armazenamento da resposta
+     * utilizada para inicializar a sessao.
+     */
+    public function test_endpoint_csrf_nao_permite_cache(): void
+    {
+        $response = $this->getJson(
+            '/sanctum/csrf-cookie'
+        );
+
+        $response
+            ->assertNoContent()
+            ->assertCookie(config('session.cookie'))
+            ->assertCookie('XSRF-TOKEN')
+            ->assertHeaderMissing('ETag')
+            ->assertHeaderMissing('Last-Modified');
+
+        $this->assertRespostaSemCache($response);
+    }
+
+        /**
+     * Garante que a politica de cache da API
+     * nao interfira nas demais rotas.
+     */
+    public function test_preserva_cache_fora_da_api(): void
+    {
+        Route::get('/teste-cache-web', function () {
+
+            return response(
+                'Conteudo publico de teste.'
+            )
+                ->setEtag('versao-publica')
+                ->setLastModified(
+                    new DateTimeImmutable('2026-01-01T00:00:00Z')
+                )
+                ->setPublic()
+                ->setMaxAge(600);
+        });
+
+        $response = $this->get(
+            '/teste-cache-web'
+        );
+
+        $response
+            ->assertOk()
+            ->assertHeader(
+                'ETag',
+                '"versao-publica"'
+            )
+            ->assertHeader(
+                'Last-Modified',
+                'Thu, 01 Jan 2026 00:00:00 GMT'
+            );
+
+        $headers = $response->baseResponse->headers;
+
+        $this->assertTrue(
+            $headers->hasCacheControlDirective('public')
+        );
+
+        $this->assertFalse(
+            $headers->hasCacheControlDirective('no-store')
+        );
+
+        $this->assertSame(
+            '600',
+            (string) $headers->getCacheControlDirective(
+                'max-age'
+            )
+        );
     }
 }
