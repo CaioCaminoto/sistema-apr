@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\LimitApiRequestSize;
+use Illuminate\Http\Middleware\ValidatePostSize;
 use App\Http\Middleware\PreventApiCache;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Foundation\Application;
@@ -27,10 +29,20 @@ return Application::configure(basePath: dirname(__DIR__))
     // CONFIGURACAO DOS MIDDLEWARES
     // ==========================================
 
-    ->withMiddleware(function (Middleware $middleware): void {
+        ->withMiddleware(function (Middleware $middleware): void {
 
         // Protege as respostas da API contra cache HTTP.
         $middleware->prepend(PreventApiCache::class);
+
+        // Preserva a validacao nativa do PHP e adiciona
+        // o limite personalizado antes da normalizacao.
+        $middleware->replace(
+            ValidatePostSize::class,
+            [
+                ValidatePostSize::class,
+                LimitApiRequestSize::class,
+            ]
+        );
 
         // Habilita a autenticacao por sessao via Sanctum.
         $middleware->statefulApi();
