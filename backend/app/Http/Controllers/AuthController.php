@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
+use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
@@ -18,8 +19,10 @@ class AuthController extends Controller
     /**
      * Realiza o cadastro de um novo usuario.
      */
-    public function register(RegisterRequest $request): JsonResponse
-    {
+    public function register(
+        RegisterRequest $request
+    ): JsonResponse {
+
         $dados = $request->validated();
 
         $user = new User([
@@ -34,6 +37,7 @@ class AuthController extends Controller
         try {
 
             DB::transaction(function () use ($user) {
+
                 $user->save();
             });
 
@@ -49,6 +53,7 @@ class AuthController extends Controller
                 ->exists();
 
             if ($emailExistente) {
+
                 throw ValidationException::withMessages([
                     'email' => [
                         'Este e-mail ja esta cadastrado.',
@@ -70,8 +75,10 @@ class AuthController extends Controller
     /**
      * Autentica um usuario existente.
      */
-    public function login(LoginRequest $request): JsonResponse
-    {
+    public function login(
+        LoginRequest $request
+    ): JsonResponse {
+
         $dados = $request->validated();
 
         // Permite localizar contas antigas,
@@ -91,6 +98,7 @@ class AuthController extends Controller
                 $user->password
             )
         ) {
+
             throw ValidationException::withMessages([
                 'email' => [
                     'E-mail ou senha incorretos.',
@@ -106,12 +114,19 @@ class AuthController extends Controller
 
     /**
      * Autenticacao por sessao ou Bearer Token.
+     *
+     * Utiliza UserResource para controlar os
+     * atributos retornados ao cliente.
      */
     private function responderAutenticacao(
         Request $request,
         User $user,
         int $status = 200
     ): JsonResponse {
+
+        // Filtra os dados autorizados do usuario.
+        $dadosUsuario = (new UserResource($user))
+            ->resolve($request);
 
         // Autenticacao do Front-End por sessao.
         if ($request->hasSession()) {
@@ -122,7 +137,7 @@ class AuthController extends Controller
             $request->session()->regenerate();
 
             return response()->json([
-                'user' => $user,
+                'user' => $dadosUsuario,
                 'tipo_autenticacao' => 'session',
             ], $status);
         }
@@ -133,7 +148,7 @@ class AuthController extends Controller
             ->plainTextToken;
 
         return response()->json([
-            'user' => $user,
+            'user' => $dadosUsuario,
             'token' => $token,
             'tipo_autenticacao' => 'bearer',
         ], $status);
@@ -142,13 +157,16 @@ class AuthController extends Controller
     /**
      * Encerra a autenticacao do usuario.
      */
-    public function logout(Request $request): JsonResponse
-    {
+    public function logout(
+        Request $request
+    ): JsonResponse {
+
         // Encerra a autenticacao por sessao.
         if (
             $request->hasSession()
             && Auth::guard('web')->check()
         ) {
+
             Auth::guard('web')->logout();
 
             $request->session()->invalidate();
@@ -161,7 +179,9 @@ class AuthController extends Controller
         }
 
         // Encerra a autenticacao por Bearer Token.
-        $request->user()->currentAccessToken()->delete();
+        $request->user()
+            ->currentAccessToken()
+            ->delete();
 
         return response()->json([
             'mensagem' => 'Logout realizado com sucesso.',

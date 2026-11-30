@@ -26,12 +26,14 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Configura os limites de requisicoes
-     * para proteger a autenticacao.
+     * Configura os limites de requisicoes da API.
      */
     private function configurarRateLimiting(): void
     {
-        // Protecao contra tentativas excessivas de login.
+        // ==========================================
+        // PROTECAO DO LOGIN
+        // ==========================================
+
         RateLimiter::for('login', function (Request $request) {
 
             $email = $request->input('email');
@@ -74,7 +76,10 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
-        // Protecao contra cadastros excessivos.
+        // ==========================================
+        // PROTECAO DO CADASTRO
+        // ==========================================
+
         RateLimiter::for('register', function (Request $request) {
 
             $ip = $request->ip() ?? 'desconhecido';
@@ -90,5 +95,66 @@ class AppServiceProvider extends ServiceProvider
                     ], 429, $headers);
                 });
         });
+
+        // ==========================================
+        // PROTECAO DAS ROTAS AUTENTICADAS
+        // ==========================================
+
+        RateLimiter::for(
+            'api-authenticated',
+            function (Request $request) {
+
+                $usuario = $request->user();
+
+                // Identifica individualmente cada usuario.
+                $identificador = $usuario
+                    ? 'user:' . $usuario->getAuthIdentifier()
+                    : 'ip:' . ($request->ip() ?? 'desconhecido');
+
+                // Consultas nao alteram registros.
+                $consulta = in_array(
+                    $request->method(),
+                    ['GET', 'HEAD'],
+                    true
+                );
+
+                // ==========================================
+                // LIMITE DE CONSULTAS
+                // ==========================================
+
+                if ($consulta) {
+
+                    return Limit::perMinute(120)
+                        ->by(
+                            'api-read:' . $identificador
+                        )
+                        ->response(function (
+                            Request $request,
+                            array $headers
+                        ) {
+                            return response()->json([
+                                'message' => 'Limite de consultas atingido. Aguarde antes de tentar novamente.',
+                            ], 429, $headers);
+                        });
+                }
+
+                // ==========================================
+                // LIMITE DE GRAVACOES
+                // ==========================================
+
+                return Limit::perMinute(30)
+                    ->by(
+                        'api-write:' . $identificador
+                    )
+                    ->response(function (
+                        Request $request,
+                        array $headers
+                    ) {
+                        return response()->json([
+                            'message' => 'Limite de operacoes atingido. Aguarde antes de tentar novamente.',
+                        ], 429, $headers);
+                    });
+            }
+        );
     }
 }

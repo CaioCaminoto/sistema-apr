@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\PreventApiCache;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -11,6 +12,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
 
+    // ==========================================
+    // CONFIGURACAO DAS ROTAS
+    // ==========================================
+
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
@@ -18,7 +23,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
 
+    // ==========================================
+    // CONFIGURACAO DOS MIDDLEWARES
+    // ==========================================
+
     ->withMiddleware(function (Middleware $middleware): void {
+
+        // Protege as respostas da API contra cache HTTP.
+        $middleware->prepend(PreventApiCache::class);
 
         // Habilita a autenticacao por sessao via Sanctum.
         $middleware->statefulApi();
@@ -29,6 +41,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
     })
+
+    // ==========================================
+    // TRATAMENTO SEGURO DE EXCECOES
+    // ==========================================
 
     ->withExceptions(function (Exceptions $exceptions): void {
 
