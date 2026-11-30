@@ -82,12 +82,9 @@ class AuthController extends Controller
     /**
      * Autentica um usuario existente.
      *
-     * Reduz diferencas de tempo na verificacao
-     * de credenciais invalidas.
-     *
-     * Atualiza automaticamente hashes desatualizados,
-     * preservando a integridade das senhas durante
-     * operacoes concorrentes.
+     * Mitiga Timing Attacks, atualiza hashes
+     * desatualizados e protege a autenticacao
+     * contra alteracoes concorrentes de senha.
      */
     public function login(
         LoginRequest $request
@@ -106,9 +103,6 @@ class AuthController extends Controller
 
         // Utiliza o hash real quando a conta existe.
         // Caso contrario, utiliza um hash ficticio.
-        //
-        // Isso evita ignorar a verificacao de hash
-        // quando o e-mail nao esta cadastrado.
         $hashVerificacao = $user?->password
             ?? config('hashing.dummy_hash');
 
@@ -131,37 +125,52 @@ class AuthController extends Controller
         }
 
         // Valida a configuracao de expiracao
-        // antes de atualizar a senha ou emitir tokens.
+        // antes de modificar senhas ou emitir tokens.
         $expiracao = $this->obterExpiracaoToken(
             $request
         );
 
-        // Preserva o hash utilizado na verificacao.
-        $hashOriginal = $user->password;
+        // Preserva exatamente o hash utilizado
+        // durante a verificacao das credenciais.
+        $hashOriginal = $hashVerificacao;
 
-        // Verifica se o hash precisa ser atualizado.
+        $novoHash = null;
+
+        // Prepara o novo hash antes da transacao.
+        //
+        // Evita manter o registro bloqueado durante
+        // uma operacao criptografica custosa.
         if (Hash::needsRehash($hashOriginal)) {
 
-            // Gera um novo hash utilizando
-            // a configuracao atual da aplicacao.
             $novoHash = Hash::make(
                 $dados['password']
             );
+        }
 
-            // Atualizacao condicional e atomica.
-            //
-            // Impede sobrescrever uma senha modificada
-            // por outra operacao concorrente.
-            $registrosAtualizados = User::query()
+        // Protege a verificacao final e a conclusao
+        // da autenticacao dentro de uma transacao.
+        return DB::transaction(function () use (
+            $request,
+            $user,
+            $hashOriginal,
+            $novoHash,
+            $expiracao
+        ): JsonResponse {
+
+            // Consulta novamente o usuario e bloqueia
+            // seu registro contra escritas concorrentes.
+            $usuarioBloqueado = User::query()
                 ->whereKey($user->id)
-                ->where('password', $hashOriginal)
-                ->update([
-                    'password' => $novoHash,
-                ]);
+                ->lockForUpdate()
+                ->first();
 
-            // Caso outra operacao tenha modificado
-            // o hash, interrompe esta autenticacao.
-            if ($registrosAtualizados !== 1) {
+            // Interrompe a autenticacao caso o usuario
+            // tenha sido removido ou sua senha alterada
+            // depois da verificacao inicial.
+            if (
+                !$usuarioBloqueado
+                || $usuarioBloqueado->password !== $hashOriginal
+            ) {
 
                 throw ValidationException::withMessages([
                     'email' => [
@@ -170,15 +179,40 @@ class AuthController extends Controller
                 ]);
             }
 
-            // Atualiza os dados do model em memoria.
-            $user->refresh();
-        }
+            // Atualiza o hash somente quando necessario.
+            if ($novoHash !== null) {
 
-        return $this->responderAutenticacao(
-            $request,
-            $user,
-            $expiracao
-        );
+                // Preserva a atualizacao condicional
+                // como uma camada adicional de protecao.
+                $registrosAtualizados = User::query()
+                    ->whereKey($usuarioBloqueado->id)
+                    ->where('password', $hashOriginal)
+                    ->update([
+                        'password' => $novoHash,
+                    ]);
+
+                if ($registrosAtualizados !== 1) {
+
+                    throw ValidationException::withMessages([
+                        'email' => [
+                            'E-mail ou senha incorretos.',
+                        ],
+                    ]);
+                }
+
+                // Atualiza os dados do model em memoria.
+                $usuarioBloqueado->refresh();
+            }
+
+            // Conclui a autenticacao utilizando os dados
+            // atualizados do usuario e mantendo o bloqueio
+            // ate o encerramento da transacao.
+            return $this->responderAutenticacao(
+                $request,
+                $usuarioBloqueado,
+                $expiracao
+            );
+        });
     }
 
     /**
@@ -204,9 +238,6 @@ class AuthController extends Controller
         $expiracao = config('sanctum.expiration');
 
         // Aplica o principio Fail Closed.
-        //
-        // Nenhum token deve ser emitido quando
-        // a configuracao de expiracao for invalida.
         if (
             !is_int($expiracao)
             || $expiracao <= 0

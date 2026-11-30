@@ -36,13 +36,18 @@ class PasswordRehashConcurrencyTest extends TestCase
      */
     public function test_rehash_nao_sobrescreve_senha_alterada(): void
     {
+        // Preserva o hasher real antes da simulacao.
+        $hasher = Hash::driver('bcrypt');
+
         // Cria um usuario no banco isolado de testes.
         $user = User::factory()->create([
-            'password' => Hash::make(self::SENHA_ANTIGA),
+            'password' => $hasher->make(
+                self::SENHA_ANTIGA
+            ),
         ]);
 
         // Simula um hash legado.
-        $hashAntigo = Hash::make(
+        $hashAntigo = $hasher->make(
             self::SENHA_ANTIGA,
             ['rounds' => 4]
         );
@@ -55,56 +60,67 @@ class PasswordRehashConcurrencyTest extends TestCase
 
         $user->refresh();
 
+        // Confirma que o hash precisa ser atualizado.
         $this->assertTrue(
-            Hash::needsRehash($user->password)
+            $hasher->needsRehash($user->password)
         );
 
         // Prepara uma nova senha.
-        $hashNovaSenha = Hash::make(
+        $hashNovaSenha = $hasher->make(
             self::SENHA_NOVA
         );
 
         $alteracaoSimulada = false;
 
-        // Intercepta a atualizacao antes de sua execucao.
-        DB::connection()->beforeExecuting(
-            function (string $sql) use (
-                $user,
-                $hashNovaSenha,
-                &$alteracaoSimulada
-            ): void {
+        // Preserva a verificacao criptografica real.
+        Hash::shouldReceive('check')
+            ->andReturnUsing(
+                fn ($senha, $hash) =>
+                    $hasher->check($senha, $hash)
+            )
+            ->byDefault();
 
-                // Impede que a simulacao ocorra novamente.
-                if ($alteracaoSimulada) {
-                    return;
+        // Preserva a verificacao real de rehash.
+        Hash::shouldReceive('needsRehash')
+            ->andReturnUsing(
+                fn ($hash) =>
+                    $hasher->needsRehash($hash)
+            )
+            ->byDefault();
+
+        // Intercepta a geracao do novo hash.
+        //
+        // A simulacao ocorre antes da transacao
+        // iniciada pelo AuthController.
+        Hash::shouldReceive('make')
+            ->once()
+            ->with(self::SENHA_ANTIGA)
+            ->andReturnUsing(
+                function ($senha) use (
+                    $hasher,
+                    $user,
+                    $hashNovaSenha,
+                    &$alteracaoSimulada
+                ): string {
+
+                    // Gera o hash real da senha antiga.
+                    $hashRecalculado = $hasher->make(
+                        $senha
+                    );
+
+                    // Simula outra operacao alterando
+                    // a senha antes do bloqueio do usuario.
+                    DB::table('users')
+                        ->where('id', $user->id)
+                        ->update([
+                            'password' => $hashNovaSenha,
+                        ]);
+
+                    $alteracaoSimulada = true;
+
+                    return $hashRecalculado;
                 }
-
-                $atualizacaoUsuario = preg_match(
-                    '/^\s*update\s+["`]?users["`]?\s+set\b/i',
-                    $sql
-                );
-
-                if (
-                    !$atualizacaoUsuario ||
-                    !str_contains(
-                        strtolower($sql),
-                        'password'
-                    )
-                ) {
-                    return;
-                }
-
-                $alteracaoSimulada = true;
-
-                // Simula outra operacao alterando a senha
-                // antes da conclusao do rehash.
-                DB::table('users')
-                    ->where('id', $user->id)
-                    ->update([
-                        'password' => $hashNovaSenha,
-                    ]);
-            }
-        );
+            );
 
         // Tenta autenticar utilizando a senha antiga.
         $response = $this->postJson('/api/login', [
@@ -112,8 +128,10 @@ class PasswordRehashConcurrencyTest extends TestCase
             'password' => self::SENHA_ANTIGA,
         ]);
 
-        // Confirma que o conflito realmente foi simulado.
-        $this->assertTrue($alteracaoSimulada);
+        // Confirma que o conflito foi simulado.
+        $this->assertTrue(
+            $alteracaoSimulada
+        );
 
         // A autenticacao deve ser interrompida.
         $response
@@ -131,15 +149,15 @@ class PasswordRehashConcurrencyTest extends TestCase
 
         // A nova senha continua valida.
         $this->assertTrue(
-            Hash::check(
+            $hasher->check(
                 self::SENHA_NOVA,
                 $user->password
             )
         );
 
-        // A senha anterior nao deve ser mais valida.
+        // A senha anterior nao deve mais ser valida.
         $this->assertFalse(
-            Hash::check(
+            $hasher->check(
                 self::SENHA_ANTIGA,
                 $user->password
             )
