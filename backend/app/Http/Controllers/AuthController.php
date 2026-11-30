@@ -25,6 +25,12 @@ class AuthController extends Controller
 
         $dados = $request->validated();
 
+        // Valida a configuracao antes de criar
+        // uma conta que depende da emissao de token.
+        $expiracao = $this->obterExpiracaoToken(
+            $request
+        );
+
         $user = new User([
             'name' => $dados['name'],
             'email' => $dados['email'],
@@ -68,6 +74,7 @@ class AuthController extends Controller
         return $this->responderAutenticacao(
             $request,
             $user,
+            $expiracao,
             201
         );
     }
@@ -123,6 +130,12 @@ class AuthController extends Controller
             ]);
         }
 
+        // Valida a configuracao de expiracao
+        // antes de atualizar a senha ou emitir tokens.
+        $expiracao = $this->obterExpiracaoToken(
+            $request
+        );
+
         // Preserva o hash utilizado na verificacao.
         $hashOriginal = $user->password;
 
@@ -139,10 +152,6 @@ class AuthController extends Controller
             //
             // Impede sobrescrever uma senha modificada
             // por outra operacao concorrente.
-            //
-            // A atualizacao somente ocorre quando
-            // o hash armazenado permanece igual
-            // ao hash previamente verificado.
             $registrosAtualizados = User::query()
                 ->whereKey($user->id)
                 ->where('password', $hashOriginal)
@@ -167,8 +176,49 @@ class AuthController extends Controller
 
         return $this->responderAutenticacao(
             $request,
-            $user
+            $user,
+            $expiracao
         );
+    }
+
+    /**
+     * Valida a configuracao de expiracao dos tokens.
+     *
+     * A autenticacao por sessao nao depende
+     * da expiracao dos Bearer Tokens.
+     *
+     * Retorna null exclusivamente para autenticacao
+     * por sessao.
+     */
+    private function obterExpiracaoToken(
+        Request $request
+    ): ?int {
+
+        // Preserva a autenticacao por sessao.
+        if ($request->hasSession()) {
+
+            return null;
+        }
+
+        // Obtem a configuracao do Sanctum.
+        $expiracao = config('sanctum.expiration');
+
+        // Aplica o principio Fail Closed.
+        //
+        // Nenhum token deve ser emitido quando
+        // a configuracao de expiracao for invalida.
+        if (
+            !is_int($expiracao)
+            || $expiracao <= 0
+        ) {
+
+            abort(
+                503,
+                'Servico de autenticacao temporariamente indisponivel.'
+            );
+        }
+
+        return $expiracao;
     }
 
     /**
@@ -177,12 +227,12 @@ class AuthController extends Controller
      * Utiliza UserResource para controlar os
      * atributos retornados ao cliente.
      *
-     * Os tokens possuem expiracao individual,
-     * respeitando a configuracao do Sanctum.
+     * Recebe a expiracao previamente validada.
      */
     private function responderAutenticacao(
         Request $request,
         User $user,
+        ?int $expiracao,
         int $status = 200
     ): JsonResponse {
 
@@ -190,8 +240,8 @@ class AuthController extends Controller
         $dadosUsuario = (new UserResource($user))
             ->resolve($request);
 
-        // Autenticacao do Front-End por sessao.
-        if ($request->hasSession()) {
+        // O valor null representa autenticacao por sessao.
+        if ($expiracao === null) {
 
             Auth::guard('web')->login($user);
 
@@ -204,11 +254,9 @@ class AuthController extends Controller
             ], $status);
         }
 
-        // Obtem o prazo de validade dos tokens
-        // diretamente da configuracao do Sanctum.
-        $expiracao = (int) config('sanctum.expiration');
-
         // Emite um Bearer Token com expiracao individual.
+        //
+        // A expiracao ja foi validada anteriormente.
         //
         // O Sanctum armazena apenas o hash do segredo.
         // O token em texto puro e retornado ao cliente
