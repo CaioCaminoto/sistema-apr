@@ -75,6 +75,9 @@ class AuthController extends Controller
     /**
      * Autentica um usuario existente.
      *
+     * Reduz diferencas de tempo na verificacao
+     * de credenciais invalidas.
+     *
      * Atualiza automaticamente hashes desatualizados,
      * preservando a integridade das senhas durante
      * operacoes concorrentes.
@@ -94,14 +97,21 @@ class AuthController extends Controller
             )
             ->first();
 
-        // Verifica as credenciais.
-        if (
-            !$user ||
-            !Hash::check(
-                $dados['password'],
-                $user->password
-            )
-        ) {
+        // Utiliza o hash real quando a conta existe.
+        // Caso contrario, utiliza um hash ficticio.
+        $hashVerificacao = $user?->password
+            ?? config('hashing.dummy_hash');
+
+        // Executa a verificacao independentemente
+        // da existencia do usuario.
+        $senhaValida = Hash::check(
+            $dados['password'],
+            $hashVerificacao
+        );
+
+        // O hash ficticio nunca pode autenticar
+        // uma conta inexistente.
+        if (!$user || !$senhaValida) {
 
             throw ValidationException::withMessages([
                 'email' => [

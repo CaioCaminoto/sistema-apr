@@ -23,6 +23,7 @@
         <env name="APP_ENV" value="testing" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="AUTH_DUMMY_HASH" value="$2y$04$8boabJxy6MYruQazu2c2iehRJoZwFrAn2SPfDy3cvPJj66GmUIgwK" force="true"/>
 
         <!-- Banco de dados isolado para testes -->
         <env name="DB_CONNECTION" value="sqlite" force="true"/>
