@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\InteiroSemCoercao;
+
 class UpdateAprRequest extends StoreAprRequest
 {
     /**
@@ -77,11 +79,12 @@ class UpdateAprRequest extends StoreAprRequest
         $regras['versao'] = [
             'bail',
             'required',
+            new InteiroSemCoercao(),
             'integer',
             'min:1',
             'max:2147483647',
         ];
-
+        
         return $regras;
     }
 

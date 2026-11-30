@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\InteiroSemCoercao;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -34,6 +35,7 @@ class StoreAprRequest extends FormRequest
             'cliente_id' => [
                 'bail',
                 'required',
+                new InteiroSemCoercao(),
                 'integer',
                 'min:1',
                 Rule::exists('clientes', 'id')
@@ -95,7 +97,9 @@ class StoreAprRequest extends FormRequest
             ],
 
             'etapas.*.numero_etapa' => [
+                'bail',
                 'nullable',
+                new InteiroSemCoercao(),
                 'integer',
                 'min:1',
                 'max:2147483647',
