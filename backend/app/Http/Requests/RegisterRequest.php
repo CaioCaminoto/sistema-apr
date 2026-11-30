@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 
 class RegisterRequest extends FormRequest
@@ -12,6 +13,20 @@ class RegisterRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    /**
+     * Normaliza o e-mail antes da validacao.
+     */
+    protected function prepareForValidation(): void
+    {
+        $email = $this->input('email');
+
+        if (is_string($email)) {
+            $this->merge([
+                'email' => strtolower(trim($email, ' ')),
+            ]);
+        }
     }
 
     /**
@@ -35,7 +50,20 @@ class RegisterRequest extends FormRequest
                 'string',
                 'email',
                 'max:255',
-                'unique:users,email',
+
+                function ($attribute, $value, $fail) {
+
+                    $emailExistente = User::query()
+                        ->whereRaw(
+                            'LOWER(TRIM(email)) = LOWER(TRIM(?))',
+                            [$value]
+                        )
+                        ->exists();
+
+                    if ($emailExistente) {
+                        $fail('Este e-mail ja esta cadastrado.');
+                    }
+                },
             ],
 
             'password' => [
@@ -47,7 +75,6 @@ class RegisterRequest extends FormRequest
 
                 function ($attribute, $value, $fail) {
 
-                    // Impede caracteres nulos na senha.
                     if (str_contains($value, "\0")) {
                         $fail(
                             'A senha possui caracteres invalidos.'
@@ -56,7 +83,6 @@ class RegisterRequest extends FormRequest
                         return;
                     }
 
-                    // Respeita o limite de bytes do bcrypt.
                     if (
                         config('hashing.driver', 'bcrypt') === 'bcrypt'
                         && strlen($value) > 72
@@ -68,11 +94,10 @@ class RegisterRequest extends FormRequest
                 },
             ],
 
-            // Impede a escolha de privilegios no cadastro.
+            // Impede a escolha de privilegios.
             'role' => [
                 'missing',
             ],
-
         ];
     }
 
@@ -107,9 +132,6 @@ class RegisterRequest extends FormRequest
             'email.max' =>
                 'O e-mail deve possuir no maximo 255 caracteres.',
 
-            'email.unique' =>
-                'Este e-mail ja esta cadastrado.',
-
             'password.required' =>
                 'Informe uma senha.',
 
@@ -124,7 +146,6 @@ class RegisterRequest extends FormRequest
 
             'role.missing' =>
                 'Nao e permitido definir o perfil de acesso.',
-
         ];
     }
 }

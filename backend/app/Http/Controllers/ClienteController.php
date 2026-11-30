@@ -31,10 +31,8 @@ class ClienteController extends Controller
         StoreClienteRequest $request
     ): JsonResponse {
 
-        // Recupera somente os dados validados.
         $dados = $request->validated();
 
-        // Associa o cliente ao usuario autenticado.
         $cliente = $request->user()
             ->clientes()
             ->create($dados);
@@ -71,7 +69,6 @@ class ClienteController extends Controller
             $id
         );
 
-        // Atualiza somente os dados validados.
         $cliente->update(
             $request->validated()
         );
@@ -94,6 +91,7 @@ class ClienteController extends Controller
 
         // Impede a exclusao de clientes vinculados a APRs.
         if ($cliente->aprs()->exists()) {
+
             return $this->respostaClienteVinculado();
         }
 
@@ -103,14 +101,15 @@ class ClienteController extends Controller
 
         } catch (QueryException $exception) {
 
-            // Trata violacoes de chave estrangeira.
-            // Protege contra vinculos criados durante a exclusao.
+            // Protege contra vinculos criados
+            // entre a verificacao e a exclusao.
             if ($this->violacaoChaveEstrangeira($exception)) {
 
                 return $this->respostaClienteVinculado();
             }
 
-            // Outros erros serao tratados pelo Laravel.
+            // Erros inesperados continuam sendo
+            // tratados pelo mecanismo global do Laravel.
             throw $exception;
         }
 
@@ -139,6 +138,7 @@ class ClienteController extends Controller
 
         // Impede consultas com identificadores invalidos.
         if ($idValidado === false) {
+
             abort(404, 'Cliente nao encontrado.');
         }
 
@@ -162,7 +162,8 @@ class ClienteController extends Controller
     }
 
     /**
-     * Identifica violacoes de chave estrangeira.
+     * Identifica violacoes de integridade relacionadas
+     * a chaves estrangeiras e restricoes de exclusao.
      */
     private function violacaoChaveEstrangeira(
         QueryException $exception
@@ -180,8 +181,14 @@ class ClienteController extends Controller
             $exception->errorInfo[2] ?? ''
         );
 
-        // PostgreSQL.
-        if ($sqlState === '23503') {
+        // PostgreSQL:
+        // 23503 = foreign_key_violation
+        // 23001 = restrict_violation (PostgreSQL 18).
+        if (in_array(
+            $sqlState,
+            ['23503', '23001'],
+            true
+        )) {
             return true;
         }
 

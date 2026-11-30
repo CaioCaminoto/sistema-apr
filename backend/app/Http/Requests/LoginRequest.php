@@ -15,6 +15,20 @@ class LoginRequest extends FormRequest
     }
 
     /**
+     * Normaliza o e-mail antes da validacao.
+     */
+    protected function prepareForValidation(): void
+    {
+        $email = $this->input('email');
+
+        if (is_string($email)) {
+            $this->merge([
+                'email' => strtolower(trim($email, ' ')),
+            ]);
+        }
+    }
+
+    /**
      * Define as regras de validacao do login.
      */
     public function rules(): array
@@ -37,7 +51,6 @@ class LoginRequest extends FormRequest
 
                 function ($attribute, $value, $fail) {
 
-                    // Impede caracteres nulos na senha.
                     if (str_contains($value, "\0")) {
                         $fail(
                             'A senha possui caracteres invalidos.'
@@ -46,7 +59,6 @@ class LoginRequest extends FormRequest
                         return;
                     }
 
-                    // Impede senhas acima do limite do bcrypt.
                     if (
                         config('hashing.driver', 'bcrypt') === 'bcrypt'
                         && strlen($value) > 72
@@ -57,7 +69,6 @@ class LoginRequest extends FormRequest
                     }
                 },
             ],
-
         ];
     }
 
@@ -88,7 +99,6 @@ class LoginRequest extends FormRequest
 
             'password.max' =>
                 'A senha ultrapassa o tamanho permitido.',
-
         ];
     }
 }

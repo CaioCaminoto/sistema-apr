@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
@@ -18,21 +20,45 @@ class AuthController extends Controller
      */
     public function register(RegisterRequest $request): JsonResponse
     {
-        // Recupera somente os dados validados.
         $dados = $request->validated();
 
         $user = new User([
             'name' => $dados['name'],
             'email' => $dados['email'],
-
-            // Gera explicitamente o hash da senha.
             'password' => Hash::make($dados['password']),
         ]);
 
         // Impede a elevacao de privilegios.
         $user->role = User::ROLE_ALUNO;
 
-        $user->save();
+        try {
+
+            DB::transaction(function () use ($user) {
+                $user->save();
+            });
+
+        } catch (UniqueConstraintViolationException $exception) {
+
+            // Trata conflitos de unicidade, inclusive
+            // cadastros simultaneos de e-mails equivalentes.
+            $emailExistente = User::query()
+                ->whereRaw(
+                    'LOWER(TRIM(email)) = LOWER(TRIM(?))',
+                    [$dados['email']]
+                )
+                ->exists();
+
+            if ($emailExistente) {
+                throw ValidationException::withMessages([
+                    'email' => [
+                        'Este e-mail ja esta cadastrado.',
+                    ],
+                ]);
+            }
+
+            // Preserva o tratamento de outros erros.
+            throw $exception;
+        }
 
         return $this->responderAutenticacao(
             $request,
@@ -46,15 +72,18 @@ class AuthController extends Controller
      */
     public function login(LoginRequest $request): JsonResponse
     {
-        // Recupera somente os dados validados.
         $dados = $request->validated();
 
-        $user = User::where(
-            'email',
-            $dados['email']
-        )->first();
+        // Permite localizar contas antigas,
+        // mesmo com diferencas de capitalizacao.
+        $user = User::query()
+            ->whereRaw(
+                'LOWER(TRIM(email)) = LOWER(TRIM(?))',
+                [$dados['email']]
+            )
+            ->first();
 
-        // Verifica as credenciais informadas.
+        // Verifica as credenciais.
         if (
             !$user ||
             !Hash::check(
@@ -98,7 +127,7 @@ class AuthController extends Controller
             ], $status);
         }
 
-        // Mantem a compatibilidade com clientes da API.
+        // Compatibilidade com clientes da API.
         $token = $user
             ->createToken('auth_token')
             ->plainTextToken;
