@@ -26,7 +26,7 @@ class StoreAprRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $regras = [
 
             // ==========================================
             // DADOS PRINCIPAIS DA APR
@@ -166,6 +166,49 @@ class StoreAprRequest extends FormRequest
             ],
 
         ];
+
+        return $this->limitarExpansaoDasRegras($regras);
+    }
+
+    /**
+     * Evita expandir regras filhas de listas
+     * que ultrapassam os limites permitidos.
+     */
+    private function limitarExpansaoDasRegras(
+        array $regras
+    ): array {
+        $limites = [
+            'etapas' => self::MAX_ETAPAS,
+            'executantes' => self::MAX_EXECUTANTES,
+        ];
+
+        foreach ($limites as $campo => $limite) {
+
+            $lista = $this->input($campo);
+
+            if (
+                !is_array($lista)
+                || count($lista) <= $limite
+            ) {
+                continue;
+            }
+
+            // Remove somente as regras filhas.
+            // A regra principal permanece ativa.
+            foreach (array_keys($regras) as $atributo) {
+
+                if (
+                    str_starts_with(
+                        $atributo,
+                        $campo . '.'
+                    )
+                ) {
+                    unset($regras[$atributo]);
+                }
+            }
+        }
+
+        return $regras;
     }
 
     /**

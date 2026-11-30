@@ -84,7 +84,7 @@ class UpdateAprRequest extends StoreAprRequest
             'min:1',
             'max:2147483647',
         ];
-        
+
         return $regras;
     }
 
