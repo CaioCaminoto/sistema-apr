@@ -16,8 +16,11 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    /**
+        /**
      * Realiza o cadastro de um novo usuario.
+     *
+     * Garante a atomicidade entre a criacao da conta
+     * e a emissao do Bearer Token.
      */
     public function register(
         RegisterRequest $request
@@ -42,9 +45,35 @@ class AuthController extends Controller
 
         try {
 
-            DB::transaction(function () use ($user) {
+            // Garante a atomicidade entre o cadastro
+            // e a emissao do Bearer Token.
+            $resposta = DB::transaction(function () use (
+                $request,
+                $user,
+                $expiracao
+            ): ?JsonResponse {
 
+                // Persiste o novo usuario.
                 $user->save();
+
+                // A autenticacao por sessao sera realizada
+                // apos a confirmacao da transacao.
+                if ($expiracao === null) {
+
+                    return null;
+                }
+
+                // Emite o Bearer Token dentro da mesma
+                // transacao utilizada para criar o usuario.
+                //
+                // Caso ocorra uma excecao, o Laravel
+                // desfaz as alteracoes no banco.
+                return $this->responderAutenticacao(
+                    $request,
+                    $user,
+                    $expiracao,
+                    201
+                );
             });
 
         } catch (UniqueConstraintViolationException $exception) {
@@ -71,6 +100,15 @@ class AuthController extends Controller
             throw $exception;
         }
 
+        // Retorna a resposta do cadastro por Bearer Token
+        // somente apos a confirmacao da transacao.
+        if ($resposta !== null) {
+
+            return $resposta;
+        }
+
+        // Inicia a autenticacao por sessao somente
+        // depois que o usuario foi persistido.
         return $this->responderAutenticacao(
             $request,
             $user,
