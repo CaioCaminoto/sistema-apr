@@ -3,240 +3,13 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' http://127.0.0.1:8000; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Análise Preliminar de Risco - APR</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: Arial, Helvetica, sans-serif;
-        }
-
-        body {
-            background-color: #e5e7eb;
-            color: #000000;
-            padding: 18px;
-        }
-
-        .barra-acoes {
-            max-width: 210mm;
-            margin: 0 auto 14px auto;
-            background-color: #ff0000;
-            color: #ffffff;
-            padding: 10px 16px;
-            border-radius: 6px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 13px;
-        }
-
-        .barra-acoes .botoes {
-            display: flex;
-            gap: 8px;
-        }
-
-        .btn {
-            padding: 7px 14px;
-            border: none;
-            border-radius: 4px;
-            font-weight: bold;
-            cursor: pointer;
-            font-size: 12px;
-        }
-
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .btn-imprimir {
-            background-color: #ffffff;
-            color: #ff0000;
-        }
-
-        .btn-voltar {
-            background-color: #1f1f1f;
-            color: #ffffff;
-        }
-
-        /* Folha A4 em orientação retrato */
-        .folha-apr {
-            width: 210mm;
-            min-height: 297mm;
-            margin: 0 auto;
-            background: #ffffff;
-            padding: 7mm;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 5px;
-            table-layout: fixed;
-            border: 1.5px solid #000000;
-        }
-
-        th, td {
-            border: 1px solid #000000;
-            padding: 3px 6px;
-            font-size: 10px;
-            vertical-align: top;
-            word-wrap: break-word;
-            color: #000000;
-        }
-
-        .tabela-cabecalho td {
-            vertical-align: middle;
-        }
-
-        .bloco-logo {
-            width: 24%;
-            text-align: center;
-            padding: 6px 8px;
-        }
-
-        .bloco-titulo {
-            width: 48%;
-            text-align: center;
-            font-size: 14px;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-            padding: 8px;
-        }
-
-        .bloco-unidade {
-            width: 28%;
-            font-size: 9.5px;
-            line-height: 1.32;
-            padding: 5px 8px;
-        }
-
-        .bloco-unidade strong {
-            font-size: 10.5px;
-        }
-
-        .celula-campo {
-            height: 30px;
-            padding: 2px 6px 3px 6px;
-        }
-
-        .campo-label {
-            display: block;
-            font-size: 7.5px;
-            font-weight: bold;
-            text-transform: uppercase;
-            margin-bottom: 2px;
-        }
-
-        .campo-valor {
-            font-size: 10.5px;
-            min-height: 13px;
-        }
-
-        .linha-inline {
-            padding: 5px 6px;
-            font-size: 10.5px;
-            min-height: 24px;
-            vertical-align: middle;
-        }
-
-        .faixa-titulo {
-            background-color: #e6e6e6;
-            text-align: center;
-            font-weight: bold;
-            font-size: 9.5px;
-            text-transform: uppercase;
-            padding: 4px;
-            vertical-align: middle;
-        }
-
-        .tabela-etapas td {
-            height: 48px;
-            font-size: 9.5px;
-            line-height: 1.28;
-            padding: 4px 6px;
-        }
-
-        .col-num {
-            width: 5.5%;
-            text-align: center;
-            font-weight: bold;
-            vertical-align: middle !important;
-        }
-
-        .col-desc {
-            width: 24.5%;
-        }
-
-        .col-riscos {
-            width: 31%;
-        }
-
-        .col-medidas {
-            width: 39%;
-        }
-
-        .texto-quebra {
-            white-space: pre-line;
-        }
-
-        .tabela-executantes td {
-            height: 21px;
-            font-size: 10px;
-            vertical-align: middle;
-            padding: 2px 6px;
-        }
-
-        .tabela-responsavel td {
-            padding: 6px 8px;
-            font-size: 10.5px;
-            vertical-align: middle;
-        }
-
-        .linha-assinatura {
-            height: 32px;
-        }
-
-        .aviso-status {
-            text-align: center;
-            padding: 40px;
-            font-size: 14px;
-        }
-
-        @media print {
-
-            @page {
-                size: A4 portrait;
-                margin: 6mm;
-            }
-
-            body {
-                background: #ffffff;
-                padding: 0;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-
-            .barra-acoes {
-                display: none !important;
-            }
-
-            .folha-apr {
-                width: 100%;
-                min-height: auto;
-                margin: 0;
-                padding: 0;
-                box-shadow: none;
-            }
-
-        }
-    </style>
+    <link rel="stylesheet" href="css/imprimir.css">
 
 </head>
 
@@ -255,7 +28,6 @@
                 type="button"
                 id="btn-imprimir"
                 class="btn btn-imprimir"
-                onclick="imprimirFicha()"
                 disabled
             >
                 Imprimir / Salvar PDF
@@ -264,7 +36,7 @@
             <button
                 type="button"
                 class="btn btn-voltar"
-                onclick="voltarPainel()"
+                id="btn-voltar"
             >
                 Voltar ao Painel
             </button>
@@ -281,792 +53,353 @@
 
     </div>
 
+    <!-- Estrutura fixa da ficha de impressão -->
+    <template id="template-ficha-apr">
+        <!-- Cabeçalho Institucional -->
+
+        <table class="tabela-cabecalho">
+
+            <tr>
+
+                <td class="bloco-logo">
+
+                    <img
+                        src="img/logo-senai.png"
+                        alt="SENAI"
+                        class="apr-logo-impressao"
+                    >
+
+                </td>
+
+                <td class="bloco-titulo">
+
+                    ANÁLISE PRELIMINAR DE RISCO - APR
+
+                </td>
+
+                <td class="bloco-unidade">
+
+                    <strong>SENAI</strong><br>
+
+                    Av. Brasil, 2801.<br>
+
+                    Parque Res. Nardini<br>
+
+                    CEP: 13468-390<br>
+
+                    Americana - SP<br>
+
+                    Fone: (19) 3471-2600
+
+                </td>
+
+            </tr>
+
+        </table>
+
+
+        <!-- Dados do Cliente -->
+
+        <table>
+
+            <tr>
+
+                <td colspan="12" class="celula-campo">
+
+                    <span class="campo-label">
+                        CLIENTE
+                    </span>
+
+                    <div class="campo-valor" data-campo="cliente.nome"></div>
+
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <td colspan="7" class="celula-campo">
+
+                    <span class="campo-label">
+                        ENDEREÇO
+                    </span>
+
+                    <div class="campo-valor" data-campo="cliente.endereco"></div>
+
+                </td>
+
+                <td colspan="2" class="celula-campo">
+
+                    <span class="campo-label">
+                        Nº.
+                    </span>
+
+                    <div class="campo-valor" data-campo="cliente.numero"></div>
+
+                </td>
+
+                <td colspan="3" class="celula-campo">
+
+                    <span class="campo-label">
+                        COMPLEMENTO
+                    </span>
+
+                    <div class="campo-valor" data-campo="cliente.complemento"></div>
+
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <td colspan="5" class="celula-campo">
+
+                    <span class="campo-label">
+                        BAIRRO
+                    </span>
+
+                    <div class="campo-valor" data-campo="cliente.bairro"></div>
+
+                </td>
+
+                <td colspan="5" class="celula-campo">
+
+                    <span class="campo-label">
+                        CIDADE
+                    </span>
+
+                    <div class="campo-valor" data-campo="cliente.cidade"></div>
+
+                </td>
+
+                <td colspan="2" class="celula-campo">
+
+                    <span class="campo-label">
+                        ESTADO
+                    </span>
+
+                    <div class="campo-valor" data-campo="cliente.estado"></div>
+
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <td colspan="3" class="celula-campo">
+
+                    <span class="campo-label">
+                        TEL. RESID.
+                    </span>
+
+                    <div class="campo-valor" data-campo="cliente.tel_residencial"></div>
+
+                </td>
+
+                <td colspan="3" class="celula-campo">
+
+                    <span class="campo-label">
+                        TEL. CEL.
+                    </span>
+
+                    <div class="campo-valor" data-campo="cliente.tel_celular"></div>
+
+                </td>
+
+                <td colspan="6" class="celula-campo">
+
+                    <span class="campo-label">
+                        E-MAIL
+                    </span>
+
+                    <div class="campo-valor" data-campo="cliente.email"></div>
+
+                </td>
+
+            </tr>
+
+        </table>
+
+
+        <!-- Local e Atividade -->
+
+        <table>
+
+            <tr>
+
+                <td class="linha-inline">
+
+                    <strong>LOCAL:</strong>
+
+                    <span data-campo="apr.local"></span>
+
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <td class="linha-inline">
+
+                    <strong>ATIVIDADE:</strong>
+
+                    <span data-campo="apr.atividade"></span>
+
+                </td>
+
+            </tr>
+
+        </table>
+
+
+        <!-- Etapas da Atividade -->
+
+        <table class="tabela-etapas">
+
+            <thead>
+
+                <tr>
+
+                    <th colspan="2" class="faixa-titulo">
+                        ETAPA DA ATIVIDADE
+                    </th>
+
+                    <th rowspan="2" class="faixa-titulo col-riscos">
+                        RISCOS ENVOLVIDOS
+                    </th>
+
+                    <th rowspan="2" class="faixa-titulo col-medidas">
+                        MEDIDAS DE CONTROLE DE RISCO
+                    </th>
+
+                </tr>
+
+                <tr>
+
+                    <th class="faixa-titulo col-num">
+                        Nº.
+                    </th>
+
+                    <th class="faixa-titulo col-desc">
+                        DESCRIÇÃO
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="linhas-etapas"></tbody>
+
+        </table>
+
+
+        <!-- Executantes dos Serviços -->
+
+        <table class="tabela-executantes">
+
+            <thead>
+
+                <tr>
+
+                    <th colspan="4" class="faixa-titulo">
+                        EXECUTANTES DOS SERVIÇOS
+                    </th>
+
+                </tr>
+
+                <tr>
+
+                    <th class="faixa-titulo col-num">
+                        Nº.
+                    </th>
+
+                    <th class="faixa-titulo apr-exec-nome">
+                        NOME
+                    </th>
+
+                    <th class="faixa-titulo apr-exec-funcao">
+                        FUNÇÃO
+                    </th>
+
+                    <th class="faixa-titulo apr-exec-matricula">
+                        MATRÍCULA
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="linhas-executantes"></tbody>
+
+        </table>
+
+
+        <!-- Responsável Técnico -->
+
+        <table class="tabela-responsavel">
+
+            <thead>
+
+                <tr>
+
+                    <th class="faixa-titulo">
+                        RESPONSÁVEL TÉCNICO
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr>
+
+                    <td>
+
+                        <strong>NOME:</strong>
+
+                        <span data-campo="apr.responsavel_nome"></span>
+
+                    </td>
+
+                </tr>
+
+                <tr>
+
+                    <td class="linha-assinatura">
+
+                        <strong>ASSINATURA:</strong>
+
+                    </td>
+
+                </tr>
+
+                <tr>
+
+                    <td>
+
+                        <strong>DATA:</strong>
+
+                        &nbsp; <span data-campo="data.dia"></span>
+
+                        &nbsp;/&nbsp; <span data-campo="data.mes"></span>
+
+                        &nbsp;/&nbsp; <span data-campo="data.ano"></span>
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+    </template>
+
     <!-- Serviço centralizado da API -->
 
     <script src="js/api.js"></script>
+    <script src="js/imprimir.js"></script>
 
-    <script>
-
-        'use strict';
-
-        const params = new URLSearchParams(
-            window.location.search
-        );
-
-        const aprId = params.get('id');
-
-        const idNumerico = Number(aprId);
-
-        const aprIdValido =
-            typeof aprId === 'string' &&
-            /^[0-9]+$/.test(aprId) &&
-            Number.isSafeInteger(idNumerico) &&
-            idNumerico > 0;
-
-        let fichaCarregada = false;
-
-
-        // ==========================================
-        // NAVEGAÇÃO E IMPRESSÃO
-        // ==========================================
-
-        function voltarPainel() {
-
-            if (window.opener) {
-
-                window.close();
-
-            } else {
-
-                window.location.href = 'dashboard.html';
-
-            }
-
-        }
-
-        function imprimirFicha() {
-
-            if (!fichaCarregada) return;
-
-            window.print();
-
-        }
-
-        function redirecionarLogin() {
-
-            fichaCarregada = false;
-
-            document.getElementById(
-                'btn-imprimir'
-            ).disabled = true;
-
-            exibirStatus('Sua sessão expirou.');
-
-            window.location.replace(
-                'index.html?session=expired'
-            );
-
-        }
-
-
-        // ==========================================
-        // SEGURANÇA E TRATAMENTO DE MENSAGENS
-        // ==========================================
-
-        /**
-         * Exibe mensagens sem interpretar HTML.
-         */
-        function exibirStatus(mensagem) {
-
-            const container =
-                document.getElementById('conteudo-apr');
-
-            const aviso = document.createElement('div');
-
-            aviso.className = 'aviso-status';
-
-            aviso.setAttribute('role', 'status');
-
-            aviso.textContent = mensagem;
-
-            container.replaceChildren(aviso);
-
-            fichaCarregada = false;
-
-            document.getElementById(
-                'btn-imprimir'
-            ).disabled = true;
-
-        }
-
-        /**
-         * Escapa caracteres HTML para impedir XSS.
-         */
-        function esc(valor) {
-
-            if (valor === null || valor === undefined) {
-
-                return '';
-
-            }
-
-            return String(valor)
-
-                .replace(/&/g, '&amp;')
-
-                .replace(/</g, '&lt;')
-
-                .replace(/>/g, '&gt;')
-
-                .replace(/"/g, '&quot;')
-
-                .replace(/'/g, '&#39;');
-
-        }
-
-
-        // ==========================================
-        // CARREGAMENTO DA FICHA
-        // ==========================================
-
-        async function carregarFicha() {
-
-            const container =
-                document.getElementById('conteudo-apr');
-
-            const botaoImprimir =
-                document.getElementById('btn-imprimir');
-
-            fichaCarregada = false;
-
-            botaoImprimir.disabled = true;
-
-            if (!aprIdValido) {
-
-                exibirStatus(
-                    'O identificador da APR é inválido.'
-                );
-
-                return;
-
-            }
-
-            try {
-
-                // Consulta a APR utilizando a sessão autenticada.
-                // Não utiliza Bearer Token ou localStorage.
-
-                const resp = await AprApi.request(
-                    `/aprs/${encodeURIComponent(idNumerico)}`,
-                    {
-                        method: 'GET',
-                        cache: 'no-store',
-                        redirectOnUnauthorized: false
-                    }
-                );
-
-
-                // Usuário não autenticado.
-
-                if (resp.status === 401) {
-
-                    redirecionarLogin();
-
-                    return;
-
-                }
-
-
-                // Falha na validação da sessão.
-
-                if (resp.status === 419) {
-
-                    exibirStatus(
-                        'A validação de segurança expirou. Atualize a página ou entre novamente.'
-                    );
-
-                    return;
-
-                }
-
-
-                // APR inexistente ou acesso não autorizado.
-
-                if (
-                    resp.status === 403 ||
-                    resp.status === 404
-                ) {
-
-                    exibirStatus(
-                        'APR não encontrada ou acesso não autorizado.'
-                    );
-
-                    return;
-
-                }
-
-
-                // Limitação de requisições.
-
-                if (resp.status === 429) {
-
-                    exibirStatus(
-                        'Muitas requisições. Aguarde antes de tentar novamente.'
-                    );
-
-                    return;
-
-                }
-
-
-                // Demais erros da API.
-
-                if (!resp.ok) {
-
-                    exibirStatus(
-                        'Não foi possível carregar a APR. Tente novamente.'
-                    );
-
-                    return;
-
-                }
-
-                const apr = await resp.json();
-
-                if (
-                    !apr ||
-                    Number(apr.id) !== idNumerico
-                ) {
-
-                    exibirStatus(
-                        'O servidor retornou um documento inválido.'
-                    );
-
-                    return;
-
-                }
-
-                const cli = apr.cliente || {};
-
-
-                // ==========================================
-                // DATA DE EMISSÃO
-                // ==========================================
-
-                let dia = '&nbsp;&nbsp;&nbsp;&nbsp;';
-
-                let mes = '&nbsp;&nbsp;&nbsp;&nbsp;';
-
-                let ano = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
-
-                if (apr.data_emissao) {
-
-                    const data = String(
-                        apr.data_emissao
-                    ).split('T')[0];
-
-                    const partes =
-                        /^(\d{4})-(\d{2})-(\d{2})$/.exec(data);
-
-                    if (partes) {
-
-                        ano = esc(partes[1]);
-
-                        mes = esc(partes[2]);
-
-                        dia = esc(partes[3]);
-
-                    }
-
-                }
-
-
-                // ==========================================
-                // ETAPAS DA ATIVIDADE
-                // ==========================================
-
-                const etapas = Array.isArray(apr.etapas)
-                    ? apr.etapas
-                    : [];
-
-                const totalLinhasEtapas = Math.max(
-                    5,
-                    etapas.length
-                );
-
-                let htmlEtapas = '';
-
-                for (let i = 0; i < totalLinhasEtapas; i++) {
-
-                    const item = etapas[i];
-
-                    const numero = Number(
-                        item?.numero_etapa
-                    );
-
-                    const numeroEtapa =
-                        Number.isSafeInteger(numero) &&
-                        numero > 0
-
-                            ? numero
-
-                            : i + 1;
-
-                    htmlEtapas += `
-                        <tr>
-
-                            <td class="col-num">
-                                ${numeroEtapa}
-                            </td>
-
-                            <td class="col-desc texto-quebra">
-                                ${item ? esc(item.descricao) : ''}
-                            </td>
-
-                            <td class="col-riscos texto-quebra">
-                                ${item ? esc(item.riscos_envolvidos) : ''}
-                            </td>
-
-                            <td class="col-medidas texto-quebra">
-                                ${item ? esc(item.medidas_controle) : ''}
-                            </td>
-
-                        </tr>
-                    `;
-
-                }
-
-
-                // ==========================================
-                // EXECUTANTES
-                // ==========================================
-
-                const executantes =
-                    Array.isArray(apr.executantes)
-
-                        ? apr.executantes
-
-                        : [];
-
-                const totalLinhasExec = Math.max(
-                    5,
-                    executantes.length
-                );
-
-                let htmlExecutantes = '';
-
-                for (let i = 0; i < totalLinhasExec; i++) {
-
-                    const exec = executantes[i];
-
-                    htmlExecutantes += `
-                        <tr>
-
-                            <td class="col-num">
-                                ${i + 1}
-                            </td>
-
-                            <td style="width: 44.5%;">
-                                ${exec ? esc(exec.nome) : ''}
-                            </td>
-
-                            <td style="width: 30%;">
-                                ${exec ? esc(exec.funcao) : ''}
-                            </td>
-
-                            <td style="width: 20%; text-align: center;">
-                                ${exec ? esc(exec.matricula) : ''}
-                            </td>
-
-                        </tr>
-                    `;
-
-                }
-
-
-                // ==========================================
-                // MONTAGEM DO DOCUMENTO
-                // ==========================================
-
-                // Todos os dados externos inseridos no HTML
-                // passam pela função esc() ou por validação numérica.
-
-                container.innerHTML = `
-
-                    <!-- Cabeçalho Institucional -->
-
-                    <table class="tabela-cabecalho">
-
-                        <tr>
-
-                            <td class="bloco-logo">
-
-                                <img
-                                    src="img/logo-senai.png"
-                                    alt="SENAI"
-                                    style="width: 132px; height: auto; display: inline-block;"
-                                >
-
-                            </td>
-
-                            <td class="bloco-titulo">
-
-                                ANÁLISE PRELIMINAR DE RISCO - APR
-
-                            </td>
-
-                            <td class="bloco-unidade">
-
-                                <strong>SENAI</strong><br>
-
-                                Av. Brasil, 2801.<br>
-
-                                Parque Res. Nardini<br>
-
-                                CEP: 13468-390<br>
-
-                                Americana - SP<br>
-
-                                Fone: (19) 3471-2600
-
-                            </td>
-
-                        </tr>
-
-                    </table>
-
-
-                    <!-- Dados do Cliente -->
-
-                    <table>
-
-                        <tr>
-
-                            <td colspan="12" class="celula-campo">
-
-                                <span class="campo-label">
-                                    CLIENTE
-                                </span>
-
-                                <div class="campo-valor">
-                                    ${esc(cli.nome)}
-                                </div>
-
-                            </td>
-
-                        </tr>
-
-                        <tr>
-
-                            <td colspan="7" class="celula-campo">
-
-                                <span class="campo-label">
-                                    ENDEREÇO
-                                </span>
-
-                                <div class="campo-valor">
-                                    ${esc(cli.endereco)}
-                                </div>
-
-                            </td>
-
-                            <td colspan="2" class="celula-campo">
-
-                                <span class="campo-label">
-                                    Nº.
-                                </span>
-
-                                <div class="campo-valor">
-                                    ${esc(cli.numero)}
-                                </div>
-
-                            </td>
-
-                            <td colspan="3" class="celula-campo">
-
-                                <span class="campo-label">
-                                    COMPLEMENTO
-                                </span>
-
-                                <div class="campo-valor">
-                                    ${esc(cli.complemento)}
-                                </div>
-
-                            </td>
-
-                        </tr>
-
-                        <tr>
-
-                            <td colspan="5" class="celula-campo">
-
-                                <span class="campo-label">
-                                    BAIRRO
-                                </span>
-
-                                <div class="campo-valor">
-                                    ${esc(cli.bairro)}
-                                </div>
-
-                            </td>
-
-                            <td colspan="5" class="celula-campo">
-
-                                <span class="campo-label">
-                                    CIDADE
-                                </span>
-
-                                <div class="campo-valor">
-                                    ${esc(cli.cidade)}
-                                </div>
-
-                            </td>
-
-                            <td colspan="2" class="celula-campo">
-
-                                <span class="campo-label">
-                                    ESTADO
-                                </span>
-
-                                <div class="campo-valor">
-                                    ${esc(cli.estado)}
-                                </div>
-
-                            </td>
-
-                        </tr>
-
-                        <tr>
-
-                            <td colspan="3" class="celula-campo">
-
-                                <span class="campo-label">
-                                    TEL. RESID.
-                                </span>
-
-                                <div class="campo-valor">
-                                    ${esc(cli.tel_residencial)}
-                                </div>
-
-                            </td>
-
-                            <td colspan="3" class="celula-campo">
-
-                                <span class="campo-label">
-                                    TEL. CEL.
-                                </span>
-
-                                <div class="campo-valor">
-                                    ${esc(cli.tel_celular)}
-                                </div>
-
-                            </td>
-
-                            <td colspan="6" class="celula-campo">
-
-                                <span class="campo-label">
-                                    E-MAIL
-                                </span>
-
-                                <div class="campo-valor">
-                                    ${esc(cli.email)}
-                                </div>
-
-                            </td>
-
-                        </tr>
-
-                    </table>
-
-
-                    <!-- Local e Atividade -->
-
-                    <table>
-
-                        <tr>
-
-                            <td class="linha-inline">
-
-                                <strong>LOCAL:</strong>
-
-                                ${esc(apr.local)}
-
-                            </td>
-
-                        </tr>
-
-                        <tr>
-
-                            <td class="linha-inline">
-
-                                <strong>ATIVIDADE:</strong>
-
-                                ${esc(apr.atividade)}
-
-                            </td>
-
-                        </tr>
-
-                    </table>
-
-
-                    <!-- Etapas da Atividade -->
-
-                    <table class="tabela-etapas">
-
-                        <thead>
-
-                            <tr>
-
-                                <th colspan="2" class="faixa-titulo">
-                                    ETAPA DA ATIVIDADE
-                                </th>
-
-                                <th rowspan="2" class="faixa-titulo col-riscos">
-                                    RISCOS ENVOLVIDOS
-                                </th>
-
-                                <th rowspan="2" class="faixa-titulo col-medidas">
-                                    MEDIDAS DE CONTROLE DE RISCO
-                                </th>
-
-                            </tr>
-
-                            <tr>
-
-                                <th class="faixa-titulo col-num">
-                                    Nº.
-                                </th>
-
-                                <th class="faixa-titulo col-desc">
-                                    DESCRIÇÃO
-                                </th>
-
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                            ${htmlEtapas}
-
-                        </tbody>
-
-                    </table>
-
-
-                    <!-- Executantes dos Serviços -->
-
-                    <table class="tabela-executantes">
-
-                        <thead>
-
-                            <tr>
-
-                                <th colspan="4" class="faixa-titulo">
-                                    EXECUTANTES DOS SERVIÇOS
-                                </th>
-
-                            </tr>
-
-                            <tr>
-
-                                <th class="faixa-titulo col-num">
-                                    Nº.
-                                </th>
-
-                                <th class="faixa-titulo" style="width: 44.5%;">
-                                    NOME
-                                </th>
-
-                                <th class="faixa-titulo" style="width: 30%;">
-                                    FUNÇÃO
-                                </th>
-
-                                <th class="faixa-titulo" style="width: 20%;">
-                                    MATRÍCULA
-                                </th>
-
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                            ${htmlExecutantes}
-
-                        </tbody>
-
-                    </table>
-
-
-                    <!-- Responsável Técnico -->
-
-                    <table class="tabela-responsavel">
-
-                        <thead>
-
-                            <tr>
-
-                                <th class="faixa-titulo">
-                                    RESPONSÁVEL TÉCNICO
-                                </th>
-
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                            <tr>
-
-                                <td>
-
-                                    <strong>NOME:</strong>
-
-                                    ${esc(apr.responsavel_nome)}
-
-                                </td>
-
-                            </tr>
-
-                            <tr>
-
-                                <td class="linha-assinatura">
-
-                                    <strong>ASSINATURA:</strong>
-
-                                </td>
-
-                            </tr>
-
-                            <tr>
-
-                                <td>
-
-                                    <strong>DATA:</strong>
-
-                                    &nbsp; ${dia}
-
-                                    &nbsp;/&nbsp; ${mes}
-
-                                    &nbsp;/&nbsp; ${ano}
-
-                                </td>
-
-                            </tr>
-
-                        </tbody>
-
-                    </table>
-
-                `;
-
-
-                // Libera a impressão somente após carregar a ficha.
-
-                fichaCarregada = true;
-
-                botaoImprimir.disabled = false;
-
-            } catch (e) {
-
-                exibirStatus(
-                    'Erro ao conectar com o servidor Laravel ou processar o documento.'
-                );
-
-            }
-
-        }
-
-
-        // ==========================================
-        // INICIALIZAÇÃO
-        // ==========================================
-
-        carregarFicha();
-
-    </script>
 
 </body>
 

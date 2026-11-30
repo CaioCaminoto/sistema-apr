@@ -1,28 +1,61 @@
 (function () {
     'use strict';
 
-    // Endereco do Back-End.
+    // Endereco local do Back-End.
     const BASE_URL = 'http://127.0.0.1:8000';
     const API_URL = `${BASE_URL}/api`;
 
+    const METODOS_SEGUROS = ['GET', 'HEAD', 'OPTIONS'];
+
     /**
      * Recupera o valor de um cookie pelo nome.
+     * Um cookie malformado e tratado como ausente.
      */
     function getCookie(nome) {
+        const prefixo = `${nome}=`;
         const cookies = document.cookie.split(';');
 
         for (const cookie of cookies) {
             const valor = cookie.trim();
-            const prefixo = `${nome}=`;
 
             if (valor.startsWith(prefixo)) {
-                return decodeURIComponent(
-                    valor.substring(prefixo.length)
-                );
+                try {
+                    return decodeURIComponent(
+                        valor.substring(prefixo.length)
+                    );
+                } catch {
+                    return null;
+                }
             }
         }
 
         return null;
+    }
+
+    /**
+     * Aceita apenas caminhos relativos dentro da API.
+     * Valida a URL final antes de iniciar qualquer requisicao.
+     */
+    function construirUrl(endpoint) {
+        if (
+            typeof endpoint !== 'string' ||
+            !endpoint.startsWith('/') ||
+            endpoint.startsWith('//') ||
+            /[\\#\x00-\x20\x7f]/.test(endpoint)
+        ) {
+            throw new Error('Endpoint invalido.');
+        }
+
+        const url = new URL(`${API_URL}${endpoint}`);
+
+        if (
+            url.origin !== BASE_URL ||
+            !url.pathname.startsWith('/api/')
+        ) {
+            throw new Error('Endpoint invalido.');
+        }
+
+        return url;
     }
 
     /**
@@ -33,7 +66,10 @@
             `${BASE_URL}/sanctum/csrf-cookie`,
             {
                 method: 'GET',
+                mode: 'cors',
                 credentials: 'include',
+                redirect: 'error',
+                cache: 'no-store',
                 headers: {
                     'Accept': 'application/json'
                 }
@@ -66,6 +102,9 @@
             ...fetchOptions
         } = options;
 
+        // Valida o destino antes de obter o token CSRF.
+        const url = construirUrl(endpoint);
+
         const method = (
             fetchOptions.method || 'GET'
         ).toUpperCase();
@@ -76,80 +115,54 @@
 
         headers.set('Accept', 'application/json');
 
-        // Impede o envio de credenciais para URLs externas.
-        const url = new URL(`${API_URL}${endpoint}`);
-
-        if (
-            url.origin !== BASE_URL ||
-            !url.pathname.startsWith('/api/')
-        ) {
-            throw new Error('Endpoint invalido.');
-        }
-
-        // Configura JSON quando houver corpo na requisicao.
+        // Configura JSON sem interferir no boundary de FormData.
         if (
             fetchOptions.body &&
             !(fetchOptions.body instanceof FormData)
         ) {
-            headers.set(
-                'Content-Type',
-                'application/json'
-            );
+            headers.set('Content-Type', 'application/json');
         }
 
-        // Metodos que exigem protecao CSRF.
-        const metodosSeguros = [
-            'GET',
-            'HEAD',
-            'OPTIONS'
-        ];
-
-        if (!metodosSeguros.includes(method)) {
+        if (!METODOS_SEGUROS.includes(method)) {
             let csrfToken = getCookie('XSRF-TOKEN');
 
             const autenticacaoInicial = [
-                '/login',
-                '/register'
-            ].includes(endpoint);
+                '/api/login',
+                '/api/register'
+            ].includes(url.pathname);
 
             if (!csrfToken || autenticacaoInicial) {
                 csrfToken = await initializeCsrf();
             }
 
-            headers.set(
-                'X-XSRF-TOKEN',
-                csrfToken
-            );
+            headers.set('X-XSRF-TOKEN', csrfToken);
         }
 
-        // Envia os cookies de autenticacao.
+        // As opcoes de seguranca prevalecem sobre as do chamador.
         const response = await fetch(url, {
             ...fetchOptions,
             method,
             headers,
+            mode: 'cors',
             credentials: 'include',
-            redirect: 'error'
+            redirect: 'error',
+            cache: 'no-store'
         });
 
-        // Sessao expirada ou usuario nao autenticado.
+        // Nao repete automaticamente operacoes que falharam.
         if (
-            response.status === 401 ||
-            response.status === 419
+            redirectOnUnauthorized &&
+            (response.status === 401 || response.status === 419)
         ) {
-            if (redirectOnUnauthorized) {
-                window.location.replace(
-                    'index.html?session=expired'
-                );
-            }
+            window.location.replace('index.html?session=expired');
         }
 
         return response;
     }
 
-    // Disponibiliza o servico para as paginas HTML.
+    // Mantem a interface utilizada pelas tres paginas.
     window.AprApi = Object.freeze({
         request,
         initializeCsrf
     });
-
 })();

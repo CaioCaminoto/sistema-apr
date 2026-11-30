@@ -1,0 +1,115 @@
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.grid-3 {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 14px;
+}
+
+.bloco-item {
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 14px;
+    background-color: #f9fafb;
+}
+
+.bloco-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.catalogo-box {
+    background-color: var(--senai-vermelho-claro);
+    border: 1px solid #ffc4c4;
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+
+.catalogo-box label {
+    color: var(--senai-vermelho-escuro);
+}
+
+.historico-box {
+    background-color: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    padding: 14px;
+    border-radius: 6px;
+    margin-bottom: 18px;
+}
+
+.historico-box select {
+    width: 100%;
+}
+
+.historico-box small {
+    display: block;
+    margin-top: 8px;
+    color: #4b5563;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+th, td {
+    border-bottom: 1px solid #e5e7eb;
+    padding: 10px 8px;
+    text-align: left;
+    font-size: 0.92rem;
+}
+
+th {
+    background-color: var(--senai-grafite);
+    color: var(--senai-branco);
+    font-weight: 600;
+}
+
+.acoes-tabela {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-sm {
+    padding: 6px 10px;
+    font-size: 0.85rem;
+}
+
+.sub-card {
+    border: 1px dashed #9ca3af;
+    padding: 16px;
+    border-radius: 6px;
+    margin-top: 10px;
+    margin-bottom: 16px;
+    background-color: #f9fafb;
+}
+
+@media (max-width: 768px) {
+    .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Estilos antes definidos no HTML e no JavaScript. */
+.apr-cliente-linha { display: flex; gap: 10px; }
+.apr-cliente-titulo { margin-bottom: 4px; }
+.apr-cliente-ajuda { font-size: 0.85rem; color: #6b7280; margin-bottom: 12px; }
+.apr-separador { margin: 20px 0; border: 0; border-top: 1px solid #e5e7eb; }
+.apr-form-acoes { margin-top: 20px; text-align: right; }
+.apr-lista-vazia { color: #6b7280; }
+.apr-lista-erro { color: #dc2626; }
