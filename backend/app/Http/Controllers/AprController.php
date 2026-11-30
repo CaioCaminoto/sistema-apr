@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class AprController extends Controller
 {
@@ -63,6 +64,13 @@ class AprController extends Controller
 
             $dadosApr['responsavel_crea'] =
                 $dadosApr['responsavel_crea'] ?? null;
+
+            // Revalida e bloqueia o cliente dentro
+            // da transacao, antes de criar a APR.
+            $this->validarEBloquearCliente(
+                $request,
+                (int) $dadosApr['cliente_id']
+            );
 
             // Associa a APR ao usuario autenticado.
             $apr = $request->user()
@@ -124,6 +132,17 @@ class AprController extends Controller
                 $id,
                 bloquear: true
             );
+
+            // Se um cliente foi informado, revalida
+            // sua existencia e propriedade dentro
+            // da transacao.
+            if (array_key_exists('cliente_id', $dados)) {
+
+                $this->validarEBloquearCliente(
+                    $request,
+                    (int) $dados['cliente_id']
+                );
+            }
 
             // Atualiza somente os campos permitidos.
             $apr->update(
@@ -187,6 +206,43 @@ class AprController extends Controller
         return response()->json([
             'mensagem' => 'APR excluída com sucesso.',
         ]);
+    }
+
+    /**
+     * Revalida a existencia e a propriedade do cliente.
+     *
+     * O bloqueio deve ser utilizado exclusivamente
+     * dentro de uma transacao.
+     *
+     * Impede que o cliente seja excluido durante
+     * a gravacao da APR no PostgreSQL.
+     */
+    private function validarEBloquearCliente(
+        Request $request,
+        int $clienteId
+    ): void {
+
+        // Restringe a consulta aos clientes
+        // pertencentes ao usuario autenticado.
+        $cliente = $request->user()
+            ->clientes()
+            ->whereKey($clienteId)
+            ->lockForUpdate()
+            ->first();
+
+        // O cliente pode ter sido excluido depois
+        // da validacao realizada pelo Form Request.
+        //
+        // Retorna uma resposta de validacao segura,
+        // sem expor informacoes internas do banco.
+        if ($cliente === null) {
+
+            throw ValidationException::withMessages([
+                'cliente_id' => [
+                    'O cliente informado nao esta disponivel.',
+                ],
+            ]);
+        }
     }
 
     /**
