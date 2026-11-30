@@ -10,7 +10,6 @@ class ExecutanteApr extends Model
     protected $table = 'executante_a_p_r_s';
 
     protected $fillable = [
-        'apr_id',
         'nome',
         'funcao',
         'matricula',

@@ -6,11 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Apr extends Model
 {
-    /**
+        /**
      * Atributos permitidos para atribuicao em massa.
      */
-    protected $fillable = [
-        'user_id',
+     protected $fillable = [
         'cliente_id',
         'local',
         'atividade',
@@ -18,7 +17,6 @@ class Apr extends Model
         'responsavel_crea',
         'data_emissao',
     ];
-
     /**
      * Valores iniciais dos atributos do model.
      */
