@@ -1,70 +1,747 @@
-/* Cabeçalho e áreas do painel */
-.header-actions { display: flex; align-items: center; gap: 12px; min-width: 0; }
-#nome-aluno { color: var(--texto-suave); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+
+/* ==================================================
+   SISTEMA APR
+   DASHBOARD INSTITUCIONAL
+   SENAI AMERICANA
+   ================================================== */
+
+
+/* ==================================================
+   CABEÇALHO
+   ================================================== */
+
+.topbar {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 24px;
+
+    min-height: 116px;
+
+    padding: 30px clamp(20px, 5vw, 64px) 20px;
+
+    background: #ffffff;
+
+    border-top: 22px solid var(--senai-vermelho);
+    border-bottom: 2px solid var(--senai-vermelho);
+
+    box-shadow: none;
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+
+    gap: 20px;
+
+    min-width: 0;
+}
+
+.topbar .logo-senai {
+    width: 140px;
+    height: auto;
+    max-width: 140px;
+
+    object-fit: contain;
+}
+
+.topbar h1 {
+    padding-left: 20px;
+
+    border-left: 1px solid var(--borda);
+
+    color: var(--texto);
+
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+
+/* ==================================================
+   IDENTIFICAÇÃO DO USUÁRIO
+   ================================================== */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+
+    gap: 16px;
+
+    min-width: 0;
+}
+
+#nome-aluno {
+    color: var(--texto-suave);
+
+    font-size: 14px;
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
+}
+
+#btn-sair {
+    min-width: 76px;
+
+    border-radius: 0;
+}
+
+
+/* ==================================================
+   CONTEÚDO PRINCIPAL
+   ================================================== */
+
+.container {
+    width: 100%;
+    max-width: 1280px;
+
+    margin: 32px auto;
+
+    padding: 0 clamp(16px, 4vw, 40px);
+}
+
+#secao-lista-aprs,
+#secao-nova-apr {
+    padding: clamp(20px, 3vw, 32px);
+
+    background: #ffffff;
+
+    border: 1px solid var(--borda);
+    border-top: 3px solid var(--senai-vermelho);
+    border-radius: 0;
+
+    box-shadow: none;
+
+    scroll-margin-top: 16px;
+}
+
 #secao-lista-aprs > .bloco-topo:first-child,
-#secao-nova-apr > .bloco-topo:first-child { padding-bottom: 22px; margin-bottom: 24px; border-bottom: 1px solid var(--borda); }
-.grid-2, .grid-3 { display: grid; gap: 18px; align-items: start; }
-.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.grid-3 { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); }
-.bloco-topo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
-.bloco-topo h2, .bloco-topo h3 { min-width: 0; }
-.bloco-item { background: #f9fafc; border: 1px solid var(--borda); border-radius: 12px; padding: clamp(14px, 2vw, 22px); margin-bottom: 18px; }
-.bloco-item > .bloco-topo { padding-bottom: 12px; border-bottom: 1px solid var(--borda); }
-.bloco-item > .bloco-topo strong { font-size: 1rem; }
-.btn-sm { min-height: 40px; padding: 8px 12px; font-size: .86rem; }
+#secao-nova-apr > .bloco-topo:first-child {
+    padding-bottom: 20px;
 
-/* Catálogos e histórico */
-.catalogo-box, .historico-box { border-radius: 12px; padding: clamp(14px, 2vw, 20px); margin-bottom: 20px; }
-.catalogo-box { background: var(--senai-vermelho-claro); border: 1px solid #edc7cf; }
-.catalogo-box label { color: #8d172a; }
-.catalogo-box p { margin-bottom: 12px; }
-.catalogo-box small, .historico-box small { display: block; margin-top: 8px; font-weight: 400; color: var(--texto-suave); }
-.catalogo-box label > input, .catalogo-box label > select { margin-top: 7px; }
-.catalogo-box svg { vertical-align: -.15em; margin-right: 4px; }
-.historico-box { background: #f0f5fa; border: 1px solid #d1deeb; }
-#resultado-busca-aprs { font-weight: 600; }
-#secao-lista-aprs > .grid-2 { padding: 16px; border: 1px solid var(--borda); background: #f9fafc; border-radius: 12px; margin-bottom: 16px; }
-#secao-lista-aprs > .grid-2 .form-group { margin-bottom: 0; }
+    margin-bottom: 24px;
 
-/* Tabela: rolagem contida, não na página inteira */
-#lista-aprs { overflow-x: auto; max-width: 100%; border-radius: 10px; }
-#lista-aprs table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; margin: 0; }
-#lista-aprs th, #lista-aprs td { padding: 14px 12px; text-align: left; font-size: .9rem; border-bottom: 1px solid #e1e6ee; vertical-align: middle; overflow-wrap: anywhere; }
-#lista-aprs th { background: #edf1f6; color: #364153; font-weight: 700; }
-#lista-aprs th:first-child { border-top-left-radius: 10px; }
-#lista-aprs th:last-child { border-top-right-radius: 10px; }
-#lista-aprs tbody tr:hover { background: #f8fafc; }
-#lista-aprs td:first-child { font-weight: 700; color: #9f0d25; white-space: nowrap; }
-/* Preserve códigos, datas e ações em uma única linha. */
-#lista-aprs th:nth-child(2), #lista-aprs td:nth-child(2) {
+    border-bottom: 1px solid var(--borda);
+}
+
+
+/* ==================================================
+   TÍTULOS
+   ================================================== */
+
+.bloco-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin-bottom: 18px;
+}
+
+.bloco-topo h2 {
+    min-width: 0;
+
+    color: var(--texto);
+
+    font-size: clamp(20px, 2.5vw, 26px);
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
+}
+
+.bloco-topo h3 {
+    min-width: 0;
+
+    color: var(--texto);
+
+    font-size: 17px;
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ==================================================
+   DISTRIBUIÇÃO DOS FORMULÁRIOS
+   ================================================== */
+
+.grid-2,
+.grid-3 {
+    display: grid;
+    align-items: start;
+
+    gap: 18px;
+
+    min-width: 0;
+}
+
+.grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid-3 {
+    grid-template-columns:
+        minmax(0, 2fr)
+        repeat(2, minmax(0, 1fr));
+}
+
+.form-group {
+    min-width: 0;
+}
+
+#form-apr input,
+#form-apr select,
+#form-apr textarea,
+#secao-lista-aprs input,
+#secao-lista-aprs select {
+    min-width: 0;
+    max-width: 100%;
+
+    border-radius: 0;
+}
+
+
+/* ==================================================
+   BOTÕES
+   ================================================== */
+
+.btn {
+    border-radius: 0;
+
+    box-shadow: none;
+}
+
+.btn-sm {
+    min-height: 38px;
+
+    padding: 8px 14px;
+
+    font-size: 13px;
+}
+
+.btn-primary {
+    font-weight: 700;
+}
+
+
+/* ==================================================
+   PESQUISA E FILTROS
+   ================================================== */
+
+#secao-lista-aprs > .grid-2 {
+    padding: 20px;
+
+    margin-bottom: 18px;
+
+    background: #f5f5f5;
+
+    border: 1px solid var(--borda);
+    border-radius: 0;
+}
+
+#secao-lista-aprs > .grid-2 .form-group {
+    margin-bottom: 0;
+}
+
+#resultado-busca-aprs {
+    color: var(--texto-suave);
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+/* ==================================================
+   TABELA DE APRs
+   ================================================== */
+
+#lista-aprs {
+    width: 100%;
+    max-width: 100%;
+
+    overflow-x: auto;
+
+    border-radius: 0;
+}
+
+#lista-aprs table {
+    width: 100%;
+    min-width: 760px;
+
+    margin: 0;
+
+    border-collapse: collapse;
+    border-spacing: 0;
+
+    border: 1px solid var(--borda);
+}
+
+#lista-aprs th,
+#lista-aprs td {
+    padding: 14px 12px;
+
+    border-bottom: 1px solid #dddddd;
+
+    text-align: left;
+    vertical-align: middle;
+
+    font-size: 14px;
+
+    overflow-wrap: anywhere;
+}
+
+#lista-aprs th {
+    background: #eeeeee;
+
+    color: #333333;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    border-bottom: 2px solid #cccccc;
+}
+
+#lista-aprs tbody tr:nth-child(even) {
+    background: #fafafa;
+}
+
+#lista-aprs tbody tr:hover {
+    background: #f3f3f3;
+}
+
+#lista-aprs td:first-child {
+    color: var(--senai-vermelho-escuro);
+
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+#lista-aprs th:nth-child(2),
+#lista-aprs td:nth-child(2) {
+    min-width: 110px;
+
     white-space: nowrap;
     overflow-wrap: normal;
-    min-width: 110px;
 }
-#lista-aprs td.acoes-tabela { white-space: nowrap; }
-#secao-nova-apr, #secao-lista-aprs { scroll-margin-top: 16px; }
-.acoes-tabela .btn + .btn { margin-left: 6px; }
-.apr-lista-vazia, .apr-lista-erro { padding: 24px 16px; border: 1px dashed var(--borda); border-radius: 10px; text-align: center; color: var(--texto-suave); }
-.apr-lista-erro { color: #991b1b; background: #fff1f2; }
 
-/* Cadastro e formulário */
-.sub-card { background: #f9fafc; border: 1px dashed #aeb9c7; border-radius: 12px; padding: 20px; margin: 12px 0 20px; }
-.apr-cliente-linha { display: flex; align-items: stretch; gap: 10px; }
-.apr-cliente-linha select { flex: 1; }
-.apr-cliente-linha .btn { flex-shrink: 0; }
-.apr-cliente-titulo { margin-bottom: 6px; }
-.apr-cliente-ajuda { color: var(--texto-suave); font-size: .88rem; margin-bottom: 18px; }
-.apr-separador { margin: 28px 0; border: 0; border-top: 1px solid var(--borda); }
-.apr-form-acoes { display: flex; justify-content: flex-end; padding-top: 18px; margin-top: 24px; border-top: 1px solid var(--borda); }
-@media (max-width: 768px) {
-    .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
-    .header-actions { flex-wrap: wrap; }
-    .apr-cliente-linha { flex-direction: column; }
-    .apr-form-acoes .btn { width: 100%; }
-    #secao-lista-aprs > .grid-2 { padding: 12px; }
+#lista-aprs td.acoes-tabela {
+    white-space: nowrap;
 }
+
+.acoes-tabela .btn + .btn {
+    margin-left: 6px;
+}
+
+
+/* ==================================================
+   ESTADOS DA LISTAGEM
+   ================================================== */
+
+.apr-lista-vazia,
+.apr-lista-erro {
+    padding: 30px 20px;
+
+    border: 1px dashed var(--borda);
+    border-radius: 0;
+
+    color: var(--texto-suave);
+
+    text-align: center;
+}
+
+.apr-lista-vazia {
+    background: #f7f7f7;
+}
+
+.apr-lista-erro {
+    background: #fff1f2;
+
+    color: #991b1b;
+
+    border-color: #efb8c1;
+}
+
+
+/* ==================================================
+   HISTÓRICO DE APRs
+   ================================================== */
+
+.historico-box {
+    margin-bottom: 24px;
+    padding: 20px;
+
+    background: #f5f5f5;
+
+    border: 1px solid var(--borda);
+    border-left: 4px solid #555555;
+    border-radius: 0;
+}
+
+.historico-box label {
+    color: #333333;
+}
+
+.historico-box small {
+    display: block;
+
+    margin-top: 10px;
+
+    color: var(--texto-suave);
+
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+
+/* ==================================================
+   CATÁLOGOS DE AMBIENTES E RISCOS
+   ================================================== */
+
+.catalogo-box {
+    margin-bottom: 24px;
+    padding: clamp(16px, 2vw, 22px);
+
+    background: #fafafa;
+
+    border: 1px solid var(--borda);
+    border-left: 4px solid var(--senai-vermelho);
+    border-radius: 0;
+}
+
+.catalogo-box p {
+    margin-bottom: 16px;
+
+    color: var(--texto);
+
+    font-size: 15px;
+}
+
+.catalogo-box label {
+    color: #333333;
+}
+
+.catalogo-box small {
+    display: block;
+
+    margin-top: 8px;
+
+    color: var(--texto-suave);
+
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+.catalogo-box label > input,
+.catalogo-box label > select {
+    margin-top: 8px;
+}
+
+.catalogo-box svg {
+    margin-right: 5px;
+
+    vertical-align: -0.15em;
+}
+
+
+/* ==================================================
+   CADASTRO RÁPIDO DE CLIENTES
+   ================================================== */
+
+.sub-card {
+    margin: 16px 0 24px;
+    padding: 20px;
+
+    background: #f7f7f7;
+
+    border: 1px solid var(--borda);
+    border-left: 4px solid #555555;
+    border-radius: 0;
+}
+
+.apr-cliente-linha {
+    display: flex;
+    align-items: stretch;
+
+    gap: 10px;
+
+    min-width: 0;
+}
+
+.apr-cliente-linha select {
+    flex: 1;
+
+    min-width: 0;
+}
+
+.apr-cliente-linha .btn {
+    flex-shrink: 0;
+}
+
+.apr-cliente-titulo {
+    margin-bottom: 8px;
+
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.apr-cliente-ajuda {
+    margin-bottom: 18px;
+
+    color: var(--texto-suave);
+
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* ==================================================
+   ETAPAS E EXECUTANTES
+   ================================================== */
+
+.bloco-item {
+    min-width: 0;
+
+    margin-bottom: 20px;
+
+    padding: clamp(16px, 2vw, 24px);
+
+    background: #fafafa;
+
+    border: 1px solid var(--borda);
+    border-radius: 0;
+}
+
+.bloco-item > .bloco-topo {
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+
+    border-bottom: 1px solid var(--borda);
+}
+
+.bloco-item > .bloco-topo strong {
+    color: #333333;
+
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.etapa-item {
+    border-top: 2px solid var(--senai-vermelho);
+}
+
+.executante-item {
+    border-top: 2px solid #777777;
+}
+
+.titulo-etapa {
+    overflow-wrap: anywhere;
+}
+
+
+/* ==================================================
+   SEPARADORES
+   ================================================== */
+
+.apr-separador {
+    margin: 32px 0;
+
+    border: 0;
+    border-top: 1px solid var(--borda);
+}
+
+
+/* ==================================================
+   AÇÕES DO FORMULÁRIO
+   ================================================== */
+
+.apr-form-acoes {
+    display: flex;
+    justify-content: flex-end;
+
+    gap: 12px;
+
+    margin-top: 28px;
+    padding-top: 24px;
+
+    border-top: 1px solid var(--borda);
+}
+
+#btn-salvar-apr {
+    min-height: 48px;
+
+    padding: 12px 24px;
+
+    font-weight: 700;
+}
+
+
+/* ==================================================
+   CONTROLE DE VISIBILIDADE
+   ================================================== */
+
+/*
+   Utilizado pelo JavaScript para exibir
+   e ocultar as seções do dashboard.
+
+   Não remover.
+*/
+
+.hidden {
+    display: none !important;
+}
+
+
+/* ==================================================
+   RESPONSIVIDADE — TABLETS
+   ================================================== */
+
+@media (max-width: 900px) {
+
+    .topbar {
+        flex-wrap: wrap;
+
+        gap: 18px;
+
+        padding: 20px 24px;
+    }
+
+    .header-actions {
+        flex-wrap: wrap;
+    }
+
+    .topbar .logo-senai {
+        width: 120px;
+        max-width: 120px;
+    }
+
+}
+
+
+/* ==================================================
+   RESPONSIVIDADE — CELULARES
+   ================================================== */
+
+@media (max-width: 768px) {
+
+    .grid-2,
+    .grid-3 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .container {
+        margin: 20px auto;
+
+        padding: 0 16px;
+    }
+
+    .apr-cliente-linha {
+        flex-direction: column;
+    }
+
+    .apr-form-acoes .btn {
+        width: 100%;
+    }
+
+    #secao-lista-aprs > .grid-2 {
+        padding: 14px;
+    }
+
+    .catalogo-box,
+    .historico-box,
+    .sub-card {
+        padding: 16px;
+    }
+
+}
+
+
+/* ==================================================
+   RESPONSIVIDADE — TELAS PEQUENAS
+   ================================================== */
+
 @media (max-width: 480px) {
-    #secao-lista-aprs > .bloco-topo:first-child .btn { width: 100%; }
-    .header-actions { width: 100%; justify-content: space-between; }
-    .bloco-topo { align-items: flex-start; }
+
+    .topbar {
+        gap: 16px;
+
+        padding: 18px 16px;
+
+        border-top-width: 16px;
+    }
+
+    .marca {
+        gap: 12px;
+
+        width: 100%;
+    }
+
+    .topbar .logo-senai {
+        width: 100px;
+        max-width: 100px;
+    }
+
+    .topbar h1 {
+        padding-left: 12px;
+
+        font-size: 14px;
+    }
+
+    .header-actions {
+        justify-content: space-between;
+
+        width: 100%;
+
+        padding-top: 14px;
+
+        border-top: 1px solid var(--borda);
+    }
+
+    #nome-aluno {
+        flex: 1;
+
+        font-size: 13px;
+    }
+
+    #secao-lista-aprs,
+    #secao-nova-apr {
+        padding: 18px 14px;
+    }
+
+    #secao-lista-aprs > .bloco-topo:first-child .btn {
+        width: 100%;
+    }
+
+    .bloco-topo {
+        align-items: flex-start;
+    }
+
+    .bloco-topo h2 {
+        font-size: 21px;
+    }
+
+    .bloco-topo h3 {
+        font-size: 16px;
+    }
+
+}
+
+
+/* ==================================================
+   ACESSIBILIDADE
+   ================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .btn {
+        transition: none;
+    }
+
 }
