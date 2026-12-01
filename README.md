@@ -1616,7 +1616,7 @@ O computador do desenvolvedor não precisa permanecer ligado para que a aplicaç
 - [x] Regressão do Back-End após a edição: 490 testes aprovados.
 - [x] Verificação de arquivos .env rastreados pelo Git.
 - [ ] Validar a edição completa no ambiente hospedado.
-- [ ] Registrar testes das rotas no Thunder Client ou Postman.
+- [x] Executar testes manuais das rotas no Thunder Client.
 - [ ] Registrar confirmação da última implantação no painel.
 - [ ] Registrar teste completo de cadastro, login e logout online.
 - [ ] Registrar teste online dos catálogos e criação de APR.
