@@ -1,43 +1,62 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+
     <meta http-equiv="Content-Security-Policy"
           content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' http://127.0.0.1:8000; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
-    <title>Sistema APR - Acesso do Aluno</title>
+
+    <title>Sistema APR | SENAI Americana</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body class="pagina-acesso">
-    <header class="topbar">
-        <div class="marca">
-            <img src="img/logo-senai.png" alt="SENAI" class="logo-senai">
-            <h1>Sistema APR</h1>
+
+    <!-- Cabeçalho institucional -->
+    <header class="acesso-cabecalho">
+
+        <div class="acesso-faixa">
+            <div class="acesso-faixa-conteudo">
+                SENAI-SP — Americana
+            </div>
         </div>
-        <span class="acesso-unidade">SENAI Americana</span>
+
+        <div class="acesso-marca">
+            <img
+                src="img/logo-senai.png"
+                alt="SENAI"
+                class="logo-senai"
+            >
+        </div>
+
     </header>
 
-    <main class="container acesso-layout">
-        <section class="acesso-intro" aria-labelledby="titulo-acesso">
-            <p class="acesso-eyebrow">SENAI · Segurança do trabalho</p>
-            <h2 id="titulo-acesso">Análise Preliminar<br>de Risco.</h2>
-            <p>Organize suas APRs, consulte os catálogos de ambientes e riscos e gere suas fichas em um único lugar.</p>
-            <div class="acesso-recursos">
-                <span>01 · Documentos organizados</span>
-                <span>02 · Catálogos pesquisáveis</span>
-                <span>03 · Emissão de fichas APR</span>
-            </div>
-        </section>
-        <div class="card auth-wrapper">
+    <!-- Área de autenticação -->
+    <main class="acesso-layout">
+
+        <section
+            class="card auth-wrapper"
+            aria-labelledby="titulo-acesso"
+        >
+
             <div class="acesso-titulo">
-                <p class="acesso-eyebrow">Área do aluno</p>
-                <h2>Acesse sua conta</h2>
-                <p>Entre ou cadastre-se para gerenciar seus documentos.</p>
+
+                <h1 id="titulo-acesso">
+                    Sistema APR
+                </h1>
+
+                <p>Análise Preliminar de Risco</p>
+
             </div>
-            <!-- Abas de autenticação -->
+
+            <!-- Abas -->
             <div class="tabs">
+
                 <button
                     type="button"
                     class="tab-btn active"
@@ -45,16 +64,18 @@
                 >
                     Entrar
                 </button>
+
                 <button
                     type="button"
                     class="tab-btn"
                     id="tab-register"
                 >
-                    Criar Conta
+                    Criar conta
                 </button>
+
             </div>
 
-            <!-- Mensagens do sistema -->
+            <!-- Mensagens -->
             <div
                 id="mensagem"
                 class="alerta"
@@ -62,43 +83,55 @@
                 aria-live="polite"
             ></div>
 
-            <!-- Formulário de Login -->
+            <!-- Login -->
             <form
                 id="form-login"
                 method="post"
             >
 
                 <div class="form-group">
-                    <label for="login-email">E-mail</label>
+
+                    <label for="login-email">
+                        E-mail
+                    </label>
+
                     <input
                         type="email"
                         id="login-email"
                         autocomplete="email"
                         required
-                        placeholder="aluno@senai.br"
+                        placeholder="Digite seu e-mail"
                     >
+
                 </div>
 
                 <div class="form-group">
-                    <label for="login-password">Senha</label>
+
+                    <label for="login-password">
+                        Senha
+                    </label>
+
                     <input
                         type="password"
                         id="login-password"
                         autocomplete="current-password"
                         required
-                        placeholder="Sua senha"
+                        placeholder="Digite sua senha"
                     >
+
                 </div>
+
                 <button
                     type="submit"
                     class="btn btn-primary btn-full"
                     disabled
                 >
-                    Acessar Minhas APRs
+                    Acessar sistema
                 </button>
+
             </form>
 
-            <!-- Formulário de Cadastro -->
+            <!-- Cadastro -->
             <form
                 id="form-register"
                 method="post"
@@ -106,35 +139,45 @@
             >
 
                 <div class="form-group">
+
                     <label for="reg-name">
-                        Nome Completo do Aluno
+                        Nome completo
                     </label>
+
                     <input
                         type="text"
                         id="reg-name"
                         maxlength="255"
                         autocomplete="name"
                         required
-                        placeholder="Ex: Nome"
+                        placeholder="Digite seu nome completo"
                     >
+
                 </div>
 
                 <div class="form-group">
-                    <label for="reg-email">E-mail</label>
+
+                    <label for="reg-email">
+                        E-mail
+                    </label>
+
                     <input
                         type="email"
                         id="reg-email"
                         maxlength="255"
                         autocomplete="email"
                         required
-                        placeholder="aluno@senai.br"
+                        placeholder="Digite seu e-mail"
                     >
+
                 </div>
 
                 <div class="form-group">
+
                     <label for="reg-password">
                         Senha (15 a 64 caracteres)
                     </label>
+
                     <input
                         type="password"
                         id="reg-password"
@@ -145,24 +188,47 @@
                         required
                         placeholder="Crie uma senha segura"
                     >
+
                     <small id="senha-ajuda">
                         Utilize uma frase longa e fácil de lembrar.
                     </small>
+
                 </div>
+
                 <button
                     type="submit"
                     class="btn btn-primary btn-full"
                     disabled
                 >
-                    Cadastrar e Entrar
+                    Cadastrar e entrar
                 </button>
+
             </form>
-        </div>
+
+        </section>
+
     </main>
 
-    <!-- Serviço centralizado da API -->
-    <script src="js/api.js"></script>
+    <!-- Rodapé institucional -->
+    <footer class="acesso-rodape">
 
+        <p class="acesso-rodape-unidade">
+            SENAI Americana
+        </p>
+
+        <p>
+            Projeto acadêmico — Desenvolvimento de Sistemas
+        </p>
+
+        <p>
+            Sistema APR — 2026
+        </p>
+
+    </footer>
+
+    <!-- Serviços de autenticação -->
+    <script src="js/api.js"></script>
     <script src="js/auth.js"></script>
+
 </body>
 </html>

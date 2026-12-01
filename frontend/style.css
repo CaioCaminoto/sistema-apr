@@ -1,162 +1,799 @@
-/* Base e identidade visual */
+
+/* ==================================================
+   SISTEMA APR — IDENTIDADE VISUAL
+   SENAI AMERICANA
+   ================================================== */
+
 :root {
-    --senai-vermelho: #c8102e;
-    --senai-vermelho-escuro: #9f0d25;
+    --senai-vermelho: #e30613;
+    --senai-vermelho-escuro: #b9000d;
     --senai-vermelho-claro: #fff2f3;
-    --senai-branco: #fff;
-    --senai-grafite: #20252c;
-    --fundo: #f4f6f9;
-    --texto: #20252c;
-    --texto-suave: #526071;
-    --borda: #d5dce5;
-    --sombra: 0 8px 28px rgba(26, 39, 57, .06);
-    --raio: 16px;
+    --senai-branco: #ffffff;
+    --senai-grafite: #252525;
+
+    --fundo: #e6e6e6;
+    --texto: #252525;
+    --texto-suave: #555555;
+    --borda: #cccccc;
+
+    --sombra: none;
+    --raio: 2px;
 }
-*, *::before, *::after { box-sizing: border-box; }
+
+
+/* ==================================================
+   CONFIGURAÇÕES GERAIS
+   ================================================== */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+}
+
 body {
+    min-height: 100vh;
     margin: 0;
+
     background: var(--fundo);
     color: var(--texto);
-    font: 16px/1.55 "Segoe UI", Arial, sans-serif;
-    min-height: 100vh;
-}
-h1, h2, h3, h4, p { margin: 0; }
-h2 { font-size: clamp(1.3rem, 2.5vw, 1.65rem); line-height: 1.25; }
-h3 { font-size: 1.1rem; line-height: 1.4; }
-small { color: var(--texto-suave); font-size: .84rem; }
-button, input, select, textarea { font: inherit; }
-button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 3px solid var(--senai-vermelho); outline-offset: 3px; }
 
-/* Cabeçalho e estrutura */
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+    margin: 0;
+}
+
+h2 {
+    font-size: clamp(1.3rem, 2.5vw, 1.65rem);
+    line-height: 1.25;
+}
+
+h3 {
+    font-size: 1.1rem;
+    line-height: 1.4;
+}
+
+small {
+    color: var(--texto-suave);
+    font-size: 0.84rem;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+    -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+    outline: 3px solid var(--senai-vermelho);
+    outline-offset: 3px;
+}
+
+
+/* ==================================================
+   CABEÇALHO GERAL DO SISTEMA
+   ================================================== */
+
 .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
+
     gap: 16px;
     padding: 17px clamp(16px, 4vw, 48px);
+
     background: var(--senai-branco);
+
     border-top: 4px solid var(--senai-vermelho);
     border-bottom: 1px solid var(--borda);
 }
-.marca { display: flex; align-items: center; gap: 18px; min-width: 0; }
-.logo-senai { display: block; width: auto; height: 38px; max-width: 125px; object-fit: contain; }
-.topbar h1 { font-size: 1.05rem; line-height: 1.3; border-left: 1px solid var(--borda); padding-left: 18px; }
-.container { width: min(100%, 1280px); margin: 32px auto; padding: 0 clamp(16px, 3vw, 32px); }
-.card {
-    padding: clamp(18px, 3vw, 32px);
-    background: var(--senai-branco);
-    border: 1px solid var(--borda);
-    border-radius: var(--raio);
-    box-shadow: var(--sombra);
-    margin-bottom: 24px;
+
+.marca {
+    display: flex;
+    align-items: center;
+
+    gap: 18px;
     min-width: 0;
 }
-.card h2 { color: var(--senai-grafite); }
 
-/* Login e cadastro */
-.acesso-unidade { color: var(--texto-suave); font-size: .9rem; font-weight: 600; }
-.acesso-layout {
-    max-width: 1160px;
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    gap: 24px;
-    align-items: stretch;
-    margin: clamp(28px, 6vw, 84px) auto;
+.logo-senai {
+    display: block;
+
+    width: auto;
+    height: 38px;
+    max-width: 125px;
+
+    object-fit: contain;
 }
-.acesso-intro {
+
+.topbar h1 {
+    padding-left: 18px;
+
+    border-left: 1px solid var(--borda);
+
+    font-size: 1.05rem;
+    line-height: 1.3;
+}
+
+.container {
+    width: min(100%, 1280px);
+
+    margin: 32px auto;
+    padding: 0 clamp(16px, 3vw, 32px);
+}
+
+
+/* ==================================================
+   CARTÕES
+   ================================================== */
+
+.card {
+    min-width: 0;
+
+    margin-bottom: 24px;
+    padding: clamp(18px, 3vw, 32px);
+
+    background: var(--senai-branco);
+
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+
+    box-shadow: var(--sombra);
+}
+
+.card h2 {
+    color: var(--senai-grafite);
+}
+
+
+/* ==================================================
+   PÁGINA DE ACESSO
+   ================================================== */
+
+.pagina-acesso {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    padding: clamp(28px, 5vw, 56px);
-    border-radius: var(--raio);
-    background: linear-gradient(145deg, #222831, #343d48);
-    color: #fff;
-    border-top: 5px solid var(--senai-vermelho);
-}
-.acesso-eyebrow { font-size: .76rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.acesso-intro .acesso-eyebrow { color: #ffc8d1; margin-bottom: 18px; }
-.acesso-intro h2 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.12; letter-spacing: -.035em; margin-bottom: 20px; }
-.acesso-intro > p:not(.acesso-eyebrow) { color: #e5e9ef; max-width: 36ch; }
-.acesso-recursos { display: grid; gap: 12px; margin-top: 36px; }
-.acesso-recursos span { padding-top: 12px; border-top: 1px solid #5e6875; font-size: .9rem; color: #f4f6f9; }
-.auth-wrapper { width: 100%; max-width: 480px; margin: 0 auto; padding: clamp(24px, 4vw, 42px); }
-.acesso-titulo { margin-bottom: 25px; }
-.acesso-titulo .acesso-eyebrow { color: var(--senai-vermelho); margin-bottom: 10px; }
-.acesso-titulo h2 { font-size: 1.8rem; margin-bottom: 8px; }
-.acesso-titulo p:last-child { color: var(--texto-suave); font-size: .93rem; }
-.tabs { display: flex; gap: 5px; padding: 5px; border: 1px solid var(--borda); border-radius: 12px; background: var(--fundo); margin-bottom: 24px; }
-.tab-btn { flex: 1; padding: 10px 8px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--texto-suave); font-weight: 600; cursor: pointer; }
-.tab-btn.active { background: #fff; color: var(--senai-vermelho-escuro); border-color: var(--borda); box-shadow: 0 1px 3px #20252c12; }
-.auth-wrapper small { display: block; margin-top: 7px; }
-.auth-wrapper .btn-full { margin-top: 8px; }
 
-/* Campos e botões */
-.form-group { margin-bottom: 18px; min-width: 0; }
-label { display: block; font-size: .88rem; font-weight: 600; color: #354153; margin-bottom: 6px; }
-input, select, textarea {
+    min-height: 100vh;
+    margin: 0;
+
+    background: var(--fundo);
+}
+
+
+/* ==================================================
+   CABEÇALHO INSTITUCIONAL
+   ================================================== */
+
+.acesso-cabecalho {
+    width: 100%;
+
+    background: var(--senai-branco);
+}
+
+.acesso-faixa {
+    width: 100%;
+
+    background: var(--senai-vermelho);
+    color: #ffffff;
+}
+
+.acesso-faixa-conteudo {
+    width: 100%;
+    max-width: 1180px;
+
+    margin: 0 auto;
+    padding: 5px 24px;
+
+    text-align: right;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.acesso-marca {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: calc(100% - 48px);
+    max-width: 1132px;
+
+    min-height: 108px;
+
+    margin: 0 auto;
+    padding: 24px;
+
+    border-bottom: 2px solid var(--senai-vermelho);
+}
+
+.acesso-marca .logo-senai {
     display: block;
+
+    width: 150px;
+    max-width: 100%;
+    height: auto;
+
+    object-fit: contain;
+}
+
+
+/* ==================================================
+   ÁREA PRINCIPAL DE ACESSO
+   ================================================== */
+
+.pagina-acesso .acesso-layout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 1;
+
+    width: 100%;
+    max-width: none;
+
+    margin: 0;
+    padding: 48px 20px;
+}
+
+.auth-wrapper {
+    width: 100%;
+    max-width: 440px;
+    min-width: 0;
+
+    margin: 0 auto;
+    padding: 32px;
+
+    background: var(--senai-branco);
+
+    border: 1px solid var(--borda);
+    border-top: 4px solid var(--senai-vermelho);
+    border-radius: 0;
+
+    box-shadow: none;
+}
+
+
+/* ==================================================
+   TÍTULO DO SISTEMA
+   ================================================== */
+
+.acesso-titulo {
+    margin-bottom: 26px;
+}
+
+.acesso-titulo h1 {
+    margin-bottom: 6px;
+
+    color: var(--texto);
+
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.acesso-titulo p {
+    color: var(--texto-suave);
+
+    font-size: 14px;
+}
+
+
+/* ==================================================
+   ABAS — ENTRAR E CRIAR CONTA
+   ================================================== */
+
+.tabs {
+    display: flex;
+
+    width: 100%;
+
+    gap: 0;
+    margin-bottom: 26px;
+    padding: 0;
+
+    background: transparent;
+
+    border: 0;
+    border-bottom: 1px solid var(--borda);
+    border-radius: 0;
+}
+
+.tab-btn {
+    flex: 1;
+
+    min-width: 0;
+    min-height: 46px;
+
+    padding: 13px 10px;
+
+    background: transparent;
+    color: var(--texto-suave);
+
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+
+    box-shadow: none;
+
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+
+    cursor: pointer;
+}
+
+.tab-btn.active {
+    background: transparent;
+
+    color: var(--senai-vermelho-escuro);
+
+    border-bottom-color: var(--senai-vermelho);
+
+    box-shadow: none;
+}
+
+.tab-btn:hover:not(:disabled) {
+    background: #f5f5f5;
+}
+
+.tab-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* ==================================================
+   CONTROLE DOS FORMULÁRIOS
+   ================================================== */
+
+#form-login,
+#form-register {
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+
+    margin: 0;
+    padding: 0;
+}
+
+/*
+   Classe utilizada pelo auth.js para alternar
+   entre os formulários de login e cadastro.
+
+   Não remover esta regra.
+*/
+
+.hidden {
+    display: none !important;
+}
+
+#form-login.hidden,
+#form-register.hidden {
+    display: none !important;
+}
+
+
+/* ==================================================
+   GRUPOS DE CAMPOS
+   ================================================== */
+
+.form-group {
+    width: 100%;
+    min-width: 0;
+
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+
+    margin-bottom: 8px;
+
+    color: #333333;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+
+/* ==================================================
+   INPUTS, SELECTS E TEXTAREAS
+   ================================================== */
+
+input,
+select,
+textarea {
+    display: block;
+
     width: 100%;
     min-width: 0;
     max-width: 100%;
-    padding: 11px 13px;
-    border: 1px solid #aeb9c7;
-    border-radius: 9px;
-    background: #fff;
+
+    padding: 12px;
+
+    background: #ffffff;
     color: var(--texto);
-    font-size: 1rem;
+
+    border: 1px solid #999999;
+    border-radius: 2px;
+
+    font-size: 16px;
 }
-input, select { min-height: 46px; }
-textarea { resize: vertical; min-height: 100px; }
-input::placeholder, textarea::placeholder { color: #697585; opacity: 1; }
-input:focus, select:focus, textarea:focus { border-color: var(--senai-vermelho); outline: 2px solid var(--senai-vermelho); outline-offset: 1px; }
-input:disabled, select:disabled, textarea:disabled { background: #edf0f4; color: #667384; cursor: not-allowed; }
+
+input,
+select {
+    min-height: 46px;
+}
+
+textarea {
+    min-height: 100px;
+
+    resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #737373;
+
+    opacity: 1;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--senai-vermelho);
+
+    outline: 2px solid var(--senai-vermelho);
+    outline-offset: 1px;
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+    background: #eeeeee;
+    color: #666666;
+
+    cursor: not-allowed;
+}
+
+.auth-wrapper small {
+    display: block;
+
+    margin-top: 8px;
+
+    color: var(--texto-suave);
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* ==================================================
+   BOTÕES GERAIS
+   ================================================== */
+
 .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+
     min-height: 44px;
+
+    gap: 6px;
     padding: 10px 18px;
+
     border: 1px solid transparent;
-    border-radius: 9px;
-    font-size: .94rem;
+    border-radius: 2px;
+
+    font-size: 14px;
+    font-weight: 600;
     line-height: 1.3;
-    font-weight: 650;
-    cursor: pointer;
+
     text-align: center;
     text-decoration: none;
-    transition: background-color .15s, border-color .15s, color .15s;
-}
-.btn-primary { background: var(--senai-vermelho); color: #fff; }
-.btn-primary:hover:not(:disabled) { background: var(--senai-vermelho-escuro); }
-.btn-secondary { background: #fff; color: var(--texto); border-color: #aeb9c7; }
-.btn-secondary:hover:not(:disabled) { border-color: var(--senai-vermelho); color: var(--senai-vermelho-escuro); background: var(--senai-vermelho-claro); }
-.btn-danger { color: #9f0d25; border-color: #efb8c1; background: #fff; }
-.btn-danger:hover:not(:disabled) { background: #fff0f2; border-color: var(--senai-vermelho); }
-.btn-full { width: 100%; }
-.btn:disabled, .tab-btn:disabled { opacity: .58; cursor: not-allowed; }
 
-/* Mensagens e utilitários */
-.alerta { display: none; padding: 12px 16px; border: 1px solid transparent; border-radius: 10px; margin-bottom: 18px; overflow-wrap: anywhere; font-size: .92rem; }
-.alerta.erro { display: block; background: #fff1f2; color: #991b1b; border-color: #fecdd3; }
-.alerta.sucesso { display: block; background: #ecfdf3; color: #166534; border-color: #bbf7d0; }
-.hidden { display: none !important; }
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s,
+        border-color 0.15s,
+        color 0.15s;
+}
+
+
+/* Botão principal */
+
+.btn-primary {
+    background: var(--senai-vermelho);
+    color: #ffffff;
+
+    border-color: var(--senai-vermelho);
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: var(--senai-vermelho-escuro);
+
+    border-color: var(--senai-vermelho-escuro);
+}
+
+
+/* Botão secundário */
+
+.btn-secondary {
+    background: #ffffff;
+    color: var(--texto);
+
+    border-color: #999999;
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: var(--senai-vermelho-claro);
+
+    color: var(--senai-vermelho-escuro);
+
+    border-color: var(--senai-vermelho);
+}
+
+
+/* Botão de exclusão */
+
+.btn-danger {
+    background: #ffffff;
+    color: #9f0d25;
+
+    border-color: #efb8c1;
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: #fff0f2;
+
+    border-color: var(--senai-vermelho);
+}
+
+
+/* Botões desabilitados */
+
+.btn:disabled {
+    opacity: 0.6;
+
+    cursor: not-allowed;
+}
+
+
+/* Botão de largura completa */
+
+.btn-full {
+    width: 100%;
+}
+
+
+/* Botões da autenticação */
+
+.auth-wrapper .btn-full {
+    min-height: 46px;
+
+    margin-top: 8px;
+    padding: 12px 18px;
+
+    border-radius: 0;
+
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+
+/* ==================================================
+   MENSAGENS DO SISTEMA
+   ================================================== */
+
+.alerta {
+    display: none;
+
+    margin-bottom: 18px;
+    padding: 12px 16px;
+
+    border: 1px solid transparent;
+    border-radius: 0;
+
+    overflow-wrap: anywhere;
+
+    font-size: 13px;
+}
+
+.alerta.erro {
+    display: block;
+
+    background: #fff1f2;
+    color: #991b1b;
+
+    border-color: #fecdd3;
+}
+
+.alerta.sucesso {
+    display: block;
+
+    background: #ecfdf3;
+    color: #166534;
+
+    border-color: #bbf7d0;
+}
+
+
+/* ==================================================
+   RODAPÉ INSTITUCIONAL
+   ================================================== */
+
+.acesso-rodape {
+    width: 100%;
+
+    padding: 24px 20px;
+
+    background: #ffffff;
+
+    border-top: 1px solid var(--borda);
+
+    text-align: center;
+}
+
+.acesso-rodape p {
+    margin: 4px 0;
+
+    color: var(--texto-suave);
+
+    font-size: 12px;
+}
+
+.acesso-rodape .acesso-rodape-unidade {
+    color: #333333;
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+
+/* ==================================================
+   RESPONSIVIDADE — TABLETS
+   ================================================== */
+
 @media (max-width: 820px) {
-    .acesso-layout { grid-template-columns: 1fr; max-width: 540px; }
-    .acesso-intro { padding: 26px; }
-    .acesso-intro h2 { font-size: 2rem; }
-    .acesso-recursos { display: none; }
-    .auth-wrapper { max-width: none; }
+
+    .container {
+        margin: 24px auto;
+    }
+
+    .pagina-acesso .acesso-layout {
+        padding: 36px 20px;
+    }
+
 }
+
+
+/* ==================================================
+   RESPONSIVIDADE — CELULARES
+   ================================================== */
+
 @media (max-width: 640px) {
-    .topbar { flex-wrap: wrap; padding: 12px 16px; gap: 12px; }
-    .marca { gap: 12px; }
-    .logo-senai { height: 29px; max-width: 100px; }
-    .topbar h1 { padding-left: 12px; font-size: .95rem; }
-    .container { margin: 20px auto; }
-    .acesso-unidade { font-size: .8rem; }
+
+    .topbar {
+        flex-wrap: wrap;
+
+        gap: 12px;
+        padding: 12px 16px;
+    }
+
+    .marca {
+        gap: 12px;
+    }
+
+    .logo-senai {
+        height: 29px;
+        max-width: 100px;
+    }
+
+    .topbar h1 {
+        padding-left: 12px;
+
+        font-size: 0.95rem;
+    }
+
+    .container {
+        margin: 20px auto;
+    }
+
+    .acesso-faixa-conteudo {
+        padding: 5px 16px;
+
+        font-size: 12px;
+    }
+
+    .acesso-marca {
+        width: calc(100% - 32px);
+
+        min-height: 90px;
+        padding: 20px;
+    }
+
+    .acesso-marca .logo-senai {
+        width: 125px;
+        height: auto;
+        max-width: 100%;
+    }
+
+    .pagina-acesso .acesso-layout {
+        padding: 28px 16px;
+    }
+
+    .auth-wrapper {
+        width: 100%;
+
+        padding: 24px 20px;
+    }
+
+    .acesso-titulo h1 {
+        font-size: 24px;
+    }
+
+    .acesso-rodape {
+        padding: 20px 16px;
+    }
+
 }
+
+
+/* ==================================================
+   RESPONSIVIDADE — TELAS PEQUENAS
+   ================================================== */
+
+@media (max-width: 360px) {
+
+    .auth-wrapper {
+        padding: 20px 16px;
+    }
+
+    .tab-btn {
+        padding: 12px 6px;
+
+        font-size: 13px;
+    }
+
+    .acesso-titulo h1 {
+        font-size: 22px;
+    }
+
+}
+
+
+/* ==================================================
+   ACESSIBILIDADE
+   ================================================== */
+
 @media (prefers-reduced-motion: reduce) {
-    .btn { transition: none; }
+
+    .btn {
+        transition: none;
+    }
+
 }
