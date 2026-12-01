@@ -10,6 +10,12 @@ let redirecionando = false;
 
 const exclusoesEmAndamento = new Set();
 
+// Estado exclusivo da edicao de APR.
+
+let aprEmEdicao = null;
+let operacaoAprEmAndamento = false;
+let edicaoBloqueada = false;
+
 // Dados padrão do cliente SENAI Americana.
 
 const CLIENTE_SENAI = {
@@ -273,23 +279,251 @@ function definirDataAtual() {
 
 }
 
+function clienteEmCadastro() {
+
+    return document.getElementById(
+        'btn-salvar-cliente'
+    ).disabled;
+
+}
+
+
+function definirOperacaoApr(ocupado) {
+
+    operacaoAprEmAndamento = ocupado;
+
+    document.getElementById(
+        'form-apr'
+    ).inert = ocupado;
+
+    document.getElementById(
+        'secao-lista-aprs'
+    ).inert = ocupado;
+
+    document.getElementById(
+        'btn-nova-apr'
+    ).disabled = ocupado;
+
+    document.getElementById(
+        'btn-fechar-apr'
+    ).disabled = ocupado;
+
+    document.getElementById(
+        'btn-salvar-apr'
+    ).disabled = ocupado || edicaoBloqueada;
+
+}
+
+
+function atualizarModoFormularioApr() {
+
+    const editando = Boolean(aprEmEdicao);
+
+    document.getElementById(
+        'titulo-form-apr'
+    ).textContent = editando
+        ? 'Editar APR'
+        : 'Preencher Nova APR';
+
+    document.getElementById(
+        'btn-salvar-apr'
+    ).textContent = editando
+        ? 'Salvar Alterações'
+        : 'Salvar APR e Gerar Ficha';
+
+    document.getElementById(
+        'btn-fechar-apr'
+    ).textContent = editando
+        ? 'Cancelar edição'
+        : 'Fechar';
+
+    const info = document.getElementById(
+        'info-edicao-apr'
+    );
+
+    info.textContent = editando
+        ? `Editando ${aprEmEdicao.codigo}`
+        : '';
+
+    info.classList.toggle(
+        'hidden',
+        !editando
+    );
+
+    document.getElementById(
+        'box-historico-apr'
+    ).classList.toggle(
+        'hidden',
+        editando
+    );
+
+    const historico = document.getElementById(
+        'historico_apr'
+    );
+
+    historico.disabled =
+        editando || historico.options.length <= 1;
+
+    document.getElementById(
+        'btn-salvar-apr'
+    ).disabled =
+        operacaoAprEmAndamento || edicaoBloqueada;
+
+}
+
+
+function reiniciarFormularioApr() {
+
+    aprEmEdicao = null;
+    edicaoBloqueada = false;
+
+    document.getElementById(
+        'form-apr'
+    ).reset();
+
+    document.getElementById(
+        'historico_apr'
+    ).value = '';
+
+    document.getElementById(
+        'box-novo-cliente'
+    ).classList.add('hidden');
+
+    definirDataAtual();
+
+    selecionarClienteSenai();
+
+    document.getElementById(
+        'container-etapas'
+    ).replaceChildren();
+
+    document.getElementById(
+        'container-executantes'
+    ).replaceChildren();
+
+    sincronizarSalaSenai();
+
+    adicionarEtapa();
+
+    adicionarExecutante(
+        user?.name ?? ''
+    );
+
+    atualizarModoFormularioApr();
+
+}
+
+
+function abrirFormularioApr() {
+
+    const secao = document.getElementById(
+        'secao-nova-apr'
+    );
+
+    secao.classList.remove('hidden');
+
+    secao.scrollIntoView({
+        behavior: 'auto',
+        block: 'start'
+    });
+
+    if (!operacaoAprEmAndamento) {
+
+        document.getElementById(
+            'btn-fechar-apr'
+        ).focus({
+            preventScroll: true
+        });
+
+    }
+
+}
+
+
+function ocultarFormularioApr() {
+
+    document.getElementById(
+        'secao-nova-apr'
+    ).classList.add('hidden');
+
+    document.getElementById(
+        'secao-lista-aprs'
+    ).scrollIntoView({
+        behavior: 'auto',
+        block: 'start'
+    });
+
+}
+
+
+function fecharFormularioApr() {
+
+    if (
+        !user ||
+        redirecionando ||
+        operacaoAprEmAndamento ||
+        clienteEmCadastro()
+    ) {
+        return;
+    }
+
+    if (!window.confirm(
+        'Fechar o formulário e descartar as alterações não salvas?'
+    )) {
+        return;
+    }
+
+    reiniciarFormularioApr();
+
+    ocultarFormularioApr();
+
+    document.getElementById(
+        'btn-nova-apr'
+    ).focus({
+        preventScroll: true
+    });
+
+}
+
+
 function alternarFormularioApr() {
 
-    if (!user || redirecionando) return;
-
-    const formulario = document.getElementById('secao-nova-apr');
-    const estavaFechado = formulario.classList.contains('hidden');
-
-    if (estavaFechado) {
-        formulario.classList.remove('hidden');
-        document.getElementById('btn-fechar-apr').focus({ preventScroll: true });
-        formulario.scrollIntoView({ behavior: 'auto', block: 'start' });
-    } else {
-        formulario.classList.add('hidden');
-        document.getElementById('btn-nova-apr').focus({ preventScroll: true });
-        document.getElementById('secao-lista-aprs')
-            .scrollIntoView({ behavior: 'auto', block: 'start' });
+    if (
+        !user ||
+        redirecionando ||
+        operacaoAprEmAndamento ||
+        clienteEmCadastro()
+    ) {
+        return;
     }
+
+    const secao = document.getElementById(
+        'secao-nova-apr'
+    );
+
+    if (!secao.classList.contains('hidden')) {
+
+        if (aprEmEdicao) {
+
+            if (!window.confirm(
+                'Descartar a edição atual e iniciar uma nova APR?'
+            )) {
+                return;
+            }
+
+        } else {
+
+            fecharFormularioApr();
+
+            return;
+
+        }
+
+    }
+
+    reiniciarFormularioApr();
+
+    abrirFormularioApr();
 
 }
 
@@ -431,7 +665,7 @@ function atualizarHistoricoAprs(aprs) {
 
     });
 
-    select.disabled = select.options.length <= 1;
+    select.disabled = Boolean(aprEmEdicao) || select.options.length <= 1;
 
     if (
         Array.from(select.options).some(
@@ -443,86 +677,7 @@ function atualizarHistoricoAprs(aprs) {
 
 }
 
-function reutilizarDadosApr() {
-
-    const select = document.getElementById('historico_apr');
-
-    const id = Number(select.value);
-
-    if (!Number.isSafeInteger(id) || id <= 0) return;
-
-    const apr = historicoAprs.find(
-        item => Number(item.id) === id
-    );
-
-    if (!apr) {
-
-        mostrarAlerta(
-            'APR anterior não encontrada. Atualize a página.',
-            'erro'
-        );
-
-        select.value = '';
-
-        return;
-
-    }
-
-    const campos = [
-        'local',
-        'atividade',
-        'responsavel_nome',
-        'responsavel_crea'
-    ];
-
-    const clienteAtual =
-        document.getElementById('cliente_id').value;
-
-    const etapaDigitada = Array.from(
-        document.querySelectorAll(
-            '.etapa-descricao, .etapa-riscos, .etapa-medidas'
-        )
-    ).some(el => el.value.trim() !== '');
-
-    const executanteDigitado = Array.from(
-        document.querySelectorAll('.executante-item')
-    ).some((el, indice) => {
-
-        const nome = el.querySelector('.exec-nome').value.trim();
-
-        const funcao = el.querySelector('.exec-funcao').value.trim();
-
-        const matricula = el.querySelector('.exec-matricula').value.trim();
-
-        const nomePadrao =
-            indice === 0 ? String(user?.name ?? '').trim() : '';
-
-        return nome !== nomePadrao ||
-            funcao !== '' ||
-            matricula !== '';
-
-    });
-
-    const jaPreenchidos = campos.some(campo =>
-
-        document.getElementById(campo).value.trim() !== ''
-
-    ) || etapaDigitada ||
-        executanteDigitado ||
-        (clienteAtual !== '' && clienteAtual !== clienteSenaiId);
-
-    if (
-        jaPreenchidos &&
-        !window.confirm(
-            'Substituir o que já foi preenchido pelos dados da APR selecionada?'
-        )
-    ) {
-
-        select.value = '';
-
-        return;
-
-    }
+function preencherDadosApr(apr) {
 
     const selectCliente =
         document.getElementById('cliente_id');
@@ -631,6 +786,102 @@ function reutilizarDadosApr() {
         adicionarExecutante(user.name);
 
     }
+
+
+    return clienteDisponivel;
+
+}
+
+function reutilizarDadosApr() {
+
+    if (
+        aprEmEdicao ||
+        operacaoAprEmAndamento ||
+        redirecionando
+    ) {
+        return;
+    }
+
+    const select = document.getElementById('historico_apr');
+
+    const id = Number(select.value);
+
+    if (!Number.isSafeInteger(id) || id <= 0) return;
+
+    const apr = historicoAprs.find(
+        item => Number(item.id) === id
+    );
+
+    if (!apr) {
+
+        mostrarAlerta(
+            'APR anterior não encontrada. Atualize a página.',
+            'erro'
+        );
+
+        select.value = '';
+
+        return;
+
+    }
+
+    const campos = [
+        'local',
+        'atividade',
+        'responsavel_nome',
+        'responsavel_crea'
+    ];
+
+    const clienteAtual =
+        document.getElementById('cliente_id').value;
+
+    const etapaDigitada = Array.from(
+        document.querySelectorAll(
+            '.etapa-descricao, .etapa-riscos, .etapa-medidas'
+        )
+    ).some(el => el.value.trim() !== '');
+
+    const executanteDigitado = Array.from(
+        document.querySelectorAll('.executante-item')
+    ).some((el, indice) => {
+
+        const nome = el.querySelector('.exec-nome').value.trim();
+
+        const funcao = el.querySelector('.exec-funcao').value.trim();
+
+        const matricula = el.querySelector('.exec-matricula').value.trim();
+
+        const nomePadrao =
+            indice === 0 ? String(user?.name ?? '').trim() : '';
+
+        return nome !== nomePadrao ||
+            funcao !== '' ||
+            matricula !== '';
+
+    });
+
+    const jaPreenchidos = campos.some(campo =>
+
+        document.getElementById(campo).value.trim() !== ''
+
+    ) || etapaDigitada ||
+        executanteDigitado ||
+        (clienteAtual !== '' && clienteAtual !== clienteSenaiId);
+
+    if (
+        jaPreenchidos &&
+        !window.confirm(
+            'Substituir o que já foi preenchido pelos dados da APR selecionada?'
+        )
+    ) {
+
+        select.value = '';
+
+        return;
+
+    }
+
+    const clienteDisponivel = preencherDadosApr(apr);
 
     definirDataAtual();
 
@@ -1198,23 +1449,203 @@ function removerBloco(btn, tipo) {
 // CRIAÇÃO DE APR
 // ==========================================
 
-async function salvarApr(event) {
+// ==========================================
+// EDICAO COMPLETA DE APR
+// ==========================================
 
-    event.preventDefault();
+async function editarApr(id) {
 
-    if (!user || redirecionando) return;
+    if (
+        !user ||
+        redirecionando ||
+        operacaoAprEmAndamento ||
+        clienteEmCadastro()
+    ) {
+        return;
+    }
 
-    const botao =
-        document.getElementById('btn-salvar-apr');
+    if (
+        !Number.isSafeInteger(id) ||
+        id <= 0 ||
+        exclusoesEmAndamento.has(id)
+    ) {
+        return;
+    }
 
-    if (botao.disabled) return;
+    const secao = document.getElementById(
+        'secao-nova-apr'
+    );
 
-    botao.disabled = true;
+    if (
+        !secao.classList.contains('hidden') &&
+        !window.confirm(
+            'Substituir os dados atuais do formulário pela APR selecionada?'
+        )
+    ) {
+        return;
+    }
+
+    definirOperacaoApr(true);
+
+    try {
+
+        // Consulta uma versao atualizada diretamente
+        // na API. Nao utiliza os dados antigos da tabela.
+
+        const resp = await requisitar(`/aprs/${id}`, {
+            method: 'GET'
+        });
+
+        const dados = await resp.json().catch(() => ({}));
+
+        if (!resp.ok) {
+
+            throw new Error(
+                obterMensagemErro(
+                    dados,
+                    'Não foi possível carregar a APR.'
+                )
+            );
+
+        }
+
+        if (redirecionando) return;
+
+        const versao = dados.versao;
+
+        if (
+            Number(dados.id) !== id ||
+            !Number.isSafeInteger(versao) ||
+            versao <= 0 ||
+            versao > 2147483647 ||
+            !Array.isArray(dados.etapas) ||
+            !Array.isArray(dados.executantes)
+        ) {
+
+            throw new Error(
+                'Os dados retornados pela API são inválidos.'
+            );
+
+        }
+
+        const data = String(
+            dados.data_emissao ?? ''
+        ).split('T')[0];
+
+        const verificarData =
+            document.createElement('input');
+
+        verificarData.type = 'date';
+        verificarData.value = data;
+
+        if (
+            !/^\d{4}-\d{2}-\d{2}$/.test(data) ||
+            verificarData.value !== data
+        ) {
+
+            throw new Error(
+                'A data de emissão da APR é inválida.'
+            );
+
+        }
+
+        const clientesCarregados =
+            await carregarClientes();
+
+        if (!clientesCarregados || redirecionando) {
+
+            throw new Error(
+                'Não foi possível atualizar a lista de clientes.'
+            );
+
+        }
+
+        const clienteDisponivel = Array.from(
+            document.getElementById('cliente_id').options
+        ).some(opcao =>
+            opcao.value !== '' &&
+            opcao.value === String(dados.cliente_id)
+        );
+
+        if (!clienteDisponivel) {
+
+            throw new Error(
+                'O cliente vinculado à APR não está disponível.'
+            );
+
+        }
+
+        reiniciarFormularioApr();
+
+        preencherDadosApr(dados);
+
+        // Preserva a data original durante a edicao.
+
+        document.getElementById(
+            'data_emissao'
+        ).value = data;
+
+        aprEmEdicao = {
+
+            id,
+
+            versao,
+
+            codigo: formatarCodigoApr(dados),
+
+            // Armazena os valores carregados para
+            // enviar apenas os campos modificados.
+
+            original: obterPayloadApr()
+
+        };
+
+        atualizarModoFormularioApr();
+
+        abrirFormularioApr();
+
+    } catch (e) {
+
+        if (!redirecionando) {
+
+            mostrarAlerta(
+                e.message || 'Erro ao carregar a APR.',
+                'erro'
+            );
+
+        }
+
+    } finally {
+
+        definirOperacaoApr(false);
+
+        if (
+            aprEmEdicao &&
+            !redirecionando &&
+            !secao.classList.contains('hidden')
+        ) {
+
+            document.getElementById(
+                'atividade'
+            ).focus({
+                preventScroll: true
+            });
+
+        }
+
+    }
+
+}
+
+
+// ==========================================
+// DADOS DO FORMULARIO
+// ==========================================
+
+function obterPayloadApr() {
 
     const etapas = Array.from(
-
         document.querySelectorAll('.etapa-item')
-
     ).map((el, idx) => ({
 
         numero_etapa: idx + 1,
@@ -1231,21 +1662,22 @@ async function salvarApr(event) {
     }));
 
     const executantes = Array.from(
-
         document.querySelectorAll('.executante-item')
-
     ).map(el => ({
 
-        nome: el.querySelector('.exec-nome').value,
+        nome:
+            el.querySelector('.exec-nome').value,
 
-        funcao: el.querySelector('.exec-funcao').value,
+        funcao:
+            el.querySelector('.exec-funcao').value,
 
         matricula:
-            el.querySelector('.exec-matricula').value.trim() || null
+            el.querySelector('.exec-matricula')
+                .value.trim() || null
 
     }));
 
-    const payload = {
+    return {
 
         cliente_id:
             document.getElementById('cliente_id').value,
@@ -1260,7 +1692,8 @@ async function salvarApr(event) {
             document.getElementById('responsavel_nome').value,
 
         responsavel_crea:
-            document.getElementById('responsavel_crea').value.trim() || null,
+            document.getElementById('responsavel_crea')
+                .value.trim() || null,
 
         data_emissao:
             document.getElementById('data_emissao').value,
@@ -1271,21 +1704,159 @@ async function salvarApr(event) {
 
     };
 
+}
+
+
+function obterAlteracoesApr(payload, original) {
+
+    const alteracoes = {};
+
+    Object.keys(payload).forEach(campo => {
+
+        if (
+            JSON.stringify(payload[campo]) !==
+            JSON.stringify(original[campo])
+        ) {
+
+            alteracoes[campo] = payload[campo];
+
+        }
+
+    });
+
+    return alteracoes;
+
+}
+
+
+// ==========================================
+// CRIACAO E ATUALIZACAO DE APR
+// ==========================================
+
+async function salvarApr(event) {
+
+    event.preventDefault();
+
+    if (
+        !user ||
+        redirecionando ||
+        operacaoAprEmAndamento ||
+        edicaoBloqueada ||
+        clienteEmCadastro()
+    ) {
+        return;
+    }
+
+    const formulario = document.getElementById(
+        'form-apr'
+    );
+
+    if (!formulario.reportValidity()) {
+        return;
+    }
+
+    const dadosFormulario = obterPayloadApr();
+
+    if (
+        dadosFormulario.etapas.length < 1 ||
+        dadosFormulario.etapas.length > 50 ||
+        dadosFormulario.executantes.length < 1 ||
+        dadosFormulario.executantes.length > 50
+    ) {
+
+        mostrarAlerta(
+            'A APR deve possuir entre 1 e 50 etapas e entre 1 e 50 executantes.',
+            'erro'
+        );
+
+        return;
+
+    }
+
+    const edicao = aprEmEdicao;
+
+    let endpoint = '/aprs';
+    let metodo = 'POST';
+    let payload = dadosFormulario;
+
+    if (edicao) {
+
+        const alteracoes = obterAlteracoesApr(
+            dadosFormulario,
+            edicao.original
+        );
+
+        if (Object.keys(alteracoes).length === 0) {
+
+            mostrarAlerta(
+                'Nenhuma alteração foi realizada.',
+                'erro'
+            );
+
+            return;
+
+        }
+
+        endpoint = `/aprs/${edicao.id}`;
+
+        metodo = 'PATCH';
+
+        payload = {
+
+            ...alteracoes,
+
+            versao: edicao.versao
+
+        };
+
+    }
+
+    definirOperacaoApr(true);
+
     try {
 
-        const resp = await requisitar('/aprs', {
-            method: 'POST',
+        const resp = await requisitar(endpoint, {
+
+            method: metodo,
+
             body: JSON.stringify(payload)
+
         });
 
         const dados = await resp.json().catch(() => ({}));
+
+        if (edicao && resp.status === 409) {
+
+            edicaoBloqueada = true;
+
+            mostrarAlerta(
+                'Conflito de atualização. Consulte novamente a APR antes de editar. Nenhuma alteração mais recente será sobrescrita.',
+                'erro'
+            );
+
+            return;
+
+        }
+
+        if (edicao && resp.status === 404) {
+
+            edicaoBloqueada = true;
+
+            mostrarAlerta(
+                'Esta APR não está mais disponível.',
+                'erro'
+            );
+
+            return;
+
+        }
 
         if (!resp.ok) {
 
             mostrarAlerta(
                 obterMensagemErro(
                     dados,
-                    'Erro ao salvar APR.'
+                    'Não foi possível salvar a APR.'
                 ),
                 'erro'
             );
@@ -1294,51 +1865,60 @@ async function salvarApr(event) {
 
         }
 
-        mostrarAlerta('APR salva com sucesso!');
+        if (
+            edicao &&
+            (
+                Number(dados.id) !== edicao.id ||
+                dados.versao !== edicao.versao + 1 ||
+                dados.codigo_publico !== edicao.codigo
+            )
+        ) {
 
-        document.getElementById('form-apr').reset();
+            edicaoBloqueada = true;
 
-        sincronizarSalaSenai();
+            mostrarAlerta(
+                'Não foi possível confirmar a atualização. Consulte novamente a APR.',
+                'erro'
+            );
 
-        selecionarClienteSenai();
+            return;
 
-        document.getElementById('historico_apr').value = '';
+        }
 
-        definirDataAtual();
+        reiniciarFormularioApr();
 
-        document
-            .getElementById('container-etapas')
-            .replaceChildren();
-
-        document
-            .getElementById('container-executantes')
-            .replaceChildren();
-
-        adicionarEtapa();
-
-        adicionarExecutante(user.name);
-
-        document
-            .getElementById('secao-nova-apr')
-            .classList.add('hidden');
+        ocultarFormularioApr();
 
         await carregarAprs();
 
+        if (!redirecionando) {
+
+            mostrarAlerta(
+                edicao
+                    ? 'APR atualizada com sucesso!'
+                    : 'APR salva com sucesso!'
+            );
+
+        }
+
     } catch (e) {
 
-        mostrarAlerta(
-            e.message || 'Erro ao salvar a APR.',
-            'erro'
-        );
+        if (!redirecionando) {
+
+            mostrarAlerta(
+                e.message || 'Erro ao salvar a APR.',
+                'erro'
+            );
+
+        }
 
     } finally {
 
-        botao.disabled = false;
+        definirOperacaoApr(false);
 
     }
 
 }
-
 
 // ==========================================
 // LISTAGEM DE APRS
@@ -1524,7 +2104,23 @@ function renderizarListaAprs(aprs, total) {
 
         });
 
-        acoes.append(imprimir, excluir);
+        // Edicao completa da APR.
+
+        const editar = document.createElement('button');
+
+        editar.type = 'button';
+
+        editar.className = 'btn btn-secondary btn-sm';
+
+        editar.textContent = 'Editar';
+
+        editar.addEventListener('click', () => {
+
+            editarApr(id);
+
+        });
+
+        acoes.append(imprimir, editar, excluir);
 
         linha.appendChild(acoes);
 
@@ -1585,6 +2181,25 @@ async function carregarAprs() {
 // ==========================================
 
 async function excluirApr(id, botao = null) {
+
+    if (
+        !user ||
+        redirecionando ||
+        operacaoAprEmAndamento
+    ) {
+        return;
+    }
+
+    if (aprEmEdicao?.id === id) {
+
+        mostrarAlerta(
+            'Encerre a edição desta APR antes de excluí-la.',
+            'erro'
+        );
+
+        return;
+
+    }
 
     if (!Number.isSafeInteger(id) || id <= 0) return;
 
@@ -1730,7 +2345,7 @@ function registrarEventos() {
 
     document
         .getElementById('btn-fechar-apr')
-        .addEventListener('click', alternarFormularioApr);
+        .addEventListener('click', fecharFormularioApr);
 
     document
         .getElementById('form-apr')

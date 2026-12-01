@@ -161,7 +161,7 @@ Consulte as condições vigentes da plataforma:
 | Testes automatizados aprovados | **490** |
 | Asserções | **3.163** |
 | Falhas na última suíte | **0** |
-| Tempo da última execução | **44,10 segundos** |
+| Tempo da última execução | **23,81 segundos** |
 | Migrations confirmadas no banco local | **23** |
 | Ambientes pesquisáveis | **58** |
 | Modelos de riscos | **60** |
@@ -206,7 +206,7 @@ Desenvolver uma aplicação web capaz de auxiliar na digitalização, organizaç
 | Usuários | Perfis aluno e administrador, proteção de rotas e isolamento de registros |
 | Clientes | Cadastro, consulta, atualização e exclusão pela API |
 | Cadastro de clientes | Cadastro e seleção diretamente pela interface |
-| APRs | CRUD pela API, criação, listagem, reutilização e exclusão pela interface |
+| APRs | CRUD completo pela API e pela interface, incluindo criação, consulta, edição, reutilização e exclusão |
 | Etapas | Campos dinâmicos e numeração das etapas |
 | Executantes | Cadastro de participantes, funções e matrículas |
 | Identificação | Código público exclusivo e permanente |
@@ -220,7 +220,44 @@ Desenvolver uma aplicação web capaz de auxiliar na digitalização, organizaç
 | Interface | Identidade institucional e layout responsivo |
 | Administração | Gerenciamento do catálogo restrito ao administrador na API |
 
-A API oferece atualização de APRs com controle de versão. A edição completa de documentos pelo dashboard permanece como uma possibilidade de evolução.
+A API oferece atualização de APRs com controle de versão.
+
+O dashboard permite editar uma APR existente reutilizando o formulário completo de criação.
+
+### Edição de APRs
+
+A edição permite alterar:
+
+- Cliente associado.
+- Local do serviço.
+- Ambiente selecionado.
+- Atividade.
+- Responsável técnico.
+- Registro CREA/CFT.
+- Data de emissão.
+- Etapas da atividade.
+- Riscos envolvidos.
+- Medidas de controle.
+- Executantes, funções e matrículas.
+
+O formulário opera em dois modos:
+
+| Modo | Método HTTP | Endpoint |
+|---|---|---|
+| Criação | POST | `/api/aprs` |
+| Edição | PATCH | `/api/aprs/{id}` |
+
+Durante a edição, o Front-End consulta a versão atual da APR e envia somente os campos modificados, acompanhados do controle de versão obrigatório.
+
+O código público, o identificador interno e o proprietário permanecem protegidos.
+
+Conflitos de atualização retornam HTTP 409, impedindo a sobrescrita de alterações mais recentes.
+
+O preenchimento por reutilização de documentos permanece separado do modo de edição.
+
+As etapas e os executantes são substituídos transacionalmente somente quando suas respectivas listas são modificadas.
+
+A implementação preserva os mecanismos existentes de autenticação, autorização, CSRF, CSP e validação de dados.
 
 O código público é exibido no sistema e não modifica o modelo original da ficha impressa.
 
@@ -279,9 +316,9 @@ O projeto prioriza uma interface simples, organizada e funcional, evitando eleme
 - Ausência de CSS inline nas páginas verificadas.
 - Manutenção da política CSP.
 
-### Versionamento dos arquivos CSS
+### Versionamento dos arquivos CSS e JavaScript
 
-Para reduzir problemas causados pela reutilização de estilos desatualizados no cache do navegador, os arquivos CSS passaram a utilizar parâmetros de versionamento.
+Para reduzir problemas causados pela reutilização de estilos desatualizados no cache do navegador, os arquivos CSS e o JavaScript do dashboard utilizam parâmetros de versionamento.
 
 ```html
 <link rel="stylesheet" href="style.css?v=17.2">
@@ -291,10 +328,11 @@ No dashboard:
 
 ```html
 <link rel="stylesheet" href="style.css?v=17.2">
-<link rel="stylesheet" href="css/dashboard.css?v=17.2">
+<link rel="stylesheet" href="css/dashboard.css?v=25.2">
+<script src="js/dashboard.js?v=25.2"></script>
 ```
 
-Quando houver novas alterações nos estilos, o identificador da versão deverá ser atualizado.
+Quando houver novas alterações nesses arquivos, o identificador da versão deverá ser atualizado.
 
 Essa estratégia não desabilita a política CSP, não adiciona recursos externos e não altera os mecanismos de autenticação.
 
@@ -1140,13 +1178,13 @@ A execução agendada permanente e a retenção dos registros de auditoria perma
 
 | Testes aprovados | Asserções | Falhas | Duração |
 |:---:|:---:|:---:|:---:|
-| **490** | **3.163** | **0** | **44,10s** |
+| **490** | **3.163** | **0** | **23,81s** |
 
 </div>
 
 ### Última execução completa
 
-Resultado registrado em 01/12/2026, após as alterações de implantação e a reformulação visual institucional:
+Resultado registrado em 01/12/2026, após a implementação da edição completa de APRs pelo Front-End:
 
 ```text
 PASS  Tests\Feature\UserResourceSecurityTest
@@ -1159,12 +1197,12 @@ PASS  Tests\Feature\UserResourceSecurityTest
 ✓ perfil administrativo preserva role
 
 Tests:    490 passed (3163 assertions)
-Duration: 44.10s
+Duration: 23.81s
 ```
 
-O resultado corresponde à execução realizada antes do commit de versionamento dos arquivos CSS.
+A suíte completa do Back-End foi executada após a implementação da edição de APRs, mantendo 490 testes aprovados, 3.163 asserções e nenhuma falha.
 
-A alteração posterior foi revisada separadamente por meio de `git diff` e verificações estáticas.
+A edição também foi experimentada localmente pelo navegador. Os testes automatizados do Back-End não substituem a validação funcional completa da interface.
 
 ### Resultados complementares
 
@@ -1574,6 +1612,11 @@ O computador do desenvolvedor não precisa permanecer ligado para que a aplicaç
 - [x] Problema visual de cache identificado.
 - [x] Versionamento dos arquivos CSS publicado no GitHub.
 - [x] Regressão completa após a reformulação visual.
+- [x] Implementação da edição completa de APRs.
+- [x] Regressão do Back-End após a edição: 490 testes aprovados.
+- [x] Verificação de arquivos .env rastreados pelo Git.
+- [ ] Validar a edição completa no ambiente hospedado.
+- [ ] Registrar testes das rotas no Thunder Client ou Postman.
 - [ ] Registrar confirmação da última implantação no painel.
 - [ ] Registrar teste completo de cadastro, login e logout online.
 - [ ] Registrar teste online dos catálogos e criação de APR.
@@ -1675,6 +1718,8 @@ O diagrama representa conceitualmente a sequência de desenvolvimento e integra�
 |---|---|
 | Estrutura inicial | Implementada |
 | CRUDs da API | Implementados |
+| CRUD de APRs pela interface | Implementado |
+| Edição completa de APRs | Implementada |
 | Autenticação | Implementada |
 | Autorização | Implementada |
 | Segurança da aplicação | Controles implementados |
@@ -1692,7 +1737,7 @@ O diagrama representa conceitualmente a sequência de desenvolvimento e integra�
 | Login e cadastro institucionais | Implementados |
 | Dashboard institucional | Implementado |
 | Responsividade | Implementada; cobertura a ampliar |
-| Versionamento do CSS | Implementado |
+| Versionamento do CSS e JavaScript do dashboard | Implementado |
 | Testes automatizados | 490 aprovados |
 | Docker | Implementado |
 | Hospedagem Render | Primeiro deploy concluído |
@@ -1706,7 +1751,7 @@ O diagrama representa conceitualmente a sequência de desenvolvimento e integra�
 - Validar os catálogos com os instrutores responsáveis.
 - Revisar as associações entre ambientes e modelos.
 - Implementar cadastro relacional de ambientes e turmas.
-- Evoluir a edição de APRs pela interface.
+- Ampliar os testes de edição de APRs no navegador.
 - Ampliar funcionalidades administrativas.
 - Ampliar os testes de navegador.
 - Melhorar a acessibilidade.

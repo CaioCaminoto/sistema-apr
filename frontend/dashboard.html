@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel do Aluno - Sistema APR</title>
     <link rel="stylesheet" href="style.css?v=17.2">
-    <link rel="stylesheet" href="css/dashboard.css?v=17.2">
+    <link rel="stylesheet" href="css/dashboard.css?v=25.2">
 </head>
 
 <body>
@@ -86,7 +86,7 @@
 
         <section id="secao-nova-apr" class="card hidden">
             <div class="bloco-topo">
-                <h2>Preencher Nova APR</h2>
+                <h2 id="titulo-form-apr">Preencher Nova APR</h2>
                 <button
                     type="button"
                     class="btn btn-secondary btn-sm"
@@ -96,10 +96,14 @@
                 </button>
             </div>
 
+            <p id="info-edicao-apr"
+               class="info-edicao-apr hidden"
+               role="status"></p>
+
             <form id="form-apr">
                 <!-- Histórico de APRs -->
 
-                <div class="historico-box">
+                <div id="box-historico-apr" class="historico-box">
                     <label for="historico_apr">
                         Reutilizar dados de uma APR anterior (opcional)
                     </label>
@@ -609,6 +613,6 @@
 
     <script src="js/api.js"></script>
 
-    <script src="js/dashboard.js"></script>
+    <script src="js/dashboard.js?v=25.2"></script>
 </body>
 </html>
