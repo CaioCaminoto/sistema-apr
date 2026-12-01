@@ -6,6 +6,7 @@ use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\AuditoriaService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,7 +17,12 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-        /**
+    public function __construct(
+        private readonly AuditoriaService $auditoria
+    ) {
+    }
+
+    /**
      * Realiza o cadastro de um novo usuario.
      *
      * Garante a atomicidade entre a criacao da conta
@@ -100,21 +106,21 @@ class AuthController extends Controller
             throw $exception;
         }
 
-        // Retorna a resposta do cadastro por Bearer Token
-        // somente apos a confirmacao da transacao.
-        if ($resposta !== null) {
-
-            return $resposta;
-        }
-
-        // Inicia a autenticacao por sessao somente
-        // depois que o usuario foi persistido.
-        return $this->responderAutenticacao(
+        // Inicia a autenticacao por sessao somente apos a transacao.
+        // No modo Bearer, a resposta ja foi preparada dentro dela.
+        $resposta ??= $this->responderAutenticacao(
             $request,
             $user,
             $expiracao,
             201
         );
+
+        $this->auditoria->registrarCadastro(
+            (int) $user->id,
+            $expiracao === null
+        );
+
+        return $resposta;
     }
 
     /**
@@ -155,6 +161,8 @@ class AuthController extends Controller
         // uma conta inexistente.
         if (!$user || !$senhaValida) {
 
+            $this->auditoria->registrarLoginInvalido($request->hasSession());
+
             throw ValidationException::withMessages([
                 'email' => [
                     'E-mail ou senha incorretos.',
@@ -185,51 +193,36 @@ class AuthController extends Controller
             );
         }
 
-        // Protege a verificacao final e a conclusao
-        // da autenticacao dentro de uma transacao.
-        return DB::transaction(function () use (
-            $request,
-            $user,
-            $hashOriginal,
-            $novoHash,
-            $expiracao
-        ): JsonResponse {
+        $credenciaisRejeitadas = false;
 
-            // Consulta novamente o usuario e bloqueia
-            // seu registro contra escritas concorrentes.
-            $usuarioBloqueado = User::query()
-                ->whereKey($user->id)
-                ->lockForUpdate()
-                ->first();
+        try {
+            // Protege a verificacao final e a conclusao
+            // da autenticacao dentro de uma transacao.
+            $resposta = DB::transaction(function () use (
+                $request,
+                $user,
+                $hashOriginal,
+                $novoHash,
+                $expiracao,
+                &$credenciaisRejeitadas
+            ): JsonResponse {
 
-            // Interrompe a autenticacao caso o usuario
-            // tenha sido removido ou sua senha alterada
-            // depois da verificacao inicial.
-            if (
-                !$usuarioBloqueado
-                || $usuarioBloqueado->password !== $hashOriginal
-            ) {
+                // Consulta novamente o usuario e bloqueia
+                // seu registro contra escritas concorrentes.
+                $usuarioBloqueado = User::query()
+                    ->whereKey($user->id)
+                    ->lockForUpdate()
+                    ->first();
 
-                throw ValidationException::withMessages([
-                    'email' => [
-                        'E-mail ou senha incorretos.',
-                    ],
-                ]);
-            }
+                // Interrompe a autenticacao caso o usuario
+                // tenha sido removido ou sua senha alterada
+                // depois da verificacao inicial.
+                if (
+                    !$usuarioBloqueado
+                    || $usuarioBloqueado->password !== $hashOriginal
+                ) {
 
-            // Atualiza o hash somente quando necessario.
-            if ($novoHash !== null) {
-
-                // Preserva a atualizacao condicional
-                // como uma camada adicional de protecao.
-                $registrosAtualizados = User::query()
-                    ->whereKey($usuarioBloqueado->id)
-                    ->where('password', $hashOriginal)
-                    ->update([
-                        'password' => $novoHash,
-                    ]);
-
-                if ($registrosAtualizados !== 1) {
+                    $credenciaisRejeitadas = true;
 
                     throw ValidationException::withMessages([
                         'email' => [
@@ -238,19 +231,58 @@ class AuthController extends Controller
                     ]);
                 }
 
-                // Atualiza os dados do model em memoria.
-                $usuarioBloqueado->refresh();
+                // Atualiza o hash somente quando necessario.
+                if ($novoHash !== null) {
+
+                    // Preserva a atualizacao condicional
+                    // como uma camada adicional de protecao.
+                    $registrosAtualizados = User::query()
+                        ->whereKey($usuarioBloqueado->id)
+                        ->where('password', $hashOriginal)
+                        ->update([
+                            'password' => $novoHash,
+                        ]);
+
+                    if ($registrosAtualizados !== 1) {
+
+                        $credenciaisRejeitadas = true;
+
+                        throw ValidationException::withMessages([
+                            'email' => [
+                                'E-mail ou senha incorretos.',
+                            ],
+                        ]);
+                    }
+
+                    // Atualiza os dados do model em memoria.
+                    $usuarioBloqueado->refresh();
+                }
+
+                // Conclui a autenticacao utilizando os dados
+                // atualizados do usuario e mantendo o bloqueio
+                // ate o encerramento da transacao.
+                return $this->responderAutenticacao(
+                    $request,
+                    $usuarioBloqueado,
+                    $expiracao
+                );
+            });
+        } catch (ValidationException $exception) {
+            // Registra a rejeicao somente depois do rollback da transacao.
+            if ($credenciaisRejeitadas) {
+                $this->auditoria->registrarLoginInvalido($request->hasSession());
             }
 
-            // Conclui a autenticacao utilizando os dados
-            // atualizados do usuario e mantendo o bloqueio
-            // ate o encerramento da transacao.
-            return $this->responderAutenticacao(
-                $request,
-                $usuarioBloqueado,
-                $expiracao
-            );
-        });
+            throw $exception;
+        }
+
+        // Registra o sucesso somente apos o retorno da transacao.
+        $this->auditoria->registrarLogin(
+            (int) $user->id,
+            $expiracao === null
+        );
+
+        return $resposta;
     }
 
     /**
@@ -358,11 +390,15 @@ class AuthController extends Controller
             && Auth::guard('web')->check()
         ) {
 
+            $usuarioId = (int) Auth::guard('web')->id();
+
             Auth::guard('web')->logout();
 
             $request->session()->invalidate();
 
             $request->session()->regenerateToken();
+
+            $this->auditoria->registrarLogout($usuarioId, true);
 
             return response()->json([
                 'mensagem' => 'Logout realizado com sucesso.',
@@ -370,9 +406,12 @@ class AuthController extends Controller
         }
 
         // Encerra a autenticacao por Bearer Token.
-        $request->user()
-            ->currentAccessToken()
-            ->delete();
+        $user = $request->user();
+        $usuarioId = (int) $user->id;
+
+        $user->currentAccessToken()->delete();
+
+        $this->auditoria->registrarLogout($usuarioId, false);
 
         return response()->json([
             'mensagem' => 'Logout realizado com sucesso.',

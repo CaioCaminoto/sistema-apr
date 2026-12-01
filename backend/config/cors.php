@@ -67,7 +67,9 @@ return [
         'X-XSRF-TOKEN',
     ],
 
-    'exposed_headers' => [],
+    'exposed_headers' => [
+        'X-Request-ID',
+    ],
 
     /*
     |--------------------------------------------------------------------------

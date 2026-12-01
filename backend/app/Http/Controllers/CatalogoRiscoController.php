@@ -5,11 +5,16 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCatalogoRiscoRequest;
 use App\Http\Requests\UpdateCatalogoRiscoRequest;
 use App\Models\CatalogoRisco;
+use App\Services\AuditoriaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class CatalogoRiscoController extends Controller
 {
+    public function __construct(private readonly AuditoriaService $auditoria)
+    {
+    }
+
     /**
      * Lista os itens do catalogo de riscos.
      */
@@ -36,6 +41,16 @@ class CatalogoRiscoController extends Controller
 
         $item = CatalogoRisco::create($dados);
 
+        // Nao indica sucesso se um evento do model cancelar a criacao.
+        if (!$item->exists) {
+            abort(500);
+        }
+
+        $this->auditoria->registrarCriacaoCatalogo(
+            (int) $request->user()->getKey(),
+            (int) $item->getKey()
+        );
+
         return response()->json($item, 201);
     }
 
@@ -61,8 +76,13 @@ class CatalogoRiscoController extends Controller
         $item = $this->buscarItem($id);
 
         // Atualiza somente os campos validados.
-        $item->update(
-            $request->validated()
+        if (!$item->update($request->validated())) {
+            abort(500);
+        }
+
+        $this->auditoria->registrarAtualizacaoCatalogo(
+            (int) $request->user()->getKey(),
+            (int) $item->getKey()
         );
 
         return response()->json($item);
@@ -85,8 +105,16 @@ class CatalogoRiscoController extends Controller
         );
 
         $item = $this->buscarItem($id);
+        $itemId = (int) $item->getKey();
 
-        $item->delete();
+        if ($item->delete() !== true) {
+            abort(500);
+        }
+
+        $this->auditoria->registrarExclusaoCatalogo(
+            (int) $request->user()->getKey(),
+            $itemId
+        );
 
         return response()->json([
             'mensagem' => 'Item removido do catálogo.',

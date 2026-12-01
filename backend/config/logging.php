@@ -37,6 +37,7 @@ return [
 
         'stack' => [
             'driver' => 'stack',
+            'tap' => [SanitizarExcecoes::class],
             'channels' => explode(',', (string) env('LOG_STACK', 'single')),
             'ignore_exceptions' => false,
         ],
@@ -58,8 +59,21 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Eventos operacionais separados do canal principal.
+        'auditoria' => [
+            'driver' => 'daily',
+            'tap' => [SanitizarExcecoes::class],
+            'path' => storage_path('logs/auditoria.log'),
+            'level' => 'info',
+            'max_files' => 14,
+            'permission' => 0600,
+            'locking' => true,
+            'replace_placeholders' => true,
+        ],
+
         'monthly' => [
             'driver' => 'monthly',
+            'tap' => [SanitizarExcecoes::class],
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'max_files' => 3,
@@ -68,6 +82,7 @@ return [
 
         'slack' => [
             'driver' => 'slack',
+            'tap' => [SanitizarExcecoes::class],
             'url' => env('LOG_SLACK_WEBHOOK_URL'),
             'username' => env('LOG_SLACK_USERNAME', env('APP_NAME', 'Laravel')),
             'emoji' => env('LOG_SLACK_EMOJI', ':boom:'),
@@ -77,6 +92,7 @@ return [
 
         'papertrail' => [
             'driver' => 'monolog',
+            'tap' => [SanitizarExcecoes::class],
             'level' => env('LOG_LEVEL', 'debug'),
             'handler' => env('LOG_PAPERTRAIL_HANDLER', SyslogUdpHandler::class),
             'handler_with' => [
@@ -89,6 +105,7 @@ return [
 
         'stderr' => [
             'driver' => 'monolog',
+            'tap' => [SanitizarExcecoes::class],
             'level' => env('LOG_LEVEL', 'debug'),
             'handler' => StreamHandler::class,
             'handler_with' => [
@@ -100,6 +117,7 @@ return [
 
         'syslog' => [
             'driver' => 'syslog',
+            'tap' => [SanitizarExcecoes::class],
             'level' => env('LOG_LEVEL', 'debug'),
             'facility' => env('LOG_SYSLOG_FACILITY', LOG_USER),
             'replace_placeholders' => true,
@@ -107,6 +125,7 @@ return [
 
         'errorlog' => [
             'driver' => 'errorlog',
+            'tap' => [SanitizarExcecoes::class],
             'level' => env('LOG_LEVEL', 'debug'),
             'replace_placeholders' => true,
         ],

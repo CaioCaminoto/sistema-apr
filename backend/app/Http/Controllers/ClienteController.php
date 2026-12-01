@@ -5,12 +5,17 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreClienteRequest;
 use App\Http\Requests\UpdateClienteRequest;
 use App\Models\Cliente;
+use App\Services\AuditoriaService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ClienteController extends Controller
 {
+    public function __construct(private readonly AuditoriaService $auditoria)
+    {
+    }
+
     /**
      * Lista somente os clientes do usuario autenticado.
      */
@@ -36,6 +41,16 @@ class ClienteController extends Controller
         $cliente = $request->user()
             ->clientes()
             ->create($dados);
+
+        // Nao registra sucesso se um evento do model cancelar a criacao.
+        if (!$cliente->exists) {
+            abort(500);
+        }
+
+        $this->auditoria->registrarCriacaoCliente(
+            (int) $request->user()->getKey(),
+            (int) $cliente->getKey()
+        );
 
         return response()->json($cliente, 201);
     }
@@ -69,8 +84,13 @@ class ClienteController extends Controller
             $id
         );
 
-        $cliente->update(
-            $request->validated()
+        if (!$cliente->update($request->validated())) {
+            abort(500);
+        }
+
+        $this->auditoria->registrarAtualizacaoCliente(
+            (int) $request->user()->getKey(),
+            (int) $cliente->getKey()
         );
 
         return response()->json($cliente);
@@ -95,9 +115,14 @@ class ClienteController extends Controller
             return $this->respostaClienteVinculado();
         }
 
+        // Preserva a identificacao antes de excluir o recurso.
+        $clienteId = (int) $cliente->getKey();
+
         try {
 
-            $cliente->delete();
+            if ($cliente->delete() !== true) {
+                abort(500);
+            }
 
         } catch (QueryException $exception) {
 
@@ -112,6 +137,11 @@ class ClienteController extends Controller
             // tratados pelo mecanismo global do Laravel.
             throw $exception;
         }
+
+        $this->auditoria->registrarExclusaoCliente(
+            (int) $request->user()->getKey(),
+            $clienteId
+        );
 
         return response()->json([
             'mensagem' => 'Cliente excluído com sucesso.',

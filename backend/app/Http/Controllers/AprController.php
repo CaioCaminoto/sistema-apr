@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreAprRequest;
 use App\Http\Requests\UpdateAprRequest;
 use App\Models\Apr;
+use App\Services\AuditoriaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -33,6 +34,10 @@ class AprController extends Controller
         'responsavel_crea',
         'data_emissao',
     ];
+
+    public function __construct(private readonly AuditoriaService $auditoria)
+    {
+    }
 
     /**
      * Lista somente as APRs do usuario autenticado.
@@ -77,6 +82,12 @@ class AprController extends Controller
                 ->aprs()
                 ->create($dadosApr);
 
+            // Um evento do model pode cancelar a criacao sem excecao.
+            // Interrompe a transacao antes de gravar os dependentes.
+            if (!$apr->exists) {
+                abort(500);
+            }
+
             $this->criarEtapas(
                 $apr,
                 $dados['etapas']
@@ -90,6 +101,12 @@ class AprController extends Controller
             // Carrega os relacionamentos antes do commit.
             return $apr->load(self::RELACIONAMENTOS);
         });
+
+        // Registra somente apos o retorno da transacao.
+        $this->auditoria->registrarCriacaoApr(
+            (int) $request->user()->getKey(),
+            (int) $apr->getKey()
+        );
 
         return response()->json($apr, 201);
     }
@@ -187,7 +204,9 @@ class AprController extends Controller
             $apr->versao = $versaoAtual + 1;
 
             // Salva os campos principais e a nova versao.
-            $apr->save();
+            if (!$apr->save()) {
+                abort(500);
+            }
 
             // Substitui as etapas somente quando enviadas.
             if (isset($dados['etapas'])) {
@@ -215,6 +234,12 @@ class AprController extends Controller
             return $apr->load(self::RELACIONAMENTOS);
         });
 
+        // Conflitos e rollbacks nao chegam a este ponto.
+        $this->auditoria->registrarAtualizacaoApr(
+            (int) $request->user()->getKey(),
+            (int) $apr->getKey()
+        );
+
         return response()->json($apr);
     }
 
@@ -227,7 +252,7 @@ class AprController extends Controller
         string $id
     ): JsonResponse {
 
-        DB::transaction(function () use ($request, $id) {
+        $aprId = DB::transaction(function () use ($request, $id): int {
 
             // Bloqueia a APR antes da exclusao.
             $apr = $this->buscarApr(
@@ -236,9 +261,22 @@ class AprController extends Controller
                 bloquear: true
             );
 
+            // Preserva o identificador confirmado pelo banco.
+            $aprId = (int) $apr->getKey();
+
             // O banco remove os dependentes em cascata.
-            $apr->delete();
+            if ($apr->delete() !== true) {
+                abort(500);
+            }
+
+            return $aprId;
         });
+
+        // Registra a exclusao somente apos o retorno da transacao.
+        $this->auditoria->registrarExclusaoApr(
+            (int) $request->user()->getKey(),
+            $aprId
+        );
 
         return response()->json([
             'mensagem' => 'APR excluída com sucesso.',
@@ -332,7 +370,7 @@ class AprController extends Controller
 
         foreach ($etapas as $index => $etapa) {
 
-            $apr->etapas()->create([
+            $etapaCriada = $apr->etapas()->create([
                 'numero_etapa' =>
                     $etapa['numero_etapa'] ?? ($index + 1),
 
@@ -345,6 +383,11 @@ class AprController extends Controller
                 'medidas_controle' =>
                     $etapa['medidas_controle'],
             ]);
+
+            // Reverte inclusive a substituicao de etapas anteriores.
+            if (!$etapaCriada->exists) {
+                abort(500);
+            }
         }
     }
 
@@ -358,7 +401,7 @@ class AprController extends Controller
 
         foreach ($executantes as $executante) {
 
-            $apr->executantes()->create([
+            $executanteCriado = $apr->executantes()->create([
                 'nome' =>
                     $executante['nome'],
 
@@ -368,6 +411,11 @@ class AprController extends Controller
                 'matricula' =>
                     $executante['matricula'] ?? null,
             ]);
+
+            // Reverte inclusive a substituicao de executantes anteriores.
+            if (!$executanteCriado->exists) {
+                abort(500);
+            }
         }
     }
 }

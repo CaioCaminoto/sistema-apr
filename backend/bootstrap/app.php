@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\GerarRequestId;
+use App\Logging\GerenciadorLogSeguro;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\LimitApiRequestSize;
 use Illuminate\Http\Middleware\ValidatePostSize;
@@ -13,7 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
-return Application::configure(basePath: dirname(__DIR__))
+$app = Application::configure(basePath: dirname(__DIR__))
 
     // ==========================================
     // CONFIGURACAO DAS ROTAS
@@ -30,13 +32,16 @@ return Application::configure(basePath: dirname(__DIR__))
     // CONFIGURACAO DOS MIDDLEWARES
     // ==========================================
 
-           ->withMiddleware(function (Middleware $middleware): void {
+    ->withMiddleware(function (Middleware $middleware): void {
 
         // Protege as respostas da API contra cache HTTP.
         $middleware->prepend(PreventApiCache::class);
 
         // Adiciona cabecalhos HTTP de seguranca.
         $middleware->prepend(SecurityHeaders::class);
+
+        // Ultimo prepend: executa antes dos outros middlewares globais.
+        $middleware->prepend(GerarRequestId::class);
 
         // Preserva a validacao nativa do PHP e adiciona
         // o limite personalizado antes da normalizacao.
@@ -199,3 +204,9 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
     })->create();
+
+// Substitui apenas a resolucao do gerenciador de logs, antes do
+// bootstrap do kernel. Mantem as configuracoes e aliases do Laravel.
+$app->singleton('log', static fn (Application $app) => new GerenciadorLogSeguro($app));
+
+return $app;
