@@ -6,6 +6,7 @@ use App\Models\Apr;
 use App\Models\User;
 use App\Support\IdentificadorRota;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -76,9 +77,7 @@ class AprService
             );
 
             // Associa a APR ao usuario autenticado.
-            $apr = $usuario
-                ->aprs()
-                ->create($dadosApr);
+            $apr = $this->criarAprComCodigo($usuario, $dadosApr);
 
             // Um evento do model pode cancelar a criacao sem excecao.
             // Interrompe a transacao antes de gravar os dependentes.
@@ -99,6 +98,40 @@ class AprService
             // Carrega os relacionamentos antes do commit.
             return $apr->load(self::RELACIONAMENTOS);
         });
+    }
+
+    /**
+     * Repete somente a insercao da APR quando seu codigo colide.
+     * A transacao interna cria um savepoint na transacao principal.
+     */
+    private function criarAprComCodigo(User $usuario, array $dados): Apr
+    {
+        for ($tentativa = 1; $tentativa <= 5; $tentativa++) {
+            try {
+                return DB::transaction(
+                    fn () => $usuario->aprs()->create($dados)
+                );
+            } catch (UniqueConstraintViolationException $exception) {
+                if ($tentativa === 5 || ! $this->houveColisaoDeCodigo($exception)) {
+                    throw $exception;
+                }
+            }
+        }
+
+        throw new \LogicException('Limite de tentativas de codigo publico atingido.');
+    }
+
+    /**
+     * Nao confunde outras restricoes de unicidade com o codigo publico.
+     * Examina apenas a informacao fornecida pelo driver do banco.
+     */
+    private function houveColisaoDeCodigo(UniqueConstraintViolationException $exception): bool
+    {
+        $estado = (string) ($exception->errorInfo[0] ?? '');
+        $mensagem = (string) ($exception->errorInfo[2] ?? '');
+
+        return ($estado === '23505' && str_contains($mensagem, '"aprs_codigo_publico_unique"'))
+            || ($estado === '23000' && trim($mensagem) === 'UNIQUE constraint failed: aprs.codigo_publico');
     }
 
     /**

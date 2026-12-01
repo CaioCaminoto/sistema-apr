@@ -412,7 +412,7 @@ function atualizarHistoricoAprs(aprs) {
         );
 
         const textoOpcao =
-            `APR #${id} — ${atividade} — ${nomeCliente}`;
+            `${formatarCodigoApr(apr)} — ${atividade} — ${nomeCliente} — ${String(apr.local ?? "")}`;
 
         select.add(
             new Option(textoOpcao, String(id))
@@ -1279,185 +1279,239 @@ async function salvarApr(event) {
 // LISTAGEM DE APRS
 // ==========================================
 
-async function carregarAprs() {
+/** Exibe somente o código público persistido pelo servidor. */
+function formatarCodigoApr(apr) {
+    const codigo = apr?.codigo_publico;
 
+    return typeof codigo === 'string' && codigo.length === 13 &&
+        /^APR-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(codigo)
+        ? codigo
+        : 'Código indisponível';
+}
+
+function obterAprsValidas(aprs) {
+    return aprs.filter(apr => {
+        const id = Number(apr?.id);
+        return Number.isSafeInteger(id) && id > 0;
+    });
+}
+
+function habilitarFiltrosAprs(habilitado) {
+    document.getElementById('busca-aprs').disabled = !habilitado;
+    document.getElementById('filtro-local-aprs').disabled = !habilitado;
+    document.getElementById('btn-limpar-filtros-aprs').disabled = !habilitado;
+}
+
+function atualizarLocaisAprs(aprs) {
+    const select = document.getElementById('filtro-local-aprs');
+    const anterior = select.value;
+    const locais = [...new Set(aprs.map(apr => String(apr.local ?? '').trim())
+        .filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+    select.replaceChildren(new Option('Todos os locais', ''));
+    locais.forEach(local => select.add(new Option(local, local)));
+    select.value = locais.includes(anterior) ? anterior : '';
+}
+
+function filtrarAprs() {
+    if (!user || redirecionando || document.getElementById('busca-aprs').disabled) return;
+
+    const termo = normalizarBuscaRisco(document.getElementById('busca-aprs').value);
+    const local = document.getElementById('filtro-local-aprs').value;
+    const aprs = obterAprsValidas(historicoAprs);
+
+    const encontrados = aprs.filter(apr => {
+        if (local && String(apr.local ?? '').trim() !== local) return false;
+
+        return [formatarCodigoApr(apr), apr.cliente?.nome, apr.atividade,
+            apr.local, apr.responsavel_nome, apr.data_emissao].some(campo =>
+            normalizarBuscaRisco(campo).includes(termo)
+        );
+    });
+
+    document.getElementById('resultado-busca-aprs').textContent =
+        `${encontrados.length} de ${aprs.length} APRs encontradas.`;
+    renderizarListaAprs(encontrados, aprs.length);
+}
+
+function limparFiltrosAprs() {
+    document.getElementById('busca-aprs').value = '';
+    document.getElementById('filtro-local-aprs').value = '';
+    filtrarAprs();
+}
+
+function renderizarListaAprs(aprs, total) {
     const lista = document.getElementById('lista-aprs');
 
-    try {
+    if (!aprs.length) {
+        const mensagem = document.createElement('p');
+        mensagem.classList.add('apr-lista-vazia');
+        mensagem.textContent = total
+            ? 'Nenhuma APR corresponde aos filtros selecionados.'
+            : 'Você ainda não possui APRs cadastradas. Clique em + Nova APR para começar.';
+        lista.replaceChildren(mensagem);
+        return;
+    }
 
+    const tabela = document.createElement('table');
+
+    const cabecalho = document.createElement('thead');
+
+    const linhaCabecalho = document.createElement('tr');
+
+    const colunas = ['Código APR', 'Data', 'Cliente', 'Atividade', 'Local', 'Ações'];
+
+    colunas.forEach(coluna => {
+        const th = document.createElement('th');
+        th.scope = 'col';
+        th.textContent = coluna;
+        linhaCabecalho.appendChild(th);
+    });
+
+    cabecalho.appendChild(linhaCabecalho);
+
+    const corpo = document.createElement('tbody');
+
+    aprs.forEach(apr => {
+
+        const id = Number(apr.id);
+
+        if (!Number.isSafeInteger(id) || id <= 0) {
+            return;
+        }
+
+        const data = String(
+            apr.data_emissao ?? ''
+        ).split('T')[0];
+
+        const dataFormatada =
+            /^\d{4}-\d{2}-\d{2}$/.test(data)
+
+                ? data.split('-').reverse().join('/')
+
+                : '-';
+
+        const linha = document.createElement('tr');
+
+        const valores = [
+
+            formatarCodigoApr(apr),
+
+            dataFormatada,
+
+            apr.cliente?.nome ?? '-',
+
+            apr.atividade ?? '',
+
+            apr.local ?? ''
+
+        ];
+
+        valores.forEach(valor => {
+
+            const celula =
+                document.createElement('td');
+
+            // Impede interpretação de HTML externo.
+
+            celula.textContent = String(valor);
+
+            linha.appendChild(celula);
+
+        });
+
+        const acoes = document.createElement('td');
+
+        acoes.className = 'acoes-tabela';
+
+
+        // Botão de impressão.
+
+        const imprimir = document.createElement('a');
+
+        imprimir.href =
+            `imprimir.html?id=${encodeURIComponent(id)}`;
+
+        imprimir.target = '_blank';
+
+        imprimir.rel = 'noopener noreferrer';
+
+        imprimir.className = 'btn btn-primary btn-sm';
+
+        imprimir.textContent = 'Gerar PDF';
+
+
+        // Botão de exclusão.
+
+        const excluir = document.createElement('button');
+
+        excluir.type = 'button';
+
+        excluir.className = 'btn btn-danger btn-sm';
+
+        excluir.textContent = 'Excluir';
+        excluir.dataset.aprId = String(id);
+        excluir.disabled = exclusoesEmAndamento.has(id);
+
+        excluir.addEventListener('click', () => {
+
+            excluirApr(id, excluir);
+
+        });
+
+        acoes.append(imprimir, excluir);
+
+        linha.appendChild(acoes);
+
+        corpo.appendChild(linha);
+
+    });
+
+    tabela.append(cabecalho, corpo);
+
+    lista.replaceChildren(tabela);
+}
+
+async function carregarAprs() {
+    const lista = document.getElementById('lista-aprs');
+    habilitarFiltrosAprs(false);
+    document.getElementById('resultado-busca-aprs').textContent = 'Carregando APRs...';
+
+    try {
         const resp = await requisitar('/aprs', {
             method: 'GET',
             cache: 'no-store'
         });
 
         if (!resp.ok) {
-
-            throw new Error(
-                `Erro HTTP ${resp.status} ao carregar APRs.`
-            );
-
+            throw new Error(`Erro HTTP ${resp.status} ao carregar APRs.`);
         }
 
         const aprs = await resp.json();
-
         if (!Array.isArray(aprs)) {
-
-            throw new Error(
-                'Formato de resposta inválido.'
-            );
-
+            throw new Error('Formato de resposta inválido.');
         }
+        if (redirecionando) return;
 
-        atualizarHistoricoAprs(aprs);
-
-        if (!aprs.length) {
-
-            const mensagem = document.createElement('p');
-
-            mensagem.classList.add('apr-lista-vazia');
-
-            mensagem.textContent =
-                'Você ainda não possui APRs cadastradas. Clique em + Nova APR para começar.';
-
-            lista.replaceChildren(mensagem);
-
-            return;
-
-        }
-
-        const tabela = document.createElement('table');
-
-        const cabecalho = document.createElement('thead');
-
-        const linhaCabecalho = document.createElement('tr');
-
-        const colunas = ['#', 'Data', 'Cliente', 'Atividade', 'Local', 'Ações'];
-
-        colunas.forEach(coluna => {
-            const th = document.createElement('th');
-            th.scope = 'col';
-            th.textContent = coluna;
-            linhaCabecalho.appendChild(th);
-        });
-
-        cabecalho.appendChild(linhaCabecalho);
-
-        const corpo = document.createElement('tbody');
-
-        aprs.forEach(apr => {
-
-            const id = Number(apr.id);
-
-            if (!Number.isSafeInteger(id) || id <= 0) {
-                return;
-            }
-
-            const data = String(
-                apr.data_emissao ?? ''
-            ).split('T')[0];
-
-            const dataFormatada =
-                /^\d{4}-\d{2}-\d{2}$/.test(data)
-
-                    ? data.split('-').reverse().join('/')
-
-                    : '-';
-
-            const linha = document.createElement('tr');
-
-            const valores = [
-
-                id,
-
-                dataFormatada,
-
-                apr.cliente?.nome ?? '-',
-
-                apr.atividade ?? '',
-
-                apr.local ?? ''
-
-            ];
-
-            valores.forEach(valor => {
-
-                const celula =
-                    document.createElement('td');
-
-                // Impede interpretação de HTML externo.
-
-                celula.textContent = String(valor);
-
-                linha.appendChild(celula);
-
-            });
-
-            const acoes = document.createElement('td');
-
-            acoes.className = 'acoes-tabela';
-
-
-            // Botão de impressão.
-
-            const imprimir = document.createElement('a');
-
-            imprimir.href =
-                `imprimir.html?id=${encodeURIComponent(id)}`;
-
-            imprimir.target = '_blank';
-
-            imprimir.rel = 'noopener noreferrer';
-
-            imprimir.className = 'btn btn-primary btn-sm';
-
-            imprimir.textContent = 'Gerar PDF';
-
-
-            // Botão de exclusão.
-
-            const excluir = document.createElement('button');
-
-            excluir.type = 'button';
-
-            excluir.className = 'btn btn-danger btn-sm';
-
-            excluir.textContent = 'Excluir';
-
-            excluir.addEventListener('click', () => {
-
-                excluirApr(id, excluir);
-
-            });
-
-            acoes.append(imprimir, excluir);
-
-            linha.appendChild(acoes);
-
-            corpo.appendChild(linha);
-
-        });
-
-        tabela.append(cabecalho, corpo);
-
-        lista.replaceChildren(tabela);
-
+        // O histórico conserva a lista completa; os filtros só afetam a tabela.
+        const validas = obterAprsValidas(aprs);
+        atualizarHistoricoAprs(validas);
+        atualizarLocaisAprs(validas);
+        habilitarFiltrosAprs(true);
+        filtrarAprs();
     } catch (e) {
-
         if (redirecionando) return;
 
         atualizarHistoricoAprs([]);
+        atualizarLocaisAprs([]);
+        habilitarFiltrosAprs(false);
+        document.getElementById('resultado-busca-aprs').textContent = '';
 
         const mensagem = document.createElement('p');
-
         mensagem.classList.add('apr-lista-erro');
-
-        mensagem.textContent =
-            e.message || 'Erro ao carregar APRs.';
-
+        mensagem.textContent = e.message || 'Erro ao carregar APRs.';
         lista.replaceChildren(mensagem);
-
     }
-
 }
 
 
@@ -1521,6 +1575,9 @@ async function excluirApr(id, botao = null) {
         exclusoesEmAndamento.delete(id);
 
         if (botao) botao.disabled = false;
+        // A pesquisa pode ter recriado a linha enquanto a exclusão estava pendente.
+        const atual = document.querySelector(`#lista-aprs button[data-apr-id="${id}"]`);
+        if (atual) atual.disabled = false;
 
     }
 
@@ -1617,6 +1674,15 @@ function registrarEventos() {
     document
         .getElementById('historico_apr')
         .addEventListener('change', reutilizarDadosApr);
+
+    document.getElementById('busca-aprs')
+        .addEventListener('input', filtrarAprs);
+
+    document.getElementById('filtro-local-aprs')
+        .addEventListener('change', filtrarAprs);
+
+    document.getElementById('btn-limpar-filtros-aprs')
+        .addEventListener('click', limparFiltrosAprs);
 
     const buscaSala = document.getElementById('busca-sala-senai');
     buscaSala.addEventListener('input', filtrarSalasSenai);

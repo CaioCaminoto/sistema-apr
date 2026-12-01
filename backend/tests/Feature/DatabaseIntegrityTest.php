@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Support\CodigoPublicoApr;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -50,6 +51,7 @@ class DatabaseIntegrityTest extends TestCase
     ): array {
         return [
             'user_id' => $userId,
+            'codigo_publico' => CodigoPublicoApr::gerar(),
             'cliente_id' => $clienteId,
             'local' => 'Local de Teste',
             'atividade' => 'Atividade de Teste',
@@ -156,6 +158,7 @@ class DatabaseIntegrityTest extends TestCase
             'clientes_user_id_index',
             'clientes_id_user_id_unique',
             'aprs_user_id_id_index',
+            'aprs_codigo_publico_unique',
             'aprs_cliente_id_user_id_index',
             'etapa_aprs_apr_id_numero_etapa_unique',
             'executantes_apr_id_index',
@@ -509,6 +512,76 @@ class DatabaseIntegrityTest extends TestCase
 
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
+        ]);
+    }
+
+    /**
+     * Impede que APRs de usuarios distintos compartilhem um codigo.
+     */
+    public function test_rejeita_codigo_publico_duplicado(): void
+    {
+        $user1 = $this->criarUsuario();
+        $user2 = $this->criarUsuario();
+        $cliente1 = $this->criarCliente($user1);
+        $cliente2 = $this->criarCliente($user2);
+
+        $dados1 = $this->dadosApr($user1->id, $cliente1);
+        $dados2 = $this->dadosApr($user2->id, $cliente2);
+        $dados2['codigo_publico'] = $dados1['codigo_publico'];
+
+        DB::table('aprs')->insert($dados1);
+
+        $this->assertOperacaoRejeitada(
+            fn () => DB::table('aprs')->insert($dados2),
+            'UNIQUE constraint failed: aprs.codigo_publico'
+        );
+
+        $this->assertDatabaseCount('aprs', 1);
+        $this->assertDatabaseHas('aprs', [
+            'user_id' => $user1->id,
+            'codigo_publico' => $dados1['codigo_publico'],
+        ]);
+    }
+
+    /**
+     * Impede a insercao de uma APR sem codigo publico.
+     */
+    public function test_rejeita_insercao_sem_codigo_publico(): void
+    {
+        $user = $this->criarUsuario();
+        $clienteId = $this->criarCliente($user);
+        $dados = $this->dadosApr($user->id, $clienteId);
+
+        unset($dados['codigo_publico']);
+
+        $this->assertOperacaoRejeitada(
+            fn () => DB::table('aprs')->insert($dados),
+            'Codigo publico da APR obrigatorio'
+        );
+
+        $this->assertDatabaseCount('aprs', 0);
+    }
+
+    /**
+     * Impede que um codigo existente seja substituido por nulo.
+     */
+    public function test_rejeita_atualizacao_do_codigo_publico_para_nulo(): void
+    {
+        $user = $this->criarUsuario();
+        $clienteId = $this->criarCliente($user);
+        $aprId = $this->criarApr($user, $clienteId);
+        $codigo = DB::table('aprs')->where('id', $aprId)->value('codigo_publico');
+
+        $this->assertOperacaoRejeitada(
+            fn () => DB::table('aprs')->where('id', $aprId)->update([
+                'codigo_publico' => null,
+            ]),
+            'Codigo publico da APR obrigatorio'
+        );
+
+        $this->assertDatabaseHas('aprs', [
+            'id' => $aprId,
+            'codigo_publico' => $codigo,
         ]);
     }
 }

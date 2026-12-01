@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\CodigoPublicoApr;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -33,6 +34,16 @@ class Apr extends Model
     protected $casts = [
         'versao' => 'integer',
     ];
+
+    /**
+     * Gera o identificador no servidor em toda nova APR.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Apr $apr): void {
+            $apr->codigo_publico = CodigoPublicoApr::gerar();
+        });
+    }
 
     /**
      * Usuario proprietario da APR.
