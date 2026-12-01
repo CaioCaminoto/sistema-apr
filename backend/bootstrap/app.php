@@ -11,6 +11,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\ValidatePostSize;
+use Illuminate\Http\Request;
 
 $app = Application::configure(basePath: dirname(__DIR__))
 
@@ -30,6 +31,15 @@ $app = Application::configure(basePath: dirname(__DIR__))
     // ==========================================
 
     ->withMiddleware(function (Middleware $middleware): void {
+
+        // Reconhece o HTTPS terminado no proxy do Render.
+        // Nao confia nos cabecalhos de IP, host ou porta encaminhados.
+        if (getenv('RENDER_SERVICE_TYPE') === 'web' && getenv('APP_ENV') === 'production') {
+            $middleware->trustProxies(
+                at: '*',
+                headers: Request::HEADER_X_FORWARDED_PROTO,
+            );
+        }
 
         // Protege as respostas da API contra cache HTTP.
         $middleware->prepend(PreventApiCache::class);

@@ -1,8 +1,11 @@
 (function () {
     'use strict';
 
-    // Endereco local do Back-End.
-    const BASE_URL = 'http://127.0.0.1:8000';
+    // Seleciona o ambiente local ou de producao.
+    const BASE_URL =
+        window.location.origin === 'http://127.0.0.1:5500'
+            ? 'http://127.0.0.1:8000'
+            : window.location.origin;
     const API_URL = `${BASE_URL}/api`;
 
     const METODOS_SEGUROS = ['GET', 'HEAD', 'OPTIONS'];
