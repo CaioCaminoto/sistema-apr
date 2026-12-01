@@ -946,36 +946,72 @@ async function carregarCatalogoRiscos() {
 
 }
 
+/**
+ * Normaliza a busca por texto sem alterar os dados do catálogo.
+ */
+function normalizarBuscaRisco(texto) {
+    return normalizarBuscaSala(String(texto ?? ''));
+}
+
+function obterModelosCatalogo() {
+    return catalogoRiscos.filter(item => {
+        const id = Number(item?.id);
+        return Number.isSafeInteger(id) && id > 0;
+    });
+}
+
+function preencherCategoriasCatalogo(bloco) {
+    const select = bloco.querySelector('.categoria-catalogo');
+    const categorias = [...new Set(
+        obterModelosCatalogo()
+            .map(item => String(item.categoria ?? '').trim())
+            .filter(Boolean)
+    )].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+    select.replaceChildren(new Option('Todas as categorias', ''));
+
+    categorias.forEach(categoria => {
+        select.add(new Option(categoria, categoria));
+    });
+}
+
+/**
+ * Filtra somente o seletor da etapa atual, sem apagar campos preenchidos.
+ */
 function preencherOpcoesCatalogo(select) {
+    const bloco = select.closest('.etapa-item');
+    const termo = normalizarBuscaRisco(bloco.querySelector('.busca-catalogo').value);
+    const categoria = bloco.querySelector('.categoria-catalogo').value;
+    const resultado = bloco.querySelector('.resultado-catalogo');
+    const anterior = select.value;
+    const modelos = obterModelosCatalogo();
 
-    const inicial = document.createElement('option');
+    const encontrados = modelos.filter(item => {
+        const categoriaItem = String(item.categoria ?? '').trim();
+        if (categoria && categoria !== categoriaItem) return false;
 
-    inicial.value = '';
-
-    inicial.textContent =
-        '-- Selecione um risco/EPI pronto para preencher automaticamente --';
-
-    select.replaceChildren(inicial);
-
-    catalogoRiscos.forEach(item => {
-
-        const id = Number(item.id);
-
-        if (!Number.isSafeInteger(id) || id <= 0) {
-            return;
-        }
-
-        const opcao = document.createElement('option');
-
-        opcao.value = String(id);
-
-        opcao.textContent =
-            `[${item.categoria ?? ''}] ${item.descricao_etapa ?? ''}`;
-
-        select.appendChild(opcao);
-
+        return [item.categoria, item.descricao_etapa, item.riscos_envolvidos,
+            item.epis_medidas_controle].some(campo =>
+            normalizarBuscaRisco(campo).includes(termo)
+        );
     });
 
+    select.replaceChildren(new Option(
+        encontrados.length ? '-- Selecione um modelo de risco --' : 'Nenhum modelo encontrado',
+        ''
+    ));
+
+    encontrados.forEach(item => {
+        select.add(new Option(
+            `[${item.categoria ?? ''}] ${item.descricao_etapa ?? ''}`,
+            String(Number(item.id))
+        ));
+    });
+
+    select.disabled = encontrados.length === 0;
+    select.value = encontrados.some(item => String(Number(item.id)) === anterior)
+        ? anterior : '';
+    resultado.textContent = `${encontrados.length} de ${modelos.length} modelos encontrados.`;
 }
 
 function aplicarModeloRisco(selectEl) {
@@ -1027,6 +1063,20 @@ function adicionarEtapa() {
         aplicarModeloRisco(selectCatalogo);
     });
 
+    const buscaCatalogo = div.querySelector('.busca-catalogo');
+    const categoriaCatalogo = div.querySelector('.categoria-catalogo');
+
+    buscaCatalogo.addEventListener('input', () => {
+        preencherOpcoesCatalogo(selectCatalogo);
+    });
+    buscaCatalogo.addEventListener('keydown', event => {
+        if (event.key === 'Enter') event.preventDefault();
+    });
+    categoriaCatalogo.addEventListener('change', () => {
+        preencherOpcoesCatalogo(selectCatalogo);
+    });
+
+    preencherCategoriasCatalogo(div);
     preencherOpcoesCatalogo(selectCatalogo);
     container.appendChild(div);
 }

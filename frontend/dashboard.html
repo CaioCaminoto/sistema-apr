@@ -469,10 +469,35 @@
             </div>
 
             <div class="catalogo-box">
+                <p><strong>Automação: Preencher Riscos e EPIs do Catálogo</strong></p>
+                <div class="form-group">
+                    <label>
+                        <svg width="16" height="16" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" aria-hidden="true" focusable="false">
+                            <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                            <path d="m16 16 5 5"></path>
+                        </svg>
+                        Pesquisar atividade, ambiente ou risco
+                        <input type="search" class="busca-catalogo"
+                               placeholder="Ex.: hidráulica, choque, usinagem..."
+                               autocomplete="off">
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>
+                        Categoria
+                        <select class="categoria-catalogo">
+                            <option value="">Todas as categorias</option>
+                        </select>
+                    </label>
+                </div>
+                <small class="resultado-catalogo" role="status" aria-live="polite"></small>
                 <label>
-                    Automação: Preencher Riscos e EPIs do Catálogo
+                    Selecione um modelo de risco
+                    <select class="select-catalogo"></select>
                 </label>
-                <select class="select-catalogo"></select>
+                <small>Modelo de referência: revise os riscos e as medidas de controle com o responsável técnico antes de utilizar a APR.</small>
             </div>
 
             <div class="form-group">
