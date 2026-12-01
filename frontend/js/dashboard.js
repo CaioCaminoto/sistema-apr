@@ -293,6 +293,93 @@ function toggleNovoCliente() {
 
 
 // ==========================================
+// CATÁLOGO DE SALAS E ESPAÇOS
+// ==========================================
+
+// Mantém uma cópia do catálogo completo para cada nova pesquisa.
+const gruposSalasSenai = Array.from(
+    document.querySelectorAll('#sala_senai optgroup'),
+    grupo => grupo.cloneNode(true)
+);
+
+const totalSalasSenai = gruposSalasSenai.reduce(
+    (total, grupo) => total + grupo.querySelectorAll('option').length,
+    0
+);
+
+function normalizarBuscaSala(texto) {
+    return texto.normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[\s_-]+/g, '');
+}
+
+/**
+ * Filtra o catálogo sem modificar o local já informado na APR.
+ */
+function filtrarSalasSenai() {
+    const busca = document.getElementById('busca-sala-senai');
+    const sala = document.getElementById('sala_senai');
+    const local = document.getElementById('local');
+    const resultado = document.getElementById('resultado-busca-salas');
+    const termo = normalizarBuscaSala(busca.value);
+    const grupos = [];
+    let encontrados = 0;
+
+    for (const original of gruposSalasSenai) {
+        const grupo = original.cloneNode(false);
+        const grupoCorresponde = normalizarBuscaSala(original.label).includes(termo);
+
+        for (const opcao of original.querySelectorAll('option')) {
+            if (grupoCorresponde || normalizarBuscaSala(opcao.value).includes(termo)) {
+                grupo.appendChild(opcao.cloneNode(true));
+                encontrados++;
+            }
+        }
+
+        if (grupo.children.length > 0) {
+            grupos.push(grupo);
+        }
+    }
+
+    sala.replaceChildren(
+        new Option(
+            encontrados ? '-- Selecione uma sala ou informe outro local abaixo --'
+                : 'Nenhuma sala encontrada',
+            ''
+        ),
+        ...grupos
+    );
+    sala.disabled = encontrados === 0;
+    sala.value = Array.from(sala.options).some(opcao =>
+        opcao.value !== '' && opcao.value === local.value
+    ) ? local.value : '';
+
+    resultado.textContent = `${encontrados} de ${totalSalasSenai} espaços encontrados.`;
+}
+
+/**
+ * Preenche o campo local com a sala selecionada.
+ */
+function aplicarSalaSenai() {
+    const sala = document.getElementById('sala_senai');
+    const local = document.getElementById('local');
+
+    if (sala.value !== '') {
+        local.value = sala.value;
+        sincronizarSalaSenai();
+    }
+}
+
+/**
+ * Restaura o catálogo ao digitar um local, reutilizar ou salvar uma APR.
+ */
+function sincronizarSalaSenai() {
+    document.getElementById('busca-sala-senai').value = '';
+    filtrarSalasSenai();
+}
+
+// ==========================================
 // HISTÓRICO E DUPLICAÇÃO DE APRS
 // ==========================================
 
@@ -442,6 +529,8 @@ function reutilizarDadosApr() {
 
     document.getElementById('local').value =
         String(apr.local ?? '');
+
+    sincronizarSalaSenai();
 
     document.getElementById('atividade').value =
         String(apr.atividade ?? '');
@@ -1094,6 +1183,8 @@ async function salvarApr(event) {
 
         document.getElementById('form-apr').reset();
 
+        sincronizarSalaSenai();
+
         selecionarClienteSenai();
 
         document.getElementById('historico_apr').value = '';
@@ -1477,6 +1568,22 @@ function registrarEventos() {
         .getElementById('historico_apr')
         .addEventListener('change', reutilizarDadosApr);
 
+    const buscaSala = document.getElementById('busca-sala-senai');
+    buscaSala.addEventListener('input', filtrarSalasSenai);
+    buscaSala.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.isComposing) {
+            event.preventDefault();
+        }
+    });
+
+    document
+        .getElementById('sala_senai')
+        .addEventListener('change', aplicarSalaSenai);
+
+    document
+        .getElementById('local')
+        .addEventListener('input', sincronizarSalaSenai);
+
     document
         .getElementById('btn-novo-cliente')
         .addEventListener('click', toggleNovoCliente);
@@ -1499,5 +1606,6 @@ function registrarEventos() {
 }
 
 registrarEventos();
+filtrarSalasSenai();
 
 inicializar();

@@ -251,6 +251,102 @@
                     </button>
                 </div>
 
+                <!-- Catálogo de salas e espaços do SENAI Americana -->
+                <div class="catalogo-box">
+                    <p><strong>Automação: Catálogo de salas e espaços do SENAI</strong></p>
+                    <div class="form-group">
+                        <label for="busca-sala-senai">
+                            <svg width="16" height="16" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" aria-hidden="true" focusable="false">
+                                <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                                <path d="m16 16 5 5"></path>
+                            </svg>
+                            Pesquisar sala ou espaço
+                        </label>
+                        <input type="search" id="busca-sala-senai"
+                               placeholder="Ex.: B16, CNC, Auditório..."
+                               autocomplete="off" aria-controls="sala_senai"
+                               aria-describedby="resultado-busca-salas">
+                        <small id="resultado-busca-salas" role="status" aria-live="polite">
+                            58 de 58 espaços encontrados.
+                        </small>
+                    </div>
+                    <label for="sala_senai">Selecione a sala ou espaço</label>
+                    <select id="sala_senai" aria-describedby="ajuda-sala-senai">
+                        <option value="">-- Selecione uma sala ou informe outro local abaixo --</option>
+                        <optgroup label="Bloco A">
+                            <option value="A44">A44</option>
+                            <option value="A48">A48</option>
+                            <option value="A49">A49</option>
+                            <option value="A50">A50</option>
+                            <option value="A51">A51</option>
+                            <option value="A53">A53</option>
+                            <option value="A54">A54</option>
+                            <option value="A55">A55</option>
+                            <option value="A56">A56</option>
+                            <option value="A57">A57</option>
+                            <option value="A58">A58</option>
+                            <option value="A59">A59</option>
+                            <option value="A60">A60</option>
+                        </optgroup>
+                        <optgroup label="Bloco B">
+                            <option value="B09">B09</option>
+                            <option value="B10">B10</option>
+                            <option value="B11">B11</option>
+                            <option value="B12_Ajust">B12_Ajust</option>
+                            <option value="B12_BombRedut">B12_BombRedut</option>
+                            <option value="B12_Preditiva">B12_Preditiva</option>
+                            <option value="B12_Usin">B12_Usin</option>
+                            <option value="B15">B15</option>
+                            <option value="B16">B16</option>
+                            <option value="B18">B18</option>
+                            <option value="B19">B19</option>
+                            <option value="B21">B21</option>
+                            <option value="B27">B27</option>
+                            <option value="B36">B36</option>
+                            <option value="B37">B37</option>
+                        </optgroup>
+                        <optgroup label="Bloco C">
+                            <option value="C3">C3</option>
+                            <option value="C11">C11</option>
+                            <option value="C13">C13</option>
+                            <option value="C21-S">C21-S</option>
+                            <option value="C24">C24</option>
+                            <option value="C25">C25</option>
+                            <option value="C26">C26</option>
+                            <option value="C30">C30</option>
+                            <option value="C31">C31</option>
+                            <option value="C32">C32</option>
+                            <option value="C33">C33</option>
+                            <option value="C34">C34</option>
+                            <option value="C35-1">C35-1</option>
+                            <option value="C35-2">C35-2</option>
+                            <option value="C37">C37</option>
+                            <option value="C38">C38</option>
+                            <option value="C39">C39</option>
+                            <option value="CB">CB</option>
+                        </optgroup>
+                        <optgroup label="Outros espaços">
+                            <option value="Auditório">Auditório</option>
+                            <option value="Biblioteca">Biblioteca</option>
+                            <option value="CF-F">CF-F</option>
+                            <option value="CI-F">CI-F</option>
+                            <option value="CI-T">CI-T</option>
+                            <option value="CNC">CNC</option>
+                            <option value="Costura_1">Costura_1</option>
+                            <option value="Costura_2">Costura_2</option>
+                            <option value="CT-T">CT-T</option>
+                            <option value="Emp_Gás">Emp_Gás</option>
+                            <option value="EmpRetratil">EmpRetratil</option>
+                            <option value="Têxtil">Têxtil</option>
+                        </optgroup>
+                    </select>
+                    <small id="ajuda-sala-senai">
+                        A seleção preenche o Local do Serviço. Você também pode digitar outro local.
+                    </small>
+                </div>
+
                 <!-- Cabeçalho da atividade -->
 
                 <div class="grid-2">
