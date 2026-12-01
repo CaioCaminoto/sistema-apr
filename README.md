@@ -1,3 +1,4 @@
+
 <div align="center">
 
 # 🛡️ Sistema APR
@@ -22,6 +23,8 @@
 ![Assertions](https://img.shields.io/badge/Asserções-3163-success?style=flat-square)
 ![Failures](https://img.shields.io/badge/Falhas-0-success?style=flat-square)
 ![Status](https://img.shields.io/badge/Status-Demonstração%20online-blue?style=flat-square)
+![Ambientes](https://img.shields.io/badge/Ambientes-58-blue?style=flat-square)
+![Catalogo](https://img.shields.io/badge/Modelos%20de%20Riscos-60-red?style=flat-square)
 
 **Última atualização: 01/12/2026**
 
@@ -31,19 +34,38 @@
 
 ## 📖 Sobre o projeto
 
-O **Sistema APR** é uma aplicação web desenvolvida no contexto do curso técnico de Desenvolvimento de Sistemas do SENAI Americana. O projeto digitaliza e organiza a elaboração de Análises Preliminares de Risco (APR), reduzindo o preenchimento repetitivo e facilitando a consulta, reutilização e emissão dos documentos.
+O **Sistema APR** é uma aplicação web desenvolvida no contexto do curso técnico de Desenvolvimento de Sistemas do SENAI Americana.
 
-O usuário autenticado pode cadastrar clientes, selecionar ambientes do SENAI, consultar modelos de riscos, registrar etapas e executantes de uma atividade e emitir a ficha no formato original para impressão ou exportação em PDF pelo navegador. Cada APR possui um código público aleatório, exclusivo e independente de seu ID numérico interno.
+O projeto tem como finalidade digitalizar, organizar e facilitar a elaboração de Análises Preliminares de Risco (APR), reduzindo o preenchimento repetitivo de documentos e oferecendo recursos para consulta, reutilização e emissão de fichas.
 
-O desenvolvimento combina uma API REST em Laravel, persistência relacional em PostgreSQL, interface em HTML/CSS/JavaScript e testes automatizados isolados em SQLite. A versão de demonstração está hospedada no Render por meio de Docker, sem depender de um computador local ligado.
+A aplicação permite que usuários autenticados cadastrem clientes, selecionem ambientes do SENAI, consultem modelos de riscos, registrem etapas e executantes de uma atividade e emitam a ficha no formato original para impressão ou exportação em PDF pelo navegador.
 
-> **Finalidade educacional:** os modelos do catálogo são referências de perigos potenciais, e não avaliações técnicas definitivas. O sistema não autoriza a realização de atividades, não substitui a análise do ambiente real nem a orientação de profissionais qualificados. Riscos, medidas de controle e EPIs devem ser revisados pelo responsável técnico. Utilize apenas dados fictícios na demonstração pública.
+Cada APR possui um código público aleatório, exclusivo e independente do identificador numérico interno utilizado pelo banco de dados.
+
+O desenvolvimento combina:
+
+- API REST em Laravel.
+- Persistência relacional em PostgreSQL.
+- Interface em HTML, CSS e JavaScript.
+- Autenticação por sessão e Laravel Sanctum.
+- Arquitetura organizada em camadas.
+- Testes automatizados isolados em SQLite.
+- Mecanismos de segurança em múltiplas camadas.
+- Implantação em nuvem utilizando Docker e Render.
+
+A aplicação de demonstração está hospedada na infraestrutura do Render, não dependendo de um computador local ligado para permanecer acessível.
+
+> **Finalidade educacional:** os modelos do catálogo são referências de perigos potenciais e não constituem avaliações técnicas definitivas. O sistema não autoriza a execução de atividades nem substitui a avaliação do ambiente real, a orientação de instrutores ou a atuação de profissionais qualificados. Utilize somente dados fictícios na demonstração pública.
+
+---
 
 ## 📑 Sumário
 
 - [Demonstração online](#-demonstração-online)
+- [Indicadores do projeto](#-indicadores-do-projeto)
 - [Objetivos](#-objetivos)
 - [Funcionalidades](#-funcionalidades)
+- [Identidade visual](#-identidade-visual)
 - [Catálogos e sugestões por ambiente](#-catálogos-e-sugestões-por-ambiente)
 - [Identificação das APRs](#-identificação-das-aprs)
 - [Tecnologias](#-tecnologias)
@@ -57,6 +79,7 @@ O desenvolvimento combina uma API REST em Laravel, persistência relacional em P
 - [Testes e qualidade](#-testes-e-qualidade)
 - [Instalação local](#-instalação-local)
 - [Implantação no Render](#-implantação-no-render)
+- [Estratégia de versionamento](#-estratégia-de-versionamento)
 - [Roadmap e limitações](#-roadmap-e-limitações)
 - [Autores do projeto](#-autores-do-projeto)
 
@@ -64,7 +87,19 @@ O desenvolvimento combina uma API REST em Laravel, persistência relacional em P
 
 ## 🌐 Demonstração online
 
-**[https://sistema-apr.onrender.com/](https://sistema-apr.onrender.com/)**
+<div align="center">
+
+### Acesse o Sistema APR
+
+[![Sistema APR](https://img.shields.io/badge/Acessar%20aplicação-sistema--apr.onrender.com-E30613?style=for-the-badge&logo=render&logoColor=white)](https://sistema-apr.onrender.com/)
+
+</div>
+
+**Endereço da aplicação:**
+
+https://sistema-apr.onrender.com/
+
+### Infraestrutura
 
 | Indicador | Situação registrada |
 |---|---|
@@ -72,44 +107,96 @@ O desenvolvimento combina uma API REST em Laravel, persistência relacional em P
 | Ambiente | Demonstração educacional |
 | Web Service | Docker / Apache / PHP 8.5 |
 | Banco de dados | Render PostgreSQL 18 |
-| Região | Oregon (US West) |
+| Região | Oregon — US West |
 | Branch de implantação | `deploy/render` |
-| Primeiro deploy | `0fb7754` — 01/12/2026 |
+| Primeiro deploy | `0fb7754` |
+| Data do primeiro deploy | 01/12/2026 |
 | Resultado do primeiro deploy | Deploy succeeded / Live |
-| Duração registrada | 1 min 56 s |
-| Planos selecionados | Free (US$ 0/mês de compute) |
+| Duração do primeiro deploy | 1 min 56 s |
+| Planos selecionados | Free |
+| Comunicação pública | HTTPS |
 
-O status de implantação foi confirmado no painel do Render. A validação funcional completa do ambiente online ainda deve ser registrada. O endereço público não implica disponibilidade contínua nem certificação de segurança.
+O primeiro deploy foi confirmado com sucesso no painel do Render.
+
+A interface institucional também foi publicada posteriormente, com confirmação visual pelo desenvolvedor. A revisão completa das funcionalidades online permanece como uma etapa de validação.
+
+A disponibilidade do endereço público não representa garantia de funcionamento contínuo ou certificação de segurança.
 
 ### Como experimentar
 
 1. Acesse o endereço da demonstração.
-2. Cadastre uma conta fictícia com uma senha exclusiva de teste.
-3. Consulte os ambientes e modelos de referência no formulário de nova APR.
-4. Crie um documento fictício para verificar a listagem, pesquisa, reutilização e emissão da ficha.
-5. Encerre a sessão ao terminar.
+2. Cadastre uma conta fictícia com senha exclusiva.
+3. Realize o login.
+4. Consulte os catálogos de ambientes e riscos.
+5. Crie uma APR com informações fictícias.
+6. Confira a listagem e os filtros disponíveis.
+7. Visualize a ficha para impressão.
+8. Encerre a sessão ao terminar.
 
-Não utilize credenciais reaproveitadas de outras contas, informações pessoais de alunos ou dados de atividades reais nesta demonstração.
+Não utilize credenciais reaproveitadas de outras contas, informações pessoais de alunos ou dados de atividades reais na demonstração.
 
 ### Limitações da hospedagem gratuita
 
-- O Web Service entra em repouso após 15 minutos sem tráfego; a reativação pode levar aproximadamente um minuto.
-- O PostgreSQL gratuito possui 1 GB de armazenamento e expira 30 dias após sua criação. É necessário planejar a migração ou o descarte seguro dos dados.
-- O armazenamento local do contêiner é efêmero: arquivos de log e outros dados locais podem ser perdidos em reinicializações, novos deploys ou repouso.
-- Há limites de horas de instância, tráfego e minutos de build. Consulte o painel para acompanhar consumo e possíveis cobranças.
+- O Web Service pode entrar em repouso após 15 minutos sem tráfego.
+- A reativação após um período de inatividade pode levar aproximadamente um minuto.
+- O PostgreSQL gratuito possui limite de armazenamento de 1 GB e expiração após 30 dias.
+- O armazenamento local do contêiner é efêmero.
+- Arquivos de auditoria locais podem ser perdidos durante reinicializações ou novos deploys.
+- Existem limites de horas de instância, tráfego e minutos de build.
 
-A hospedagem gratuita destina-se à demonstração, não a uma operação institucional definitiva. Referência: [Render — Deploy for Free](https://render.com/docs/free).
+A hospedagem gratuita destina-se à demonstração acadêmica, não à operação institucional permanente.
+
+Consulte as condições vigentes da plataforma:
+
+[Render — Deploy for Free](https://render.com/docs/free)
+
+---
+
+## 📊 Indicadores do projeto
+
+<div align="center">
+
+| Indicador | Resultado registrado |
+|:---|---:|
+| Testes automatizados aprovados | **490** |
+| Asserções | **3.163** |
+| Falhas na última suíte | **0** |
+| Tempo da última execução | **44,10 segundos** |
+| Migrations confirmadas no banco local | **23** |
+| Ambientes pesquisáveis | **58** |
+| Modelos de riscos | **60** |
+| Categorias de riscos | **19** |
+| Arquivos JavaScript verificados | **4** |
+| Integrantes da equipe | **5** |
+
+</div>
+
+Os indicadores correspondem aos resultados registrados durante o desenvolvimento e não representam métricas de cobertura integral ou certificação de segurança.
 
 ---
 
 ## 🎯 Objetivos
 
-- Digitalizar e centralizar a elaboração de APRs.
-- Reduzir tarefas repetitivas por meio de catálogos e reutilização de documentos.
-- Proteger o acesso e a propriedade dos registros de cada usuário.
-- Preservar a integridade referencial e transacional dos dados.
-- Aplicar conceitos de APIs REST, arquitetura em camadas e segurança de aplicações.
-- Facilitar manutenção, evolução, testes e implantação do software.
+### Objetivo geral
+
+Desenvolver uma aplicação web capaz de auxiliar na digitalização, organização e emissão de Análises Preliminares de Risco no contexto educacional do SENAI Americana.
+
+### Objetivos específicos
+
+- Centralizar o cadastro e a consulta de APRs.
+- Reduzir tarefas repetitivas de preenchimento.
+- Disponibilizar catálogos pesquisáveis.
+- Facilitar a reutilização de documentos anteriores.
+- Proteger o acesso aos registros de cada usuário.
+- Preservar a integridade referencial dos dados.
+- Aplicar conceitos de desenvolvimento Back-End.
+- Implementar uma arquitetura organizada e reutilizável.
+- Desenvolver mecanismos de segurança.
+- Utilizar testes automatizados para detectar regressões.
+- Disponibilizar uma demonstração pela internet.
+- Preservar o modelo original da ficha APR.
+
+---
 
 ## 🚀 Funcionalidades
 
@@ -117,34 +204,122 @@ A hospedagem gratuita destina-se à demonstração, não a uma operação instit
 |---|---|
 | Autenticação | Cadastro, login, logout, sessão via Sanctum e autenticação Bearer pela API |
 | Usuários | Perfis aluno e administrador, proteção de rotas e isolamento de registros |
-| Clientes | Cadastro, consulta, atualização e exclusão pela API; cadastro e seleção na interface |
+| Clientes | Cadastro, consulta, atualização e exclusão pela API |
+| Cadastro de clientes | Cadastro e seleção diretamente pela interface |
 | APRs | CRUD pela API, criação, listagem, reutilização e exclusão pela interface |
-| Etapas e executantes | Campos dinâmicos, numeração de etapas e informações dos participantes |
-| Identificação | Código público exclusivo, permanente e gerado pelo servidor |
-| Histórico | Pesquisa por código, cliente, atividade ou local e filtro por local |
-| Ambientes | 58 salas e espaços pesquisáveis, com opção de local manual |
-| Riscos | 60 modelos em 19 categorias, pesquisa e filtros independentes por etapa |
-| Sugestões contextuais | Priorização de modelos conforme ambientes com associação conhecida |
-| Emissão | Ficha original em A4, impressão e exportação PDF pelo navegador |
-| Interface | Login e dashboard modernizados, responsividade e navegação entre seções |
-| Administração do catálogo | Cadastro, atualização e exclusão restritos ao administrador na API |
+| Etapas | Campos dinâmicos e numeração das etapas |
+| Executantes | Cadastro de participantes, funções e matrículas |
+| Identificação | Código público exclusivo e permanente |
+| Histórico | Consulta e reutilização de APRs anteriores |
+| Pesquisa | Busca por código, cliente, atividade ou local |
+| Filtros | Filtragem de APRs por local |
+| Ambientes | 58 salas e espaços pesquisáveis |
+| Riscos | 60 modelos distribuídos em 19 categorias |
+| Sugestões | Priorização de modelos conforme ambientes associados |
+| Emissão | Impressão e exportação em PDF pelo navegador |
+| Interface | Identidade institucional e layout responsivo |
+| Administração | Gerenciamento do catálogo restrito ao administrador na API |
 
-A API oferece atualização de APRs com controle de versão; a edição completa pelo dashboard permanece uma possibilidade de evolução. O código público é exibido no site e não modifica a ficha impressa original.
+A API oferece atualização de APRs com controle de versão. A edição completa de documentos pelo dashboard permanece como uma possibilidade de evolução.
+
+O código público é exibido no sistema e não modifica o modelo original da ficha impressa.
+
+---
+
+## 🎨 Identidade visual
+
+A interface foi reformulada com o objetivo de adotar uma aparência institucional, inspirada na identidade visual do SENAI-SP.
+
+O projeto prioriza uma interface simples, organizada e funcional, evitando elementos decorativos desnecessários.
+
+### Paleta de cores
+
+| Cor | Código hexadecimal | Aplicação |
+|---|---|---|
+| Vermelho | `#E30613` | Identidade principal e botões |
+| Vermelho escuro | `#B9000D` | Estados ativos e interações |
+| Branco | `#FFFFFF` | Cabeçalhos e formulários |
+| Cinza claro | `#E6E6E6` | Fundo da aplicação |
+| Grafite | `#252525` | Textos principais |
+| Cinza secundário | `#555555` | Informações complementares |
+
+### Tela de acesso
+
+- Cabeçalho institucional.
+- Logotipo centralizado.
+- Formulário de login independente.
+- Formulário de cadastro independente.
+- Alternância entre as abas de autenticação.
+- Campos e botões padronizados.
+- Mensagens de erro organizadas.
+- Rodapé com identificação acadêmica.
+- Layout adaptável a diferentes tamanhos de tela.
+
+### Dashboard
+
+- Cabeçalho padronizado.
+- Identificação do usuário autenticado.
+- Botão de encerramento da sessão.
+- Histórico de APRs.
+- Tabelas com organização visual.
+- Campos de pesquisa e filtros.
+- Formulários de cadastro.
+- Catálogos integrados.
+- Etapas e executantes dinâmicos.
+
+### Diretrizes de estilização
+
+- Redução de sombras e gradientes.
+- Bordas retas ou discretas.
+- Cores sólidas.
+- Tipografia legível.
+- Hierarquia visual consistente.
+- Preservação das funcionalidades.
+- Estilos armazenados em arquivos CSS externos.
+- Ausência de CSS inline nas páginas verificadas.
+- Manutenção da política CSP.
+
+### Versionamento dos arquivos CSS
+
+Para reduzir problemas causados pela reutilização de estilos desatualizados no cache do navegador, os arquivos CSS passaram a utilizar parâmetros de versionamento.
+
+```html
+<link rel="stylesheet" href="style.css?v=17.2">
+```
+
+No dashboard:
+
+```html
+<link rel="stylesheet" href="style.css?v=17.2">
+<link rel="stylesheet" href="css/dashboard.css?v=17.2">
+```
+
+Quando houver novas alterações nos estilos, o identificador da versão deverá ser atualizado.
+
+Essa estratégia não desabilita a política CSP, não adiciona recursos externos e não altera os mecanismos de autenticação.
+
+A reformulação visual preservou o modelo original de impressão da APR.
+
+---
 
 ## 🗂️ Catálogos e sugestões por ambiente
 
 ### Indicadores
 
-| Recurso | Quantidade confirmada |
+| Recurso | Quantidade |
 |---|---:|
-| Salas e espaços disponíveis no Front-End | 58 |
+| Salas e espaços disponíveis | 58 |
 | Modelos iniciais de riscos | 6 |
-| Modelos adicionais de ambientes do SENAI | 9 |
+| Modelos adicionais de ambientes | 9 |
 | Modelos complementares | 45 |
 | Total de modelos | **60** |
 | Categorias | **19** |
 
-Os espaços são selecionados por meio de pesquisa e utilizados no campo de local da APR. O catálogo de ambientes atual é mantido na interface; não corresponde a um cadastro de turmas ou a um relacionamento relacional entre salas e riscos.
+Os espaços podem ser pesquisados e selecionados diretamente no formulário da APR.
+
+A seleção de um ambiente preenche automaticamente o campo de local do serviço, sem impedir que o usuário informe outro local manualmente.
+
+O catálogo de ambientes permanece armazenado na interface. Atualmente, não existe um relacionamento relacional obrigatório entre salas, turmas e modelos de riscos.
 
 ### Distribuição dos modelos
 
@@ -175,16 +350,20 @@ Os espaços são selecionados por meio de pesquisa e utilizados no campo de loca
 
 | Ambiente | Categoria priorizada |
 |---|---|
-| Têxtil, Costura_1, Costura_2 | Têxtil e Costura |
+| Têxtil, Costura_1 e Costura_2 | Têxtil e Costura |
 | CNC | Máquinas e Equipamentos |
-| Biblioteca, Auditório | Ambientes de Estudo |
-| Salas sem associação confirmada | Catálogo completo, sem priorização específica |
+| Biblioteca e Auditório | Ambientes de Estudo |
+| Salas sem associação confirmada | Catálogo completo |
 
-O sistema reorganiza as opções de referência sem restringir a pesquisa aos modelos sugeridos. O usuário continua responsável por selecionar o modelo adequado e submeter o documento à validação técnica. Não há aplicação automática de um modelo apenas por selecionar uma sala.
+O sistema reorganiza as opções disponíveis conforme as associações conhecidas, sem impedir a pesquisa nas demais categorias.
+
+Nenhum modelo é aplicado automaticamente apenas pela seleção de uma sala.
+
+Os modelos são referências educacionais e precisam ser avaliados pelo responsável técnico antes de qualquer utilização real.
 
 ### Inicialização dos catálogos
 
-O `DatabaseSeeder` chama os três seeders em sequência:
+O `DatabaseSeeder` chama três seeders em sequência:
 
 ```text
 CatalogoRiscoSeeder
@@ -192,95 +371,170 @@ CatalogoRiscoAmbientesSenaiSeeder
 CatalogoRiscoComplementarSenaiSeeder
 ```
 
-A execução integrada foi confirmada no PostgreSQL local, mantendo 60 registros após novas execuções. A criação automática do usuário fictício padrão do Laravel foi removida do Seeder principal. Contas existentes não são excluídas.
+A execução integrada foi confirmada no PostgreSQL local.
+
+Os seeders foram organizados para permitir novas execuções sem duplicar os registros catalogados nos cenários verificados.
+
+A criação automática do usuário fictício padrão do Laravel foi removida do Seeder principal.
+
+Contas existentes não são excluídas durante a inicialização dos catálogos.
+
+---
 
 ## 🆔 Identificação das APRs
 
-Exemplo ilustrativo: `APR-K8M4-X2P7`.
+Cada APR possui uma identificação pública exclusiva.
 
-| Identificador | Finalidade |
+Exemplo ilustrativo:
+
+```text
+APR-K8M4-X2P7
+```
+
+### Identificadores
+
+| Identificador | Responsabilidade |
 |---|---|
-| `id` | Chave primária e relacionamentos internos |
-| `codigo_publico` | Identificação visível na interface e pesquisa |
-| `versao` | Controle otimista de concorrência nas atualizações |
+| `id` | Chave primária interna |
+| `codigo_publico` | Identificação visível e pesquisável |
+| `versao` | Controle de concorrência nas atualizações |
 
-O código público é gerado no Back-End com `random_int()`, utilizando oito caracteres de um alfabeto de 32 símbolos, sem caracteres visualmente ambíguos. O banco aplica unicidade e obrigatoriedade; a criação prevê novas tentativas em caso de conflito de código. APRs anteriores receberam códigos durante a atualização da estrutura.
+O código público é gerado pelo Back-End utilizando `random_int()`.
 
-O código permanece estável durante as atualizações normais do documento. Reutilizar os dados de uma APR para criar outra produz um novo identificador. A identificação não substitui autenticação nem autorização; as operações internas continuam vinculadas ao ID e ao proprietário. Os IDs numéricos ainda existem nas rotas internas da API.
+A geração utiliza oito caracteres de um alfabeto de 32 símbolos, evitando caracteres visualmente ambíguos.
+
+O banco de dados aplica restrições de unicidade e obrigatoriedade.
+
+O serviço prevê novas tentativas de geração caso ocorra conflito de código durante a criação.
+
+### Características
+
+- Geração realizada pelo servidor.
+- Código exclusivo.
+- Identificação permanente.
+- Pesquisa pelo código público.
+- Proteção por restrições no banco.
+- Independência do ID numérico interno.
+- Novo código ao criar uma APR a partir de outra existente.
+
+A identificação pública não substitui a autenticação, a autorização ou a verificação de propriedade dos registros.
+
+As rotas internas continuam utilizando identificadores numéricos quando necessário.
+
+O código público não é inserido no modelo original da ficha impressa.
 
 ---
 
 ## 💻 Tecnologias
 
+<div align="center">
+
+<img src="https://skillicons.dev/icons?i=php,laravel,postgres,sqlite,html,css,js,docker,git,github" alt="Tecnologias utilizadas">
+
+</div>
+
 | Tecnologia | Responsabilidade |
 |---|---|
-| PHP 8.5 / Laravel 13 | Regras de negócio, validação e API REST |
-| Laravel Sanctum | Autenticação por sessão e tokens |
-| Eloquent ORM / PDO | Persistência e consultas parametrizadas |
-| PostgreSQL 18 | Banco relacional principal |
-| SQLite | Banco em memória para testes isolados |
-| Composer / Artisan | Dependências e comandos da aplicação |
-| PHPUnit / Laravel Pint | Testes automatizados e padronização PHP |
-| HTML5, CSS3, JavaScript ES6 | Interface sem framework Front-End |
-| Fetch API / JSON | Comunicação HTTP |
-| Docker / Apache | Empacotamento e servidor HTTP de implantação |
-| Render | Hospedagem da aplicação e do banco de demonstração |
-| Git / GitHub | Versionamento e distribuição do código |
+| PHP 8.5 | Linguagem principal do Back-End |
+| Laravel 13 | Framework de desenvolvimento |
+| Laravel Sanctum | Autenticação |
+| Eloquent ORM | Manipulação e persistência dos dados |
+| PDO | Comunicação com bancos relacionais |
+| PostgreSQL 18 | Banco de dados principal |
+| SQLite | Banco isolado para testes |
+| Composer | Gerenciamento de dependências |
+| Artisan | Interface de comandos do Laravel |
+| PHPUnit | Testes automatizados |
+| Laravel Pint | Padronização de código PHP |
+| HTML5 | Estrutura da interface |
+| CSS3 | Estilização e responsividade |
+| JavaScript ES6 | Interatividade e comunicação |
+| Fetch API | Requisições HTTP |
+| JSON | Formato de comunicação da API |
+| Docker | Empacotamento da aplicação |
+| Apache | Servidor HTTP |
+| Render | Hospedagem em nuvem |
+| Git | Controle de versão |
+| GitHub | Armazenamento e colaboração |
+
+O Front-End foi desenvolvido sem dependência de frameworks JavaScript ou etapas obrigatórias de compilação.
+
+---
 
 ## 🏗️ Arquitetura
 
-O projeto separa interface, comunicação HTTP, validação, regras de negócio e persistência.
+O sistema utiliza uma arquitetura organizada em camadas, separando responsabilidades de interface, comunicação HTTP, validação, regras de negócio e persistência.
+
+### Visão geral
 
 ```mermaid
 flowchart TD
     U[Usuário] --> F[Front-End HTML CSS JavaScript]
     F -->|HTTPS / JSON| R[Rotas da API REST]
-    R --> M[Middlewares de segurança e autenticação]
-    M --> C[Controllers e Form Requests]
-    C --> S[Services e regras de negócio]
+    R --> M[Middlewares]
+    M --> C[Controllers]
+    C --> V[Form Requests]
+    V --> S[Services]
     S --> E[Models e Eloquent ORM]
     E --> P[(PostgreSQL)]
-    C --> J[Respostas JSON e Resources]
+    C --> J[Resources e respostas JSON]
     J --> F
     S --> A[Auditoria operacional]
 ```
 
+O diagrama representa uma visão conceitual das responsabilidades. No Laravel, a validação dos Form Requests ocorre antes da execução do método correspondente do controller.
+
+### Responsabilidades
+
 | Camada | Responsabilidade |
 |---|---|
-| Front-End | Renderização segura, formulários, pesquisa, filtros e impressão |
-| Rotas | Direcionamento de requisições aos controllers |
-| Middlewares | Autenticação, autorização, limitação, cache e cabeçalhos |
-| Form Requests | Validação, normalização e controle dos campos recebidos |
-| Controllers | Coordenação das operações HTTP e respostas |
-| Services | Regras de negócio, atomicidade, emissão de autenticação e auditoria |
-| Models | Entidades, relacionamentos, casts e atribuição em massa |
-| Resources | Controle explícito dos dados expostos, como o `UserResource` |
-| Support e Logging | Componentes reutilizáveis e tratamento seguro de logs |
+| Front-End | Renderização, formulários, pesquisa e impressão |
+| Rotas | Direcionamento das requisições |
+| Middlewares | Autenticação, autorização e controles HTTP |
+| Form Requests | Validação e normalização dos dados |
+| Controllers | Coordenação das operações HTTP |
+| Services | Regras de negócio e operações transacionais |
+| Models | Entidades e relacionamentos |
+| Resources | Controle dos dados retornados |
+| Support | Componentes reutilizáveis |
+| Logging | Tratamento e sanitização de registros |
+| Banco de dados | Persistência e integridade |
+| Tests | Validação automatizada de comportamentos |
 
 ### Arquitetura de implantação
 
 ```mermaid
 flowchart LR
     B[Navegador] -->|HTTPS| R[Render Web Service]
+
     subgraph D[Contêiner Docker]
         A[Apache]
-        F[Interface estática]
+        F[Front-End estático]
         L[Laravel API]
+
         A --> F
         A --> L
     end
+
     R --> A
     L -->|Rede interna| P[(Render PostgreSQL 18)]
 ```
 
-Na implantação, o Apache serve o Front-End e encaminha as rotas da API ao Laravel na mesma origem HTTPS. Em desenvolvimento local, a interface e a API são servidas em portas distintas.
+Na implantação hospedada, o Apache disponibiliza os arquivos estáticos do Front-End e encaminha as rotas da API ao Laravel.
+
+A interface e a API utilizam a mesma origem HTTPS.
+
+Em desenvolvimento local, os serviços são disponibilizados em portas diferentes, utilizando configuração explícita de CORS e Sanctum.
+
+---
 
 ## 📂 Estrutura do projeto
 
-Estrutura resumida, incluindo os arquivos de implantação presentes na branch `deploy/render`:
+Estrutura resumida do repositório, incluindo os arquivos de implantação presentes nas branches `main` e `deploy/render`:
 
 ```text
 sistema-apr/
+│
 ├── backend/
 │   ├── app/
 │   │   ├── Http/
@@ -294,56 +548,101 @@ sistema-apr/
 │   │   ├── Providers/
 │   │   ├── Services/
 │   │   └── Support/
+│   │
 │   ├── bootstrap/
 │   ├── config/
+│   │
 │   ├── database/
 │   │   ├── factories/
 │   │   ├── migrations/
 │   │   └── seeders/
+│   │
 │   ├── public/
 │   ├── routes/
 │   ├── storage/
+│   │
 │   ├── tests/
 │   │   ├── Feature/
 │   │   └── Unit/
+│   │
 │   ├── .env.example
 │   ├── artisan
 │   ├── composer.json
 │   ├── composer.lock
 │   └── phpunit.xml
+│
 ├── frontend/
 │   ├── css/
 │   │   ├── dashboard.css
 │   │   └── imprimir.css
+│   │
 │   ├── img/
+│   │
 │   ├── js/
 │   │   ├── api.js
 │   │   ├── auth.js
 │   │   ├── dashboard.js
 │   │   └── imprimir.js
+│   │
 │   ├── index.html
 │   ├── dashboard.html
 │   ├── imprimir.html
 │   └── style.css
+│
 ├── deploy/
 │   ├── apache.conf
 │   └── start.sh
+│
 ├── .dockerignore
-├── Dockerfile
 ├── .gitignore
+├── Dockerfile
 └── README.md
 ```
 
+### Front-End
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `index.html` | Login e cadastro |
+| `dashboard.html` | Área autenticada e gerenciamento das APRs |
+| `imprimir.html` | Visualização da ficha original |
+| `style.css` | Estilos compartilhados e página de acesso |
+| `dashboard.css` | Estilização da área autenticada |
+| `imprimir.css` | Estilização da ficha para impressão |
+| `api.js` | Comunicação centralizada com a API |
+| `auth.js` | Gerenciamento da autenticação |
+| `dashboard.js` | Funcionalidades da área autenticada |
+| `imprimir.js` | Renderização da ficha APR |
+
+### Implantação
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `Dockerfile` | Construção da imagem da aplicação |
+| `.dockerignore` | Exclusão de arquivos desnecessários ou sensíveis |
+| `deploy/apache.conf` | Configuração do servidor Apache |
+| `deploy/start.sh` | Validação da configuração e inicialização |
+
+---
+
 ## 🗄️ Banco de dados
+
+O sistema utiliza PostgreSQL como banco de dados principal.
+
+Os testes automatizados utilizam SQLite em memória, mantendo isolamento em relação aos dados reais do ambiente de desenvolvimento.
+
+### Entidades principais
 
 | Entidade | Responsabilidade |
 |---|---|
-| User | Usuário e perfil |
-| Cliente | Dados do cliente e propriedade |
+| User | Usuários e perfis |
+| Cliente | Informações de clientes e propriedade |
 | Apr | Documento, proprietário, código público e versão |
-| EtapaApr | Etapas relacionadas ao documento |
-| ExecutanteApr | Executantes relacionados ao documento |
+| EtapaApr | Etapas relacionadas à APR |
+| ExecutanteApr | Participantes relacionados à APR |
 | CatalogoRisco | Modelos de referência e categorias |
+
+### Relacionamentos
 
 ```mermaid
 erDiagram
@@ -354,48 +653,100 @@ erDiagram
     APR ||--o{ EXECUTANTE_APR : possui
 ```
 
-O catálogo é consultado para auxiliar o preenchimento. As informações escolhidas são registradas nas etapas, sem criar uma associação obrigatória entre uma APR e um item do catálogo.
+O catálogo é utilizado como referência durante o preenchimento.
 
-### Integridade e administração
+Os dados selecionados são registrados nas etapas da APR, sem criar uma associação obrigatória entre o documento e um registro do catálogo.
 
-- 23 migrations confirmadas no PostgreSQL local.
-- Chaves primárias, estrangeiras, índices e restrições de unicidade.
-- Proprietário obrigatório e compatibilidade entre usuário e cliente da APR.
-- Restrição de e-mails normalizados, perfis e numeração das etapas.
-- Código público obrigatório e único.
-- Exclusão em cascata dos dependentes de uma APR e proteção de registros vinculados.
-- Conta dedicada e princípio do menor privilégio no PostgreSQL local; intervenções administrativas separadas.
-- Backups preventivos realizados antes de alterações estruturais locais, com verificação de leitura. A restauração integral ainda deve ser ensaiada.
+### Integridade referencial
 
-Na demonstração hospedada, o banco é independente do banco local. O usuário de conexão utilizado pelo contêiner precisa executar as migrations no início do serviço; a separação definitiva entre credenciais de aplicação e de migração é uma melhoria de produção pendente.
+- Chaves primárias.
+- Chaves estrangeiras.
+- Índices.
+- Restrições de unicidade.
+- Proprietário obrigatório.
+- Compatibilidade entre usuário e cliente.
+- Código público obrigatório.
+- Controle de versão.
+- Restrições de perfis.
+- Normalização de e-mails.
+- Numeração das etapas.
+- Exclusão em cascata de dependentes.
+- Proteção de registros vinculados.
+
+Foram confirmadas 23 migrations executadas no PostgreSQL local.
+
+### Separação dos ambientes
+
+```mermaid
+flowchart TD
+    A[Sistema APR]
+
+    A --> D[Desenvolvimento]
+    A --> T[Testes automatizados]
+    A --> R[Demonstração Render]
+
+    D --> P1[(PostgreSQL local)]
+    T --> S[(SQLite em memória)]
+    R --> P2[(PostgreSQL hospedado)]
+```
+
+O banco hospedado é independente do banco local.
+
+Credenciais e dados não devem ser compartilhados entre os ambientes.
+
+### Administração
+
+O ambiente local utiliza conta dedicada e princípios de menor privilégio, com intervenções administrativas realizadas separadamente quando necessário.
+
+Backups preventivos foram realizados antes de alterações estruturais locais, incluindo verificação de leitura.
+
+A restauração integral ainda deve ser ensaiada.
+
+Na demonstração hospedada, o usuário de conexão precisa possuir as permissões necessárias para as migrations executadas durante a inicialização.
+
+A separação definitiva entre credenciais administrativas e credenciais de execução permanece como melhoria futura.
 
 ---
 
 ## 🔌 API REST
 
-A API recebe e retorna JSON. As rotas privadas exigem autenticação Sanctum. Operações sobre clientes e APRs verificam a propriedade dos recursos.
+A API utiliza JSON para comunicação e Laravel Sanctum para autenticação.
+
+As operações privadas verificam a identidade do usuário e a autorização sobre os recursos.
 
 ### Autenticação
 
 | Método | Endpoint | Finalidade |
 |---|---|---|
-| GET | `/sanctum/csrf-cookie` | Inicialização do CSRF para sessão |
-| POST | `/api/register` | Cadastro de usuário |
+| GET | `/sanctum/csrf-cookie` | Inicialização do CSRF |
+| POST | `/api/register` | Cadastro |
 | POST | `/api/login` | Autenticação |
 | POST | `/api/logout` | Encerramento da autenticação |
 | GET | `/api/user` | Perfil autenticado |
 
-### APRs e clientes
+### APRs
 
-| Método | Endpoint APR | Endpoint cliente |
+| Método | Endpoint | Finalidade |
 |---|---|---|
-| GET | `/api/aprs` | `/api/clientes` |
-| POST | `/api/aprs` | `/api/clientes` |
-| GET | `/api/aprs/{id}` | `/api/clientes/{id}` |
-| PUT/PATCH | `/api/aprs/{id}` | `/api/clientes/{id}` |
-| DELETE | `/api/aprs/{id}` | `/api/clientes/{id}` |
+| GET | `/api/aprs` | Listar APRs do usuário |
+| POST | `/api/aprs` | Criar APR |
+| GET | `/api/aprs/{id}` | Consultar APR |
+| PUT/PATCH | `/api/aprs/{id}` | Atualizar APR |
+| DELETE | `/api/aprs/{id}` | Excluir APR |
 
-Atualizações de APR exigem a versão vigente (`versao`), além dos campos pertinentes à alteração. O servidor determina a próxima versão e o código público.
+As atualizações exigem a versão vigente do documento.
+
+O servidor determina a próxima versão e controla os atributos internos.
+
+### Clientes
+
+| Método | Endpoint | Finalidade |
+|---|---|---|
+| GET | `/api/clientes` | Listar clientes |
+| POST | `/api/clientes` | Cadastrar cliente |
+| GET | `/api/clientes/{id}` | Consultar cliente |
+| PUT/PATCH | `/api/clientes/{id}` | Atualizar cliente |
+| DELETE | `/api/clientes/{id}` | Excluir cliente |
 
 ### Catálogo de riscos
 
@@ -411,49 +762,183 @@ Atualizações de APR exigem a versão vigente (`versao`), além dos campos pert
 
 | Código | Significado |
 |---|---|
-| 200 / 201 / 204 | Sucesso, criação ou resposta sem conteúdo |
-| 401 / 403 | Não autenticado ou acesso proibido |
-| 404 | Recurso não encontrado ou indisponível ao usuário |
+| 200 | Operação bem-sucedida |
+| 201 | Recurso criado |
+| 204 | Operação sem conteúdo de resposta |
+| 401 | Não autenticado |
+| 403 | Acesso proibido |
+| 404 | Recurso não encontrado ou indisponível |
 | 409 | Conflito de versão ou integridade |
 | 413 | Requisição acima do limite |
-| 419 | Sessão ou token CSRF inválido |
+| 419 | Sessão ou CSRF inválido |
 | 422 | Erro de validação |
 | 429 | Limite de requisições excedido |
-| 500 / 503 | Erro interno ou serviço indisponível |
+| 500 | Erro interno |
+| 503 | Serviço indisponível |
 
-Consultar a relação de rotas no ambiente local:
+### Consultar rotas
+
+Dentro do diretório `backend`:
 
 ```bash
 php artisan route:list --path=api
 ```
 
+---
+
 ## 🔐 Segurança
 
-A segurança é tratada em múltiplas camadas. Os mecanismos abaixo reduzem riscos, mas não representam garantia de ausência de vulnerabilidades.
+A segurança foi tratada como uma prioridade durante o desenvolvimento.
+
+Foram implementados controles em diferentes camadas, incluindo autenticação, autorização, validação, persistência, comunicação HTTP e renderização do Front-End.
+
+Esses mecanismos reduzem riscos, mas não garantem ausência absoluta de vulnerabilidades.
+
+### Controles implementados
 
 | Controle | Implementação |
 |---|---|
-| Autenticação | Sanctum com sessão e tokens Bearer |
-| Autorização | Perfis, middleware e verificação de propriedade |
-| Senhas | Bcrypt, política de comprimento, validação de limites e rehash automático |
-| Concorrência no login | Revalidação do hash após bloqueio, evitando sobrescrita indevida |
-| Diferenças de tempo no login | Verificação com hash fictício para contas inexistentes e respostas uniformes |
-| Tokens | Armazenamento do hash, expiração individual, revogação e limpeza |
-| Sessões | Banco de dados, criptografia, regeneração de identificador e invalidação no logout |
-| Cookies | HttpOnly para sessão, SameSite=Lax e Secure em HTTPS |
-| CSRF | Inicialização pelo Sanctum e validação de requisições com sessão |
-| CORS | Origens explícitas, credenciais e métodos autorizados |
-| SQL Injection | ORM e consultas com parâmetros vinculados |
-| XSS | Uso de APIs DOM seguras, CSP restritiva e scripts externos |
-| Mass Assignment | Campos permitidos explicitamente e proteção de atributos internos |
-| Cache | Respostas privadas sem armazenamento em cache |
-| Cabeçalhos HTTP | CSP, nosniff, proteção contra frames e política de referência |
-| Tamanho de requisição | Limites na aplicação e no servidor |
-| Exposição de dados | UserResource e tratamento seguro das exceções |
-| Rastreabilidade | Identificador de requisição e auditoria de operações |
-| Credenciais | Variáveis de ambiente, .gitignore e .dockerignore |
+| Autenticação | Laravel Sanctum |
+| Autorização | Perfis, middlewares e propriedade |
+| Senhas | Hash bcrypt e política de comprimento |
+| Rehash | Atualização automática de hashes |
+| Concorrência de autenticação | Revalidação do hash dentro da operação protegida |
+| Diferenças de tempo no login | Hash fictício e respostas uniformes |
+| Tokens | Hash, expiração individual e revogação |
+| Sessões | Persistência em banco e criptografia |
+| Session Fixation | Regeneração do identificador |
+| Cookies | HttpOnly, SameSite e Secure em HTTPS |
+| CSRF | Proteção integrada ao Sanctum |
+| CORS | Configuração explícita de origens |
+| SQL Injection | ORM e consultas parametrizadas |
+| XSS | APIs DOM seguras e CSP restritiva |
+| IDOR | Verificação de propriedade |
+| Mass Assignment | Controle de atributos permitidos |
+| Rate Limiting | Limites por operação |
+| Cache | Respostas privadas sem armazenamento |
+| Cabeçalhos HTTP | CSP, nosniff e proteção contra frames |
+| Tamanho das requisições | Limites na aplicação e servidor |
+| Exposição de dados | Resources e tratamento de exceções |
+| Auditoria | Registro de operações selecionadas |
+| Rastreabilidade | Identificador de requisição |
+| Credenciais | Variáveis de ambiente |
+| Controle de arquivos | `.gitignore` e `.dockerignore` |
 
-### Rate limiting e sessão
+---
+
+### Proteção contra XSS
+
+A interface utiliza APIs do DOM que permitem inserir dados sem interpretá-los como HTML.
+
+Entre os mecanismos utilizados estão:
+
+- `textContent`.
+- `createElement()`.
+- `addEventListener()`.
+- Templates HTML estáticos.
+- Scripts externos armazenados localmente.
+- Estilos externos armazenados localmente.
+- Validação de caminhos de requisições.
+- Política de segurança de conteúdo.
+
+Nas verificações realizadas, não foram encontradas ocorrências dos seguintes padrões pesquisados:
+
+```text
+innerHTML
+outerHTML
+insertAdjacentHTML
+document.write
+eval(
+new Function
+```
+
+Também não foram encontradas ocorrências de eventos JavaScript inline, estilos CSS inline ou das permissões CSP inseguras pesquisadas.
+
+A reformulação visual preservou essas diretrizes.
+
+As buscas estáticas não substituem testes específicos de segurança no navegador e revisão dos fluxos de dados.
+
+---
+
+### Content Security Policy
+
+As páginas HTML possuem uma política CSP restritiva.
+
+Configuração utilizada no ambiente local:
+
+```text
+default-src 'none';
+script-src 'self';
+style-src 'self';
+img-src 'self';
+font-src 'self';
+connect-src 'self' http://127.0.0.1:8000;
+object-src 'none';
+base-uri 'none';
+form-action 'none';
+frame-src 'none';
+```
+
+Durante a construção da imagem Docker, a permissão de conexão com o servidor local é removida.
+
+Na hospedagem, o Front-End comunica-se com a API utilizando a mesma origem HTTPS.
+
+Não são utilizadas permissões `unsafe-inline` ou `unsafe-eval` nas políticas verificadas.
+
+---
+
+### Proteção contra CSRF
+
+A autenticação por sessão utiliza os mecanismos de proteção CSRF disponibilizados pelo Laravel Sanctum.
+
+A inicialização utiliza a rota:
+
+```text
+/sanctum/csrf-cookie
+```
+
+As requisições protegidas utilizam o token correspondente, de acordo com a configuração da sessão.
+
+As verificações incluem:
+
+- Inicialização do cookie CSRF.
+- Validação do token.
+- Rejeição de requisições inválidas.
+- Regeneração de sessão.
+- Invalidação após logout.
+
+---
+
+### Autorização e isolamento de dados
+
+Os usuários possuem acesso aos recursos permitidos de acordo com o perfil e a propriedade dos registros.
+
+A aplicação verifica a autorização nas operações de consulta, criação, atualização e exclusão.
+
+O código público da APR não concede acesso ao documento.
+
+As operações administrativas do catálogo são restritas aos usuários autorizados.
+
+A autenticação não substitui a autorização individual de cada recurso.
+
+---
+
+### Política de senhas
+
+- Hash bcrypt.
+- Comprimento mínimo de 15 caracteres no cadastro.
+- Comprimento máximo de 64 caracteres no cadastro.
+- Validação de compatibilidade com os limites do algoritmo.
+- Rejeição de caracteres nulos.
+- Preservação dos espaços significativos.
+- Rehash automático quando necessário.
+- Proteção contra sobrescrita concorrente de hashes.
+
+Senhas não são retornadas nos Resources da aplicação.
+
+---
+
+### Rate limiting
 
 | Operação | Limite por minuto |
 |---|---:|
@@ -463,48 +948,185 @@ A segurança é tratada em múltiplas camadas. Os mecanismos abaixo reduzem risc
 | Consultas autenticadas por usuário | 120 |
 | Gravações autenticadas por usuário | 30 |
 
-Leituras e gravações possuem limites independentes. O logout permanece disponível fora desses dois limitadores. A configuração padrão de duração das sessões e expiração dos tokens é de 120 minutos. O limite de requisições de login e cadastro é de 16 KiB; o limite geral da API é de 8 MiB, sujeito também aos limites do PHP e do servidor HTTP.
+Os limites de leitura e gravação são independentes.
 
-### Controle de exposição e auditoria
+O logout permanece disponível fora desses dois limitadores.
 
-O `UserResource` expõe os atributos autorizados do perfil: `id`, `name`, `email`, `role`, `email_verified_at`, `created_at` e `updated_at`. Senhas e hashes não são retornados nesse recurso.
+A identificação do IP real do visitante atrás do proxy do Render ainda deve ser validada, pois pode afetar os limites associados ao IP.
 
-O middleware `GerarRequestId` gera um identificador no servidor e o expõe em `X-Request-ID`. O `AuditoriaService` registra eventos selecionados de autenticação, APRs, clientes e catálogo, sem incluir deliberadamente senhas ou tokens. O tratamento de logs reduz a exposição de dados sensíveis em contextos estruturados e exceções; não garante a remoção de qualquer segredo inserido em texto livre.
+---
 
-A auditoria é de melhor esforço: não constitui trilha imutável nem transação atômica com todas as operações de negócio. No Render gratuito, a persistência dos logs em arquivo não é garantida. A integração com armazenamento externo e monitoramento permanece pendente.
+### Sessões e tokens
+
+| Configuração | Valor padrão |
+|---|---|
+| Driver da sessão | Database |
+| Criptografia da sessão | Habilitada |
+| Duração configurada | 120 minutos |
+| Expiração padrão dos tokens | 120 minutos |
+| Cookie HttpOnly | Habilitado para sessão |
+| SameSite | Lax |
+| Secure em produção | Habilitado |
+
+O Front-End utiliza autenticação por sessão e não depende do armazenamento de tokens Bearer no `localStorage`.
+
+Os tokens da API possuem expiração individual e podem ser revogados.
+
+O logout invalida a autenticação correspondente.
+
+---
+
+### Limites de requisições
+
+| Operação | Limite |
+|---|---|
+| Login e cadastro | 16 KiB |
+| API em geral | 8 MiB |
+
+As requisições também estão sujeitas aos limites configurados no PHP e no servidor HTTP.
+
+---
+
+### Controle de exposição de dados
+
+O `UserResource` limita os campos retornados aos atributos autorizados:
+
+```text
+id
+name
+email
+role
+email_verified_at
+created_at
+updated_at
+```
+
+Senhas e hashes não são retornados nesse recurso.
+
+O tratamento de exceções busca impedir a exposição desnecessária de informações internas.
+
+---
+
+### Auditoria e rastreabilidade
+
+O middleware `GerarRequestId` gera um identificador de requisição no servidor.
+
+O identificador é disponibilizado pelo cabeçalho:
+
+```text
+X-Request-ID
+```
+
+O `AuditoriaService` registra eventos selecionados relacionados a:
+
+- Cadastro.
+- Login.
+- Tentativas inválidas de autenticação.
+- Logout.
+- Criação de APRs.
+- Atualização de APRs.
+- Exclusão de APRs.
+- Operações sobre clientes.
+- Operações sobre o catálogo.
+
+A auditoria não inclui deliberadamente senhas ou tokens.
+
+A sanitização de logs reduz a exposição de dados sensíveis em contextos estruturados.
+
+Entretanto, não garante a identificação de todos os segredos inseridos em mensagens de texto livre.
+
+A auditoria é realizada em regime de melhor esforço e não constitui uma trilha imutável.
+
+A persistência de arquivos de auditoria não é garantida no armazenamento efêmero da hospedagem gratuita.
+
+---
 
 ### Segurança da hospedagem
 
-- HTTPS terminado no proxy do Render; o Laravel reconhece o protocolo encaminhado no ambiente de implantação.
-- A interface e a API usam a mesma origem; a CSP da imagem Docker permite conexão somente com essa origem.
-- O Apache publica apenas o diretório `public` do Laravel; a listagem de diretórios é desabilitada.
-- `APP_DEBUG=false`, cookies Secure e sessões criptografadas no contêiner.
-- O script de inicialização verifica configurações essenciais antes de iniciar o serviço.
+- Comunicação externa por HTTPS.
+- Integração entre Front-End e API na mesma origem.
+- Publicação restrita ao diretório público do Laravel.
+- Listagem de diretórios desabilitada.
+- `APP_DEBUG=false`.
+- Cookies Secure em produção.
+- Sessões criptografadas.
+- Validação das configurações essenciais.
+- Credenciais armazenadas nas variáveis do Render.
+- Banco separado do ambiente de desenvolvimento.
 
-A configuração atual de proxy confia no cabeçalho de protocolo, não nos cabeçalhos encaminhados de IP, host ou porta. A identificação do IP real do visitante e o impacto nos limitadores por IP ainda precisam ser validados online. Não amplie a confiança em proxies ou desative CSRF/CSP para contornar problemas de autenticação.
+A configuração atual de proxy confia no cabeçalho de protocolo encaminhado, sem habilitar indiscriminadamente a confiança em cabeçalhos de IP, host ou porta.
+
+Não devem ser desativadas proteções de autenticação, CSRF ou CSP para contornar problemas de implantação.
+
+---
 
 ## 🔄 Transações e concorrência
 
-O `AprService` concentra operações de criação, atualização e exclusão em transações. As regras de propriedade permanecem aplicadas às consultas, e o cliente é revalidado dentro da transação para evitar inconsistências.
+O `AprService` concentra as operações de negócio relacionadas às APRs.
 
-- **Atomicidade:** falhas na criação ou substituição de etapas e executantes provocam rollback das alterações relacionadas.
-- **Bloqueio pessimista:** registros pertinentes são bloqueados durante operações concorrentes.
-- **Controle otimista:** a versão enviada deve corresponder à versão persistida; conflitos retornam HTTP 409.
-- **Código público:** colisões na criação são tratadas com novas tentativas e restrição de unicidade no banco.
-- **Autenticação:** cadastro e emissão de token possuem tratamento transacional; rehash de senha preserva alterações concorrentes.
+As operações de criação, atualização e exclusão utilizam transações.
 
-Os cenários automatizados são executados em SQLite, com testes específicos de compatibilidade. Isso não substitui testes reais de concorrência sob carga no PostgreSQL hospedado.
+### Atomicidade
+
+Quando uma operação relacionada ao documento apresenta falha, as alterações transacionais correspondentes são revertidas.
+
+Isso auxilia na prevenção de registros parcialmente gravados.
+
+### Bloqueio pessimista
+
+Registros pertinentes são bloqueados durante operações concorrentes para preservar a consistência dos dados.
+
+O cliente associado à APR é revalidado dentro da transação.
+
+### Controle otimista
+
+O campo `versao` é utilizado para identificar atualizações concorrentes.
+
+Quando a versão recebida não corresponde à versão persistida, a API retorna conflito HTTP 409.
+
+### Geração de códigos
+
+A criação de APRs prevê novas tentativas caso exista uma colisão no código público.
+
+A unicidade também é aplicada pelo banco de dados.
+
+### Autenticação concorrente
+
+A atualização de hashes de senha possui mecanismos para evitar sobrescrita indevida durante operações concorrentes.
+
+O cadastro e a emissão de tokens possuem tratamento transacional.
+
+### Limitações dos testes de concorrência
+
+Os cenários automatizados utilizam SQLite, incluindo simulações de concorrência e testes específicos de compatibilidade.
+
+Esses resultados não substituem testes de concorrência e carga realizados diretamente no PostgreSQL hospedado.
+
+---
 
 ## ⏰ Automação e manutenção
 
-O Laravel Scheduler possui uma rotina de limpeza de tokens expirados. Para consultar as tarefas e executar o scheduler localmente, dentro de `backend`:
+O Laravel Scheduler possui uma rotina relacionada à limpeza de tokens expirados.
+
+Para consultar as tarefas agendadas:
 
 ```bash
 php artisan schedule:list
+```
+
+Para executar o scheduler em desenvolvimento local:
+
+```bash
 php artisan schedule:work
 ```
 
-O contêiner de demonstração inicia o Apache e executa as migrations e seeders, mas não inicia um processo separado do scheduler. A execução agendada e a retenção de auditoria devem ser configuradas para uma futura implantação institucional.
+Execute os comandos dentro do diretório `backend`.
+
+O contêiner de demonstração inicia o Apache após executar as etapas de preparação da aplicação.
+
+Atualmente, não é iniciado um processo separado do scheduler na hospedagem.
+
+A execução agendada permanente e a retenção dos registros de auditoria permanecem como melhorias futuras.
 
 ---
 
@@ -512,30 +1134,59 @@ O contêiner de demonstração inicia o Apache e executa as migrations e seeders
 
 <div align="center">
 
-| Testes aprovados | Asserções | Falhas |
-|:---:|:---:|:---:|
-| **490** | **3.163** | **0** |
+![Tests](https://img.shields.io/badge/Testes-490-success?style=for-the-badge)
+![Assertions](https://img.shields.io/badge/Asserções-3163-success?style=for-the-badge)
+![Failures](https://img.shields.io/badge/Falhas-0-success?style=for-the-badge)
+
+| Testes aprovados | Asserções | Falhas | Duração |
+|:---:|:---:|:---:|:---:|
+| **490** | **3.163** | **0** | **44,10s** |
 
 </div>
 
-Última execução completa reportada em 01/12/2026, antes da ampliação complementar do catálogo, integração final dos seeders e preparação do deploy:
+### Última execução completa
+
+Resultado registrado em 01/12/2026, após as alterações de implantação e a reformulação visual institucional:
 
 ```text
+PASS  Tests\Feature\UserResourceSecurityTest
+
+✓ perfil retorna somente campos permitidos
+✓ perfil nao expoe atributos internos
+✓ perfil nao expoe relacionamentos
+✓ login retorna campos permitidos
+✓ cadastro retorna campos permitidos
+✓ perfil administrativo preserva role
+
 Tests:    490 passed (3163 assertions)
-Duration: 133.32s
+Duration: 44.10s
 ```
+
+O resultado corresponde à execução realizada antes do commit de versionamento dos arquivos CSS.
+
+A alteração posterior foi revisada separadamente por meio de `git diff` e verificações estáticas.
+
+### Resultados complementares
 
 | Verificação registrada | Resultado |
 |---|---|
-| DatabaseIntegrityTest | 18 testes e 50 asserções aprovadas |
-| Laravel Pint | 124 arquivos aprovados no escopo verificado |
-| JavaScript | 4 arquivos aprovados na verificação de sintaxe |
-| Busca por métodos potencialmente inseguros do DOM | Nenhuma ocorrência na conferência realizada |
-| PostgreSQL local | 23 migrations executadas |
+| DatabaseIntegrityTest | 18 testes e 50 asserções |
+| Laravel Pint | 124 arquivos aprovados no escopo anterior |
+| api.js | Sintaxe aprovada |
+| auth.js | Sintaxe aprovada |
+| dashboard.js | Sintaxe aprovada |
+| imprimir.js | Sintaxe aprovada |
+| Busca por métodos inseguros do DOM | Nenhuma ocorrência |
+| Busca por eventos inline | Nenhuma ocorrência |
+| Busca por CSS inline | Nenhuma ocorrência |
+| Busca por permissões CSP inseguras | Nenhuma ocorrência |
+| PostgreSQL local | 23 migrations |
 | Seeders integrados | 60 modelos após reexecução |
-| Primeiro deploy Docker | Bem-sucedido no Render |
+| Primeiro deploy Docker | Bem-sucedido |
+| Revisão do versionamento CSS | Links e espaços em branco alterados |
+| Integração das branches | Fast-forward sem conflitos |
 
-O escopo da última execução geral do Pint incluiu `app`, `bootstrap`, `config`, `routes`, `database/factories`, `database/seeders` e `tests`, sem as migrations. Os resultados não são métricas de cobertura de linhas nem certificação de segurança. As mudanças posteriores exigem nova regressão completa e conferência online.
+O escopo da última execução geral registrada do Laravel Pint incluiu `app`, `bootstrap`, `config`, `routes`, `database/factories`, `database/seeders` e `tests`, sem as migrations.
 
 ### Principais áreas testadas
 
@@ -543,37 +1194,90 @@ O escopo da última execução geral do Pint incluiu `app`, `bootstrap`, `config
 |---|---|
 | Autorização | `AprAuthorizationTest`, `ClienteAuthorizationTest`, `CatalogoRiscoAuthorizationTest` |
 | Transações | `AprTransactionTest`, `AprDeletionTransactionTest`, `AprClientConsistencyTest` |
-| Versionamento | `AprOptimisticLockingTest`, `AprVersionSecurityTest` |
+| Concorrência | `AprOptimisticLockingTest`, `AprVersionSecurityTest` |
 | Integridade | `DatabaseIntegrityTest`, `DatabaseIsolationTest`, `PostgreSqlCompatibilityTest` |
 | Autenticação | `AuthSecurityTest`, `AuthTimingSecurityTest`, `LoginConcurrencySecurityTest` |
 | Senhas | `PasswordPolicyTest`, `PasswordRehashTest`, `PasswordRehashConcurrencyTest`, `PasswordWhitespaceSecurityTest` |
-| Sessões e tokens | `SessionLifecycleSecurityTest`, `SessionEncryptionTest`, `TokenIssuanceSecurityTest`, `TokenPruningTest` |
-| Segurança HTTP | `CorsSecurityTest`, `CsrfProtectionTest`, `SecurityHeadersTest`, `ApiCacheSecurityTest`, `ApiRequestSizeSecurityTest` |
+| Sessões | `SessionLifecycleSecurityTest`, `SessionEncryptionTest` |
+| Tokens | `TokenIssuanceSecurityTest`, `TokenPruningTest` |
+| Segurança HTTP | `CorsSecurityTest`, `CsrfProtectionTest`, `SecurityHeadersTest` |
+| Cache e requisições | `ApiCacheSecurityTest`, `ApiRequestSizeSecurityTest` |
 | Rate limiting | `AuthRateLimitingTest`, `ApiRateLimitingTest` |
-| Exposição e auditoria | `UserResourceSecurityTest`, `AprAuditSecurityTest`, `SanitizarExcecoesTest`, `RequestIdSecurityTest` |
+| Exposição | `UserResourceSecurityTest` |
+| Auditoria | `AprAuditSecurityTest`, `SanitizarExcecoesTest`, `RequestIdSecurityTest` |
 
-### Executar localmente
+### Executar os testes
 
-A partir de `backend`, confirme primeiro o isolamento em SQLite em memória. Não execute testes com configuração apontada para o PostgreSQL real.
+Dentro do diretório `backend`, confirme primeiro que os testes estão configurados para utilizar SQLite em memória.
+
+Não execute a suíte com configuração apontada para bancos que armazenam dados reais.
 
 ```bash
 php artisan test --filter=DatabaseIsolationTest
+```
+
+Executar a suíte completa:
+
+```bash
 php artisan test
 ```
+
+Executar testes específicos:
 
 ```bash
 php artisan test --filter=DatabaseIntegrityTest
 php artisan test --filter=AprTransactionTest
 php artisan test --filter=AprAuthorizationTest
+php artisan test --filter=UserResourceSecurityTest
 ```
 
-Verificação de estilo e sintaxe (PowerShell, dentro de `backend`):
+### Verificação de qualidade PHP
+
+PowerShell:
 
 ```powershell
 .\vendor\bin\pint --test app bootstrap config routes database/factories database/seeders tests
-Get-ChildItem ../frontend/js -Recurse -Filter *.js | ForEach-Object { node --check $_.FullName }
-git -C .. diff --check
 ```
+
+### Verificação de sintaxe JavaScript
+
+```powershell
+Get-ChildItem ../frontend/js -Filter *.js -Recurse | ForEach-Object {
+    Write-Host "Verificando: $($_.Name)"
+    node --check $_.FullName
+}
+```
+
+### Verificação de alterações
+
+```bash
+git diff --check
+git diff --stat
+```
+
+### Verificações estáticas de segurança
+
+Pesquisar métodos potencialmente inseguros de manipulação do DOM:
+
+```powershell
+git grep -n -E 'innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function' -- :/frontend
+```
+
+Pesquisar eventos JavaScript e estilos inline:
+
+```powershell
+git grep -n -i -E '[[:space:]](style|on[a-z]+)[[:space:]]*=' -- ':/frontend/*.html'
+```
+
+Pesquisar permissões CSP inseguras:
+
+```powershell
+git grep -n -E 'unsafe-inline|unsafe-eval' -- :/frontend
+```
+
+Os comandos auxiliam na identificação de determinados padrões.
+
+A ausência de ocorrências não comprova, isoladamente, a ausência de vulnerabilidades.
 
 ### Auditorias recomendadas
 
@@ -589,7 +1293,7 @@ Na raiz do repositório, com Gitleaks instalado:
 gitleaks git --redact=100 --no-banner --log-opts="--all" .
 ```
 
-Auditorias anteriores foram registradas na evolução do projeto. Uma nova auditoria de dependências, credenciais e configuração da infraestrutura deve ser realizada antes de uso institucional.
+Uma nova auditoria de dependências, credenciais e infraestrutura deve ser realizada antes de qualquer utilização institucional.
 
 ---
 
@@ -597,21 +1301,41 @@ Auditorias anteriores foram registradas na evolução do projeto. Uma nova audit
 
 ### Pré-requisitos
 
-PHP compatível com as dependências bloqueadas no `composer.lock` (ambiente de referência: PHP 8.5), Composer, PostgreSQL 18, extensões PDO PostgreSQL e SQLite, Git, Python 3 para servir o Front-End e navegador atualizado. Node.js é opcional para a conferência de sintaxe JavaScript; não é necessário compilar o Front-End.
+- PHP compatível com o `composer.lock`.
+- PHP 8.5 como ambiente de referência.
+- Composer.
+- PostgreSQL 18.
+- Extensões PDO PostgreSQL e SQLite.
+- Git.
+- Python 3.
+- Navegador atualizado.
+- Node.js opcional para verificação de sintaxe.
 
-### 1. Clonar e instalar
+### 1. Clonar o repositório
 
 ```bash
 git clone https://github.com/caiomarcellino11/sistema-apr.git
+```
+
+Acessar o Back-End:
+
+```bash
 cd sistema-apr/backend
+```
+
+Instalar as dependências:
+
+```bash
 composer install
 ```
 
-O acesso ao repositório depende das permissões concedidas no GitHub. Para trabalhar com os arquivos de implantação, consulte a branch `deploy/render`.
+O acesso ao repositório depende das permissões concedidas no GitHub.
 
-### 2. Configurar um ambiente novo
+A branch `main` contém os arquivos de implantação integrados em 01/12/2026.
 
-Windows (PowerShell):
+### 2. Configurar as variáveis de ambiente
+
+Windows:
 
 ```powershell
 Copy-Item .env.example .env
@@ -623,7 +1347,11 @@ Linux:
 cp .env.example .env
 ```
 
-Não sobrescreva um `.env` já configurado. Crie um banco PostgreSQL exclusivo para desenvolvimento e configure credenciais próprias. Exemplo sem credenciais reais:
+Execute apenas se ainda não existir um `.env` configurado.
+
+Não sobrescreva as credenciais de um ambiente existente.
+
+Exemplo de configuração local sem credenciais reais:
 
 ```dotenv
 APP_ENV=local
@@ -648,16 +1376,22 @@ SESSION_SECURE_COOKIE=false
 
 SANCTUM_STATEFUL_DOMAINS=127.0.0.1:5500,127.0.0.1:8000
 SANCTUM_EXPIRATION=120
+
 CORS_ALLOWED_ORIGINS=http://127.0.0.1:5500
+
 CACHE_STORE=database
 QUEUE_CONNECTION=database
 ```
 
-A configuração acima é para HTTP local. Não utilize cookies sem Secure em produção HTTPS. Nunca versione o `.env`.
+A configuração de cookie sem Secure é destinada exclusivamente ao ambiente HTTP local.
 
-### 3. Inicializar o banco e os catálogos
+Em produção HTTPS, utilize cookies Secure.
 
-Somente para uma aplicação nova, com `.env` e banco devidamente configurados:
+Nunca versione o arquivo `.env`.
+
+### 3. Inicializar uma instalação nova
+
+Somente para um ambiente novo, com banco exclusivo e devidamente configurado:
 
 ```bash
 php artisan key:generate
@@ -667,66 +1401,101 @@ php artisan db:seed
 php artisan migrate:status
 ```
 
-A conta utilizada para migrations deve possuir as permissões de alteração de esquema necessárias. Em ambiente permanente, separe essa responsabilidade da conta utilizada nas requisições normais. Não regenere a `APP_KEY` de uma instalação existente e não use `migrate:fresh` ou `migrate:reset` em bancos com dados importantes.
+Não regenere a chave de uma instalação existente.
 
-O Seeder principal inicializa os três catálogos. Em um banco novo sem dados adicionais, são esperados 60 modelos. Não cria uma conta de teste padrão; cadastre uma conta pela interface.
+Não utilize comandos destrutivos de migrations em bancos com informações importantes.
+
+A conta utilizada para executar migrations deve possuir as permissões necessárias.
+
+Em um banco novo, sem registros adicionais, são esperados 60 modelos de riscos após a inicialização dos catálogos.
+
+O usuário padrão de demonstração do Laravel não é criado automaticamente.
 
 ### 4. Iniciar o Back-End
 
 Terminal 1, dentro de `backend`:
 
-```bash
+```powershell
 php artisan serve --host=127.0.0.1 --port=8000
 ```
 
 ### 5. Iniciar o Front-End
 
-Terminal 2, também dentro de `backend`:
+Terminal 2, dentro de `backend`:
 
-```bash
+```powershell
 python -m http.server 5500 --bind 127.0.0.1 --directory ../frontend
+```
+
+Caso o terminal esteja na raiz do projeto:
+
+```powershell
+python -m http.server 5500 --bind 127.0.0.1 --directory frontend
 ```
 
 No Linux, utilize `python3` se necessário.
 
-| Serviço | Endereço local |
-|---|---|
-| Interface | http://127.0.0.1:5500/ |
-| API | http://127.0.0.1:8000/api |
+### Endereços locais
 
-Use o mesmo hostname (`127.0.0.1`) nos dois serviços para manter os cookies e a configuração de autenticação consistentes. Evite o Live Server, que pode injetar scripts inline bloqueados pela CSP. Um retorno 401 na consulta inicial de `/api/user` antes do login é esperado; após autenticação bem-sucedida, confira se o perfil e o dashboard são carregados.
+| Serviço | Endereço |
+|---|---|
+| Interface | `http://127.0.0.1:5500/` |
+| API | `http://127.0.0.1:8000/api` |
+
+Utilize o mesmo hostname nos dois serviços.
+
+Evite alternar entre `localhost` e `127.0.0.1`, pois isso pode interferir na configuração de cookies e autenticação.
+
+O Live Server pode inserir scripts inline bloqueados pela CSP.
+
+Por esse motivo, recomenda-se utilizar o servidor HTTP simples do Python no ambiente local.
+
+Um retorno HTTP 401 na consulta inicial de `/api/user`, antes do login, é esperado.
+
+---
 
 ## 🚀 Implantação no Render
 
-A implantação da demonstração utiliza a branch `deploy/render`. Os arquivos `Dockerfile`, `.dockerignore`, `deploy/apache.conf` e `deploy/start.sh` ficam na raiz do repositório, fora de `backend`.
+A demonstração utiliza um Web Service com Docker e um banco PostgreSQL separado.
+
+A branch conectada à hospedagem é:
+
+```text
+deploy/render
+```
 
 ### Configuração dos serviços
 
-| Campo | Valor utilizado |
+| Campo | Configuração |
 |---|---|
 | Repositório | `caiomarcellino11/sistema-apr` |
 | Branch | `deploy/render` |
 | Runtime | Docker |
-| Root Directory | Vazio (raiz do repositório) |
+| Root Directory | Vazio |
 | Dockerfile Path | `./Dockerfile` |
 | Região | Oregon |
 | Web Service | `sistema-apr` |
-| PostgreSQL | `sistema-apr-db`, versão 18 |
+| PostgreSQL | `sistema-apr-db` |
+| Versão PostgreSQL | 18 |
 | Porta interna padrão | 10000 |
-| Health check recomendado | `/up` |
+| Health Check recomendado | `/up` |
 
-Crie o PostgreSQL e o Web Service na mesma região. Utilize um banco exclusivo da demonstração e não copie os dados do ambiente local. Conceda ao Render acesso apenas ao repositório necessário.
+O Web Service e o banco devem estar na mesma região.
+
+Utilize um banco exclusivo para a demonstração.
+
+Não importe dados pessoais ou credenciais do ambiente local.
 
 ### Variáveis de ambiente
 
 | Variável | Configuração |
 |---|---|
-| `APP_KEY` | Chave exclusiva do ambiente hospedado, mantida entre deploys |
-| `DB_URL` | Internal Database URL do banco hospedado |
-| `APP_URL` | Preenchida pelo script a partir de `RENDER_EXTERNAL_URL` |
-| `SANCTUM_STATEFUL_DOMAINS` | Preenchida a partir de `RENDER_EXTERNAL_HOSTNAME` |
-| `CORS_ALLOWED_ORIGINS` | Origem HTTPS da aplicação, definida pelo script |
-| `APP_ENV` | `production`, por padrão no Dockerfile |
+| `APP_KEY` | Chave exclusiva do ambiente hospedado |
+| `DB_URL` | Internal Database URL |
+| `APP_URL` | Definida a partir de `RENDER_EXTERNAL_URL` |
+| `SANCTUM_STATEFUL_DOMAINS` | Definida a partir de `RENDER_EXTERNAL_HOSTNAME` |
+| `CORS_ALLOWED_ORIGINS` | Origem HTTPS da aplicação |
+| `APP_ENV` | `production` |
 | `APP_DEBUG` | `false` |
 | `DB_CONNECTION` | `pgsql` |
 | `SESSION_DRIVER` | `database` |
@@ -738,65 +1507,220 @@ Crie o PostgreSQL e o Web Service na mesma região. Utilize um banco exclusivo d
 | `LOG_CHANNEL` | `stderr` |
 | `LOG_LEVEL` | `warning` |
 
-Para gerar uma nova chave de implantação sem substituir a chave local, execute no ambiente de desenvolvimento:
+Os valores confidenciais são configurados diretamente no painel do Render.
+
+Para gerar uma chave destinada a uma nova instalação hospedada sem alterar a chave local:
 
 ```bash
 php artisan key:generate --show
 ```
 
-Insira a chave e a URL de conexão diretamente no painel de variáveis do Render. Não publique nenhuma delas no repositório, README, logs ou capturas de tela. Não importe o `.env` local para o serviço.
+Não publique o valor gerado.
 
-### Fluxo de inicialização
+A chave deve permanecer estável entre deploys de uma mesma instalação.
 
-1. O Render constrói a imagem PHP 8.5/Apache e instala as dependências bloqueadas do Composer.
-2. O Front-End é copiado para o diretório público do Laravel.
-3. A CSP da imagem é ajustada para comunicação somente com a origem hospedada.
-4. O script valida a configuração, executa `package:discover`, `migrate --force` e `db:seed --force`.
-5. O Apache inicia o atendimento HTTP na porta configurada, atrás do proxy HTTPS do Render.
+Nunca compartilhe a `APP_KEY`, a `DB_URL` ou credenciais reais no README, no GitHub ou em capturas de tela.
 
-O script não recria o banco nem gera uma nova chave em cada inicialização. Como migrations e seeders são executados em cada início do contêiner, devem permanecer compatíveis com a reexecução. Em uma futura produção, é recomendável separar a etapa administrativa de migração do processo web.
+### Processo de implantação
 
-### Conferência após deploy
+```mermaid
+flowchart TD
+    A[Commit no GitHub]
+    A --> B[Branch deploy/render]
+    B --> C[Render]
+    C --> D[Build da imagem Docker]
+    D --> E[Instalação das dependências]
+    E --> F[Preparação do Front-End]
+    F --> G[Validação das configurações]
+    G --> H[Execução das migrations]
+    H --> I[Inicialização dos catálogos]
+    I --> J[Inicialização do Apache]
+    J --> K[Aplicação disponível]
+```
 
-- [x] PostgreSQL online disponível.
-- [x] Primeiro build e deploy Docker concluídos.
-- [x] Endereço público informado.
-- [ ] Registrar teste funcional online de cadastro, login e logout.
-- [ ] Registrar teste online de catálogos, criação, pesquisa, reutilização e PDF.
-- [ ] Confirmar isolamento de dados entre contas de teste e cookies de sessão HTTPS.
-- [ ] Executar regressão final após as alterações de catálogo e implantação.
+### Inicialização do contêiner
 
-Documentação da plataforma: [Render](https://render.com/docs) · [Primeiro deploy](https://render.com/docs/your-first-deploy) · [Limitações do plano gratuito](https://render.com/docs/free).
+O processo de inicialização:
+
+1. Prepara a imagem PHP e Apache.
+2. Instala as dependências bloqueadas do Composer.
+3. Copia o Front-End para o diretório público.
+4. Ajusta a política CSP para o ambiente hospedado.
+5. Valida as configurações necessárias.
+6. Executa a descoberta dos pacotes.
+7. Executa as migrations.
+8. Executa os seeders.
+9. Inicia o Apache.
+
+O processo não recria o banco de dados e não gera uma nova chave da aplicação em cada inicialização.
+
+Como migrations e seeders são executados em novos inícios do contêiner, essas operações devem permanecer compatíveis com a reexecução.
+
+### Atualizações da aplicação
+
+Depois de implementar e validar uma alteração localmente, o deploy pode ser atualizado pela branch conectada ao Render.
+
+Se o deploy automático estiver habilitado, novos commits nessa branch iniciam uma nova implantação.
+
+O computador do desenvolvedor não precisa permanecer ligado para que a aplicação hospedada esteja acessível.
+
+### Conferência após implantação
+
+- [x] PostgreSQL hospedado disponível.
+- [x] Primeiro build Docker concluído.
+- [x] Primeiro deploy concluído.
+- [x] Endereço HTTPS informado.
+- [x] Reformulação visual publicada.
+- [x] Problema visual de cache identificado.
+- [x] Versionamento dos arquivos CSS publicado no GitHub.
+- [x] Regressão completa após a reformulação visual.
+- [ ] Registrar confirmação da última implantação no painel.
+- [ ] Registrar teste completo de cadastro, login e logout online.
+- [ ] Registrar teste online dos catálogos e criação de APR.
+- [ ] Registrar teste online de pesquisa, reutilização e impressão.
+- [ ] Confirmar isolamento entre contas fictícias no ambiente hospedado.
+- [ ] Validar cookies de sessão HTTPS.
+- [ ] Revisar a identificação do IP real no ambiente hospedado.
+
+### Documentação da plataforma
+
+- [Render](https://render.com/docs)
+- [Primeiro deploy](https://render.com/docs/your-first-deploy)
+- [Hospedagem gratuita](https://render.com/docs/free)
+
+---
+
+## 🌿 Estratégia de versionamento
+
+O projeto utiliza Git e GitHub para organização das alterações e preservação do histórico de desenvolvimento.
+
+### Branches
+
+| Branch | Responsabilidade |
+|---|---|
+| `main` | Versão principal do projeto |
+| `deploy/render` | Branch conectada à hospedagem |
+
+Durante a preparação do deploy, as alterações foram inicialmente desenvolvidas na branch `deploy/render`, preservando a versão principal.
+
+Após a preparação da hospedagem, reformulação visual e revisão do versionamento CSS, as alterações foram integradas à `main`.
+
+### Integração final
+
+A integração ocorreu em 01/12/2026 utilizando merge fast-forward.
+
+| Informação | Resultado registrado |
+|---|---|
+| Branch de origem | `deploy/render` |
+| Branch de destino | `main` |
+| Commit anterior da main | `0b92284` |
+| Commit integrado | `f80b71b` |
+| Tipo de merge | Fast-forward |
+| Conflitos | Nenhum |
+| Estado do repositório | Working tree clean |
+| Push | Concluído |
+
+No momento da integração, as duas branches apontavam para o mesmo commit.
+
+Commits posteriores exclusivos de documentação podem alterar essa situação sem modificar o código executado na hospedagem.
+
+### Histórico da integração
+
+```mermaid
+gitGraph
+    commit id: "Catalogos integrados"
+    branch deploy/render
+    checkout deploy/render
+    commit id: "Docker e Render"
+    commit id: "Documentacao"
+    commit id: "Login institucional"
+    commit id: "Dashboard institucional"
+    commit id: "Versionamento CSS"
+    checkout main
+    merge deploy/render id: "Integracao"
+```
+
+O diagrama representa conceitualmente a sequência de desenvolvimento e integração. O merge real foi fast-forward e não criou um commit adicional de merge.
+
+### Padrão de commits
+
+| Prefixo | Finalidade |
+|---|---|
+| `feat` | Novas funcionalidades |
+| `fix` | Correções |
+| `refactor` | Refatoração |
+| `style` | Alterações de apresentação |
+| `test` | Testes |
+| `docs` | Documentação |
+| `chore` | Manutenção |
+
+### Diretrizes
+
+- Validar alterações antes de publicar.
+- Evitar mudanças não relacionadas no mesmo commit.
+- Não versionar credenciais.
+- Não utilizar push forçado sem necessidade.
+- Preservar o histórico.
+- Conferir os resultados dos testes.
+- Revisar diferenças antes de commits.
+- Manter a branch de hospedagem disponível enquanto estiver conectada ao Render.
 
 ---
 
 ## 📈 Roadmap e limitações
 
+### Etapas implementadas
+
 | Etapa | Estado |
 |---|---|
-| Estrutura inicial, CRUDs e emissão da APR | Implementada |
-| Revisão de autenticação, autorização, validação e integridade | Implementada e testada nos cenários registrados |
-| Transações, concorrência, auditoria e organização em Services | Implementada |
-| Catálogo pesquisável de 58 ambientes | Implementado |
-| Catálogo de 60 modelos em 19 categorias | Implementado e inicialização local validada |
-| Código público exclusivo e pesquisa | Implementado |
-| Modernização visual e navegação | Implementada |
-| Sugestões contextuais por ambiente | Implementadas; associações técnicas a validar |
-| Implantação Docker no Render | Primeiro deploy concluído |
-| Documentação técnica | Atualizada em 01/12/2026 |
-| Validação funcional completa da demonstração online | Pendente de registro |
+| Estrutura inicial | Implementada |
+| CRUDs da API | Implementados |
+| Autenticação | Implementada |
+| Autorização | Implementada |
+| Segurança da aplicação | Controles implementados |
+| Refatoração arquitetural | Implementada |
+| Services e organização de responsabilidades | Implementados |
+| Transações | Implementadas |
+| Controle de concorrência | Implementado |
+| Auditoria | Implementada com limitações |
+| Catálogo de ambientes | 58 espaços |
+| Catálogo de riscos | 60 modelos |
+| Categorias | 19 categorias |
+| Sugestões contextuais | Implementadas |
+| Identificação pública | Implementada |
+| Emissão da ficha APR | Implementada |
+| Login e cadastro institucionais | Implementados |
+| Dashboard institucional | Implementado |
+| Responsividade | Implementada; cobertura a ampliar |
+| Versionamento do CSS | Implementado |
+| Testes automatizados | 490 aprovados |
+| Docker | Implementado |
+| Hospedagem Render | Primeiro deploy concluído |
+| PostgreSQL hospedado | Configurado |
+| Integração à main | Concluída |
+| Documentação técnica | Atualizada |
+| Validação funcional online completa | Pendente de registro |
 
 ### Próximas evoluções
 
-- Validar o conteúdo dos catálogos e as associações das salas com os instrutores responsáveis.
-- Avaliar cadastro relacional de ambientes e turmas, sem presumir a função das salas numeradas.
-- Evoluir a edição de APRs na interface e as funcionalidades administrativas.
-- Ampliar testes de acessibilidade, navegador, concorrência e carga em PostgreSQL.
-- Executar auditoria final de dependências e infraestrutura.
-- Separar credenciais de migrations e aplicação na hospedagem permanente.
-- Configurar scheduler, monitoramento e armazenamento durável de auditoria.
-- Definir estratégia de backup e testar restauração integral.
-- Revisar privacidade, retenção de dados, HTTPS e disponibilidade antes de uso real.
+- Validar os catálogos com os instrutores responsáveis.
+- Revisar as associações entre ambientes e modelos.
+- Implementar cadastro relacional de ambientes e turmas.
+- Evoluir a edição de APRs pela interface.
+- Ampliar funcionalidades administrativas.
+- Ampliar os testes de navegador.
+- Melhorar a acessibilidade.
+- Realizar testes de carga em PostgreSQL.
+- Realizar testes de concorrência no ambiente hospedado.
+- Executar auditorias de dependências.
+- Ampliar o monitoramento da aplicação.
+- Configurar armazenamento durável para auditoria.
+- Configurar execução permanente do scheduler.
+- Separar credenciais de migrations e execução.
+- Definir uma estratégia permanente de backup.
+- Ensaiar a restauração integral do banco.
+- Revisar privacidade e retenção de dados.
+- Avaliar hospedagem permanente.
 
 ### Marcos de versionamento
 
@@ -804,15 +1728,28 @@ Documentação da plataforma: [Render](https://render.com/docs) · [Primeiro dep
 |---|---|
 | `632cedf` | Padronização e revisão de segurança |
 | `1eb8b72` | Catálogo pesquisável de salas |
-| `5077d00` | Ampliação inicial dos riscos e pesquisa |
-| `767f598` | Identificação pública exclusiva das APRs |
-| `d900b13` | Modernização visual e navegação |
-| `fb30045` | Catálogo complementar e sugestões por ambiente |
-| `0fb7754` | Preparação do deploy no Render |
+| `5077d00` | Ampliação inicial dos riscos |
+| `767f598` | Identificação pública exclusiva |
+| `d900b13` | Modernização visual inicial |
+| `fb30045` | Catálogo complementar e sugestões |
+| `0b92284` | Integração dos catálogos ao Seeder principal |
+| `0fb7754` | Preparação da implantação no Render |
+| `6e65877` | Documentação completa e implantação |
+| `f54ae13` | Reformulação institucional do login e cadastro |
+| `0e241e6` | Identidade visual institucional do dashboard |
+| `f80b71b` | Versionamento dos arquivos CSS |
 
-### Boas práticas
+### Limitações conhecidas
 
-Nunca compartilhe segredos, utilize bancos separados por ambiente, faça backups antes de operações administrativas e mantenha os controles de autorização mesmo quando houver códigos públicos. Não utilize a demonstração como sistema de segurança do trabalho em produção. Submeta todo conteúdo técnico das APRs à revisão de profissionais qualificados.
+O Sistema APR é um projeto acadêmico em evolução.
+
+A implementação dos controles de segurança e a aprovação dos testes não constituem garantia absoluta contra vulnerabilidades.
+
+A hospedagem gratuita possui limitações de disponibilidade, armazenamento e persistência.
+
+Os catálogos não substituem avaliações profissionais de riscos.
+
+A utilização institucional permanente depende de revisão técnica, validação de segurança, testes adicionais, adequação de privacidade e infraestrutura apropriada.
 
 ---
 
@@ -821,25 +1758,67 @@ Nunca compartilhe segredos, utilize bancos separados por ambiente, faça backups
 Projeto desenvolvido em equipe no curso técnico de Desenvolvimento de Sistemas do SENAI Americana.
 
 | Autor | GitHub |
-| --- | --- |
+|---|---|
 | Caio Martins Marcellino | [![GitHub](https://img.shields.io/badge/GitHub-caiomarcellino11-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/caiomarcellino11) |
 | Felipe Rua | A adicionar <!-- GitHub de Felipe Rua --> |
 | Caio Araujo | A adicionar <!-- GitHub de Caio Araujo --> |
 | Gabriel da Costa | A adicionar <!-- GitHub de Gabriel da Costa --> |
 | Davi | A adicionar <!-- GitHub de Davi --> |
 
+### Instituição
+
+**SENAI Americana**
+
+Curso Técnico em Desenvolvimento de Sistemas.
+
+Projeto acadêmico desenvolvido em 2026.
+
 ### Conhecimentos aplicados
 
-Programação orientada a objetos, desenvolvimento de APIs REST, Laravel, modelagem relacional, PostgreSQL, autenticação, autorização, criptografia, transações, concorrência, testes automatizados, controle de versão, arquitetura de software, Docker e implantação em nuvem.
+- Lógica de programação.
+- Programação orientada a objetos.
+- Desenvolvimento Back-End.
+- Desenvolvimento Front-End.
+- Desenvolvimento de APIs REST.
+- Arquitetura de software.
+- Laravel.
+- Modelagem de banco de dados.
+- PostgreSQL.
+- SQL.
+- Autenticação e autorização.
+- Segurança de aplicações web.
+- Validação de dados.
+- Criptografia.
+- Transações.
+- Concorrência.
+- Testes automatizados.
+- Refatoração.
+- Controle de versão.
+- Docker.
+- Implantação em nuvem.
+- Documentação técnica.
+- Desenvolvimento colaborativo.
 
 ---
 
 <div align="center">
 
-**Sistema APR — SENAI Americana**
+# Sistema APR
 
-Projeto educacional desenvolvido com foco em organização, segurança, qualidade de software e evolução contínua.
+### SENAI Americana — Desenvolvimento de Sistemas
 
-[Acessar demonstração](https://sistema-apr.onrender.com/)
+![PHP](https://img.shields.io/badge/PHP-8.5-777BB4?style=flat-square&logo=php&logoColor=white)
+![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?style=flat-square&logo=laravel&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+![Render](https://img.shields.io/badge/Render-000000?style=flat-square&logo=render&logoColor=white)
+
+**Projeto educacional desenvolvido com foco em organização, segurança, qualidade de software e evolução contínua.**
+
+[![Acessar demonstração](https://img.shields.io/badge/Acessar-Sistema%20APR-E30613?style=for-the-badge)](https://sistema-apr.onrender.com/)
+
+[![Repositório](https://img.shields.io/badge/Repositório-GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/caiomarcellino11/sistema-apr)
+
+**2026 — Sistema APR**
 
 </div>
