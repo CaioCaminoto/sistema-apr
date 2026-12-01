@@ -387,6 +387,7 @@ function aplicarSalaSenai() {
 function sincronizarSalaSenai() {
     document.getElementById('busca-sala-senai').value = '';
     filtrarSalasSenai();
+    atualizarSugestoesPorAmbiente();
 }
 
 // ==========================================
@@ -970,6 +971,38 @@ function obterModelosCatalogo() {
     });
 }
 
+// Associacoes de referencia por nome conhecido, nao inventario de riscos.
+const categoriasSugeridasPorAmbiente = new Map([
+    ['textil', ['Têxtil e Costura']],
+    ['costura1', ['Têxtil e Costura']],
+    ['costura2', ['Têxtil e Costura']],
+    ['cnc', ['Máquinas e Equipamentos']],
+    ['biblioteca', ['Ambientes de Estudo']],
+    ['auditorio', ['Ambientes de Estudo']]
+]);
+
+function obterCategoriasSugeridas(local) {
+    return categoriasSugeridasPorAmbiente.get(normalizarBuscaRisco(local)) ?? [];
+}
+
+function separarModelosPorAmbiente(modelos, local) {
+    const categorias = new Set(obterCategoriasSugeridas(local));
+    const sugeridos = [];
+    const outros = [];
+
+    for (const modelo of modelos) {
+        const categoria = String(modelo.categoria ?? '').trim();
+        (categorias.has(categoria) ? sugeridos : outros).push(modelo);
+    }
+
+    return { sugeridos, outros };
+}
+
+function atualizarSugestoesPorAmbiente() {
+    document.querySelectorAll('#container-etapas .select-catalogo')
+        .forEach(preencherOpcoesCatalogo);
+}
+
 function preencherCategoriasCatalogo(bloco) {
     const select = bloco.querySelector('.categoria-catalogo');
     const categorias = [...new Set(
@@ -1011,17 +1044,39 @@ function preencherOpcoesCatalogo(select) {
         ''
     ));
 
-    encontrados.forEach(item => {
-        select.add(new Option(
-            `[${item.categoria ?? ''}] ${item.descricao_etapa ?? ''}`,
-            String(Number(item.id))
-        ));
-    });
+    const local = document.getElementById('local').value;
+    const { sugeridos, outros } = separarModelosPorAmbiente(encontrados, local);
+
+    const criarOpcao = item => new Option(
+        `[${item.categoria ?? ''}] ${item.descricao_etapa ?? ''}`,
+        String(Number(item.id))
+    );
+
+    if (sugeridos.length > 0) {
+        const grupo = document.createElement('optgroup');
+        grupo.label = 'Sugestões por ambiente (a validar)';
+        sugeridos.forEach(item => grupo.appendChild(criarOpcao(item)));
+        select.appendChild(grupo);
+
+        if (outros.length > 0) {
+            const grupoOutros = document.createElement('optgroup');
+            grupoOutros.label = 'Outros modelos disponíveis';
+            outros.forEach(item => grupoOutros.appendChild(criarOpcao(item)));
+            select.appendChild(grupoOutros);
+        }
+    } else {
+        outros.forEach(item => select.add(criarOpcao(item)));
+    }
 
     select.disabled = encontrados.length === 0;
     select.value = encontrados.some(item => String(Number(item.id)) === anterior)
         ? anterior : '';
     resultado.textContent = `${encontrados.length} de ${modelos.length} modelos encontrados.`;
+
+    if (sugeridos.length > 0) {
+        resultado.textContent += ` ${sugeridos.length} sugeridos para o ambiente. `
+            + 'Confirme com o responsável técnico.';
+    }
 }
 
 function aplicarModeloRisco(selectEl) {
