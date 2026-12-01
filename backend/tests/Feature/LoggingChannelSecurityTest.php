@@ -34,7 +34,7 @@ class LoggingChannelSecurityTest extends TestCase
     {
         Log::forgetChannel($canal);
 
-        $handler = new TestHandler();
+        $handler = new TestHandler;
 
         Log::channel($canal)->getLogger()->setHandlers([$handler]);
 
@@ -63,7 +63,7 @@ class LoggingChannelSecurityTest extends TestCase
 
         $aviso = $registros[0];
         $erro = $registros[1];
-        $formatter = new LineFormatter();
+        $formatter = new LineFormatter;
 
         $this->assertSame('teste', $aviso->context['operacao']);
         $this->assertSame('[REDACTED]', $aviso->context['token']);

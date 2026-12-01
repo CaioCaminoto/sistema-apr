@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use Closure;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -48,30 +50,20 @@ class AppServiceProvider extends ServiceProvider
 
                 // Limite geral de requisicoes por IP.
                 Limit::perMinute(30)
-                    ->by('login-ip:' . $ip)
-                    ->response(function (
-                        Request $request,
-                        array $headers
-                    ) {
-                        return response()->json([
-                            'message' => 'Muitas tentativas de login. Aguarde antes de tentar novamente.',
-                        ], 429, $headers);
-                    }),
+                    ->by('login-ip:'.$ip)
+                    ->response($this->respostaLimiteExcedido(
+                        'Muitas tentativas de login. Aguarde antes de tentar novamente.'
+                    )),
 
                 // Limite individual por e-mail e IP.
                 Limit::perMinute(5)
                     ->by(
-                        'login-email-ip:' .
-                        hash('sha256', $email . '|' . $ip)
+                        'login-email-ip:'.
+                        hash('sha256', $email.'|'.$ip)
                     )
-                    ->response(function (
-                        Request $request,
-                        array $headers
-                    ) {
-                        return response()->json([
-                            'message' => 'Limite de tentativas de login atingido. Aguarde antes de tentar novamente.',
-                        ], 429, $headers);
-                    }),
+                    ->response($this->respostaLimiteExcedido(
+                        'Limite de tentativas de login atingido. Aguarde antes de tentar novamente.'
+                    )),
 
             ];
         });
@@ -85,15 +77,10 @@ class AppServiceProvider extends ServiceProvider
             $ip = $request->ip() ?? 'desconhecido';
 
             return Limit::perMinute(5)
-                ->by('register-ip:' . $ip)
-                ->response(function (
-                    Request $request,
-                    array $headers
-                ) {
-                    return response()->json([
-                        'message' => 'Muitas tentativas de cadastro. Aguarde antes de tentar novamente.',
-                    ], 429, $headers);
-                });
+                ->by('register-ip:'.$ip)
+                ->response($this->respostaLimiteExcedido(
+                    'Muitas tentativas de cadastro. Aguarde antes de tentar novamente.'
+                ));
         });
 
         // ==========================================
@@ -108,8 +95,8 @@ class AppServiceProvider extends ServiceProvider
 
                 // Identifica individualmente cada usuario.
                 $identificador = $usuario
-                    ? 'user:' . $usuario->getAuthIdentifier()
-                    : 'ip:' . ($request->ip() ?? 'desconhecido');
+                    ? 'user:'.$usuario->getAuthIdentifier()
+                    : 'ip:'.($request->ip() ?? 'desconhecido');
 
                 // Consultas nao alteram registros.
                 $consulta = in_array(
@@ -126,16 +113,11 @@ class AppServiceProvider extends ServiceProvider
 
                     return Limit::perMinute(120)
                         ->by(
-                            'api-read:' . $identificador
+                            'api-read:'.$identificador
                         )
-                        ->response(function (
-                            Request $request,
-                            array $headers
-                        ) {
-                            return response()->json([
-                                'message' => 'Limite de consultas atingido. Aguarde antes de tentar novamente.',
-                            ], 429, $headers);
-                        });
+                        ->response($this->respostaLimiteExcedido(
+                            'Limite de consultas atingido. Aguarde antes de tentar novamente.'
+                        ));
                 }
 
                 // ==========================================
@@ -144,17 +126,24 @@ class AppServiceProvider extends ServiceProvider
 
                 return Limit::perMinute(30)
                     ->by(
-                        'api-write:' . $identificador
+                        'api-write:'.$identificador
                     )
-                    ->response(function (
-                        Request $request,
-                        array $headers
-                    ) {
-                        return response()->json([
-                            'message' => 'Limite de operacoes atingido. Aguarde antes de tentar novamente.',
-                        ], 429, $headers);
-                    });
+                    ->response($this->respostaLimiteExcedido(
+                        'Limite de operacoes atingido. Aguarde antes de tentar novamente.'
+                    ));
             }
         );
+    }
+
+    /**
+     * Compartilha a resposta de bloqueio, preservando os cabecalhos.
+     */
+    private function respostaLimiteExcedido(string $mensagem): Closure
+    {
+        return static function (Request $request, array $headers) use ($mensagem): JsonResponse {
+            return response()->json([
+                'message' => $mensagem,
+            ], 429, $headers);
+        };
     }
 }

@@ -1,32 +1,24 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Content-Security-Policy"
           content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' http://127.0.0.1:8000; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
-
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
-
     <title>Sistema APR - Acesso do Aluno</title>
-
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-
     <header class="topbar">
         <h1>Sistema de Análise Preliminar de Risco (APR)</h1>
     </header>
 
     <main class="container">
-
         <div class="card auth-wrapper">
-
             <!-- Abas de autenticação -->
             <div class="tabs">
-
                 <button
                     type="button"
                     class="tab-btn active"
@@ -34,7 +26,6 @@
                 >
                     Entrar
                 </button>
-
                 <button
                     type="button"
                     class="tab-btn"
@@ -42,7 +33,6 @@
                 >
                     Criar Conta
                 </button>
-
             </div>
 
             <!-- Mensagens do sistema -->
@@ -60,9 +50,7 @@
             >
 
                 <div class="form-group">
-
                     <label for="login-email">E-mail</label>
-
                     <input
                         type="email"
                         id="login-email"
@@ -70,13 +58,10 @@
                         required
                         placeholder="aluno@senai.br"
                     >
-
                 </div>
 
                 <div class="form-group">
-
                     <label for="login-password">Senha</label>
-
                     <input
                         type="password"
                         id="login-password"
@@ -84,9 +69,7 @@
                         required
                         placeholder="Sua senha"
                     >
-
                 </div>
-
                 <button
                     type="submit"
                     class="btn btn-primary btn-full"
@@ -94,7 +77,6 @@
                 >
                     Acessar Minhas APRs
                 </button>
-
             </form>
 
             <!-- Formulário de Cadastro -->
@@ -105,11 +87,9 @@
             >
 
                 <div class="form-group">
-
                     <label for="reg-name">
                         Nome Completo do Aluno
                     </label>
-
                     <input
                         type="text"
                         id="reg-name"
@@ -118,13 +98,10 @@
                         required
                         placeholder="Ex: Nome"
                     >
-
                 </div>
 
                 <div class="form-group">
-
                     <label for="reg-email">E-mail</label>
-
                     <input
                         type="email"
                         id="reg-email"
@@ -133,15 +110,12 @@
                         required
                         placeholder="aluno@senai.br"
                     >
-
                 </div>
 
                 <div class="form-group">
-
                     <label for="reg-password">
                         Senha (15 a 64 caracteres)
                     </label>
-
                     <input
                         type="password"
                         id="reg-password"
@@ -152,13 +126,10 @@
                         required
                         placeholder="Crie uma senha segura"
                     >
-
                     <small id="senha-ajuda">
                         Utilize uma frase longa e fácil de lembrar.
                     </small>
-
                 </div>
-
                 <button
                     type="submit"
                     class="btn btn-primary btn-full"
@@ -166,18 +137,13 @@
                 >
                     Cadastrar e Entrar
                 </button>
-
             </form>
-
         </div>
-
     </main>
 
     <!-- Serviço centralizado da API -->
     <script src="js/api.js"></script>
 
     <script src="js/auth.js"></script>
-
 </body>
-
 </html>

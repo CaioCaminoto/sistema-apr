@@ -108,13 +108,13 @@ class AprIntegerValidationTest extends TestCase
         mixed $valor,
         bool $esperado
     ): void {
-        $usuario = new User();
+        $usuario = new User;
 
         $usuario->setRawAttributes([
             'id' => 1,
         ]);
 
-        $request = new $classeRequest();
+        $request = new $classeRequest;
 
         $request->setUserResolver(
             fn () => $usuario
@@ -127,8 +127,7 @@ class AprIntegerValidationTest extends TestCase
         $regrasCampo = array_values(
             array_filter(
                 $regras[$campo],
-                static fn ($regra): bool =>
-                    !($regra instanceof Exists)
+                static fn ($regra): bool => ! ($regra instanceof Exists)
             )
         );
 

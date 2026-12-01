@@ -6,15 +6,14 @@ use App\Http\Requests\StoreClienteRequest;
 use App\Http\Requests\UpdateClienteRequest;
 use App\Models\Cliente;
 use App\Services\AuditoriaService;
+use App\Support\IdentificadorRota;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ClienteController extends Controller
 {
-    public function __construct(private readonly AuditoriaService $auditoria)
-    {
-    }
+    public function __construct(private readonly AuditoriaService $auditoria) {}
 
     /**
      * Lista somente os clientes do usuario autenticado.
@@ -43,7 +42,7 @@ class ClienteController extends Controller
             ->create($dados);
 
         // Nao registra sucesso se um evento do model cancelar a criacao.
-        if (!$cliente->exists) {
+        if (! $cliente->exists) {
             abort(500);
         }
 
@@ -84,7 +83,7 @@ class ClienteController extends Controller
             $id
         );
 
-        if (!$cliente->update($request->validated())) {
+        if (! $cliente->update($request->validated())) {
             abort(500);
         }
 
@@ -156,21 +155,10 @@ class ClienteController extends Controller
         string $id
     ): Cliente {
 
-        $idValidado = filter_var(
+        $idValidado = IdentificadorRota::validarOuFalhar(
             $id,
-            FILTER_VALIDATE_INT,
-            [
-                'options' => [
-                    'min_range' => 1,
-                ],
-            ]
+            'Cliente nao encontrado.'
         );
-
-        // Impede consultas com identificadores invalidos.
-        if ($idValidado === false) {
-
-            abort(404, 'Cliente nao encontrado.');
-        }
 
         // Protege os clientes de outros usuarios.
         return $request->user()

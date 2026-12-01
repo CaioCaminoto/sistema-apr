@@ -90,13 +90,13 @@ class AprDateValidationTest extends TestCase
         string $data,
         bool $esperado
     ): void {
-        $usuario = new User();
+        $usuario = new User;
 
         $usuario->setRawAttributes([
             'id' => 1,
         ]);
 
-        $request = new $classeRequest();
+        $request = new $classeRequest;
 
         $request->setUserResolver(
             fn () => $usuario
@@ -109,8 +109,7 @@ class AprDateValidationTest extends TestCase
                 'data_emissao' => $data,
             ],
             [
-                'data_emissao' =>
-                    $regras['data_emissao'],
+                'data_emissao' => $regras['data_emissao'],
             ]
         );
 

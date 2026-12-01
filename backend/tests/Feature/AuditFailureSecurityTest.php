@@ -21,7 +21,9 @@ class AuditFailureSecurityTest extends TestCase
     use RefreshDatabase;
 
     private const SENHA = 'Senha ficticia de auditoria 2026!';
+
     private const SEGREDO_FICTICIO = 'FALHA_FICTICIA_COM_DADO_PRIVADO_AUDIT';
+
     private const FALLBACK = 'APR: falha no registro de auditoria.';
 
     protected function setUp(): void
@@ -40,14 +42,15 @@ class AuditFailureSecurityTest extends TestCase
         ]);
         Log::forgetChannel('auditoria');
         // Fixtures da API podem registrar em memoria, sem acessar os logs reais.
-        Log::channel('auditoria')->getLogger()->setHandlers([new TestHandler()]);
+        Log::channel('auditoria')->getLogger()->setHandlers([new TestHandler]);
     }
 
     private function executarComFalha(string $evento, callable $operacao): TestResponse
     {
         $logger = Log::channel('auditoria')->getLogger();
         $anteriores = $logger->getHandlers();
-        $handler = new class(self::SEGREDO_FICTICIO) extends TestHandler {
+        $handler = new class(self::SEGREDO_FICTICIO) extends TestHandler
+        {
             public function __construct(private readonly string $segredo)
             {
                 parent::__construct();

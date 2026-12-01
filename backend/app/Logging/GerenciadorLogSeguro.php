@@ -16,7 +16,7 @@ class GerenciadorLogSeguro extends LogManager
 
         // O LogManager registra a excecao de inicializacao logo depois
         // que este metodo retorna. Sanitiza antes dessa primeira escrita.
-        (new SanitizarExcecoes())($logger);
+        (new SanitizarExcecoes)($logger);
 
         return $logger;
     }

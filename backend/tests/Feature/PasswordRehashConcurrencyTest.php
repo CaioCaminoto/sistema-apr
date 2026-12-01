@@ -75,16 +75,14 @@ class PasswordRehashConcurrencyTest extends TestCase
         // Preserva a verificacao criptografica real.
         Hash::shouldReceive('check')
             ->andReturnUsing(
-                fn ($senha, $hash) =>
-                    $hasher->check($senha, $hash)
+                fn ($senha, $hash) => $hasher->check($senha, $hash)
             )
             ->byDefault();
 
         // Preserva a verificacao real de rehash.
         Hash::shouldReceive('needsRehash')
             ->andReturnUsing(
-                fn ($hash) =>
-                    $hasher->needsRehash($hash)
+                fn ($hash) => $hasher->needsRehash($hash)
             )
             ->byDefault();
 

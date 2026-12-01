@@ -31,7 +31,7 @@ class RequestIdSecurityTest extends TestCase
         Log::forgetChannel('stack');
         Log::forgetChannel('daily');
 
-        $handler = new TestHandler();
+        $handler = new TestHandler;
 
         Log::channel('stack')->getLogger()->setHandlers([$handler]);
 
@@ -142,7 +142,7 @@ class RequestIdSecurityTest extends TestCase
         $this->assertArrayNotHasKey('exception', $registro->context);
         $this->assertStringNotContainsString(
             'SEGREDO_FICTICIO_REQUEST_ID',
-            (new LineFormatter())->format($registro)
+            (new LineFormatter)->format($registro)
         );
     }
 

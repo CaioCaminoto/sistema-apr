@@ -37,7 +37,7 @@ class SecurityHeadersTest extends TestCase
         $response->assertHeader(
             'Content-Security-Policy',
             "default-src 'none'; frame-ancestors 'none'; "
-                . "base-uri 'none'; form-action 'none'"
+                ."base-uri 'none'; form-action 'none'"
         );
     }
 
@@ -118,11 +118,9 @@ class SecurityHeadersTest extends TestCase
             [
                 'Origin' => $origem,
 
-                'Access-Control-Request-Method' =>
-                    'POST',
+                'Access-Control-Request-Method' => 'POST',
 
-                'Access-Control-Request-Headers' =>
-                    'content-type',
+                'Access-Control-Request-Headers' => 'content-type',
             ]
         );
 

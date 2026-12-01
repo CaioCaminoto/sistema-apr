@@ -1,9 +1,11 @@
+/* Ações do cabeçalho */
 .header-actions {
     display: flex;
     align-items: center;
     gap: 14px;
 }
 
+/* Grids dos formulários */
 .grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -16,6 +18,7 @@
     gap: 14px;
 }
 
+/* Blocos de etapas e executantes */
 .bloco-item {
     border: 1px solid #d1d5db;
     border-radius: 6px;
@@ -31,6 +34,7 @@
     margin-bottom: 12px;
 }
 
+/* Catálogo de riscos */
 .catalogo-box {
     background-color: var(--senai-vermelho-claro);
     border: 1px solid #ffc4c4;
@@ -43,6 +47,7 @@
     color: var(--senai-vermelho-escuro);
 }
 
+/* Histórico de APRs */
 .historico-box {
     background-color: #f0fdf4;
     border: 1px solid #bbf7d0;
@@ -61,6 +66,7 @@
     color: #4b5563;
 }
 
+/* Tabelas e ações */
 table {
     width: 100%;
     border-collapse: collapse;
@@ -90,6 +96,7 @@ th {
     font-size: 0.85rem;
 }
 
+/* Cadastro rápido de cliente */
 .sub-card {
     border: 1px dashed #9ca3af;
     padding: 16px;
@@ -99,6 +106,7 @@ th {
     background-color: #f9fafb;
 }
 
+/* Responsividade dos grids */
 @media (max-width: 768px) {
     .grid-2, .grid-3 {
         grid-template-columns: 1fr;
@@ -106,10 +114,36 @@ th {
 }
 
 /* Estilos antes definidos no HTML e no JavaScript. */
-.apr-cliente-linha { display: flex; gap: 10px; }
-.apr-cliente-titulo { margin-bottom: 4px; }
-.apr-cliente-ajuda { font-size: 0.85rem; color: #6b7280; margin-bottom: 12px; }
-.apr-separador { margin: 20px 0; border: 0; border-top: 1px solid #e5e7eb; }
-.apr-form-acoes { margin-top: 20px; text-align: right; }
-.apr-lista-vazia { color: #6b7280; }
-.apr-lista-erro { color: #dc2626; }
+.apr-cliente-linha {
+    display: flex;
+    gap: 10px;
+}
+
+.apr-cliente-titulo {
+    margin-bottom: 4px;
+}
+
+.apr-cliente-ajuda {
+    font-size: 0.85rem;
+    color: #6b7280;
+    margin-bottom: 12px;
+}
+
+.apr-separador {
+    margin: 20px 0;
+    border: 0;
+    border-top: 1px solid #e5e7eb;
+}
+
+.apr-form-acoes {
+    margin-top: 20px;
+    text-align: right;
+}
+
+.apr-lista-vazia {
+    color: #6b7280;
+}
+
+.apr-lista-erro {
+    color: #dc2626;
+}

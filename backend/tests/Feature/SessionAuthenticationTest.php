@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Auth\SessionGuard;
 use App\Models\User;
+use Illuminate\Auth\SessionGuard;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -124,10 +124,10 @@ class SessionAuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-       /** @var SessionGuard $guard */
-    $guard = Auth::guard('web');
+        /** @var SessionGuard $guard */
+        $guard = Auth::guard('web');
 
-    $chave = $guard->getName();
+        $chave = $guard->getName();
 
         $this->withSession([
             $chave => $user->id,
@@ -168,13 +168,11 @@ class SessionAuthenticationTest extends TestCase
         );
 
         $sessao = $cookies->first(
-            fn ($cookie) =>
-                $cookie->getName() === config('session.cookie')
+            fn ($cookie) => $cookie->getName() === config('session.cookie')
         );
 
         $csrf = $cookies->first(
-            fn ($cookie) =>
-                $cookie->getName() === 'XSRF-TOKEN'
+            fn ($cookie) => $cookie->getName() === 'XSRF-TOKEN'
         );
 
         $this->assertNotNull($sessao);

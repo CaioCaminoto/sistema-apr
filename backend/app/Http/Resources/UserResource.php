@@ -24,14 +24,11 @@ class UserResource extends JsonResource
 
             'role' => $this->role,
 
-            'email_verified_at' =>
-                $this->email_verified_at?->toJSON(),
+            'email_verified_at' => $this->email_verified_at?->toJSON(),
 
-            'created_at' =>
-                $this->created_at?->toJSON(),
+            'created_at' => $this->created_at?->toJSON(),
 
-            'updated_at' =>
-                $this->updated_at?->toJSON(),
+            'updated_at' => $this->updated_at?->toJSON(),
         ];
     }
 }

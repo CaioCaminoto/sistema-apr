@@ -77,19 +77,19 @@ class SanitizarExcecoes
 
     private function requestIdAtual(): ?string
     {
-        if (!app()->bound('request')) {
+        if (! app()->bound('request')) {
             return null;
         }
 
         $request = app('request');
 
-        if (!$request instanceof Request) {
+        if (! $request instanceof Request) {
             return null;
         }
 
         $id = $request->attributes->get(GerarRequestId::ATRIBUTO);
 
-        if (!is_string($id) || preg_match(GerarRequestId::UUID_V4, $id) !== 1) {
+        if (! is_string($id) || preg_match(GerarRequestId::UUID_V4, $id) !== 1) {
             return null;
         }
 
@@ -108,6 +108,7 @@ class SanitizarExcecoes
             // Filtra antes de percorrer ou interpolar o valor.
             if (is_string($chave) && $this->campoSensivel($chave)) {
                 $resultado[$chaveSegura] = self::OCULTO;
+
                 continue;
             }
 

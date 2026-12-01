@@ -19,7 +19,7 @@ class InteiroSemCoercao implements ValidationRule
         mixed $value,
         Closure $fail
     ): void {
-        if (!is_int($value) && !is_string($value)) {
+        if (! is_int($value) && ! is_string($value)) {
 
             $fail(
                 'O campo :attribute deve ser um numero inteiro.'

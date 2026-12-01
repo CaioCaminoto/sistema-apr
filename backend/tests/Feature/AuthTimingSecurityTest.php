@@ -47,8 +47,7 @@ class AuthTimingSecurityTest extends TestCase
                 $hashFicticio
             )
             ->andReturnUsing(
-                fn ($senha, $hash) =>
-                    $hasher->check($senha, $hash)
+                fn ($senha, $hash) => $hasher->check($senha, $hash)
             );
 
         $this->postJson('/api/login', [
@@ -163,47 +162,48 @@ class AuthTimingSecurityTest extends TestCase
 
         $this->assertGuest('web');
     }
+
     /**
- * Garante que o hash ficticio configurado
- * acompanha a politica atual de hashing.
- */
-public function test_hash_ficticio_compativel_com_configuracao(): void
-{
-    $hashFicticio = config('hashing.dummy_hash');
+     * Garante que o hash ficticio configurado
+     * acompanha a politica atual de hashing.
+     */
+    public function test_hash_ficticio_compativel_com_configuracao(): void
+    {
+        $hashFicticio = config('hashing.dummy_hash');
 
-    // Garante que o hash foi configurado.
-    $this->assertIsString($hashFicticio);
+        // Garante que o hash foi configurado.
+        $this->assertIsString($hashFicticio);
 
-    $this->assertNotEmpty($hashFicticio);
+        $this->assertNotEmpty($hashFicticio);
 
-    // Identifica o algoritmo e suas configuracoes.
-    $informacoes = password_get_info($hashFicticio);
+        // Identifica o algoritmo e suas configuracoes.
+        $informacoes = password_get_info($hashFicticio);
 
-    // Confirma que utiliza bcrypt.
-    $this->assertSame(
-        'bcrypt',
-        $informacoes['algoName']
-    );
+        // Confirma que utiliza bcrypt.
+        $this->assertSame(
+            'bcrypt',
+            $informacoes['algoName']
+        );
 
-    // Confirma que o custo corresponde
-    // a configuracao atual do ambiente.
-    $this->assertSame(
-        (int) config('hashing.bcrypt.rounds'),
-        $informacoes['options']['cost']
-    );
+        // Confirma que o custo corresponde
+        // a configuracao atual do ambiente.
+        $this->assertSame(
+            (int) config('hashing.bcrypt.rounds'),
+            $informacoes['options']['cost']
+        );
 
-    // Confirma que o hash nao precisa de atualizacao.
-    $this->assertFalse(
-        Hash::needsRehash($hashFicticio)
-    );
+        // Confirma que o hash nao precisa de atualizacao.
+        $this->assertFalse(
+            Hash::needsRehash($hashFicticio)
+        );
 
-    // Confirma que o hasher consegue processar
-    // o hash configurado normalmente.
-    $this->assertFalse(
-        Hash::check(
-            'Senha invalida exclusiva deste teste',
-            $hashFicticio
-        )
-    );
-}
+        // Confirma que o hasher consegue processar
+        // o hash configurado normalmente.
+        $this->assertFalse(
+            Hash::check(
+                'Senha invalida exclusiva deste teste',
+                $hashFicticio
+            )
+        );
+    }
 }

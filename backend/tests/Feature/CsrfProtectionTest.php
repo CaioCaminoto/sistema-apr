@@ -6,9 +6,9 @@ use App\Models\User;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Session\SessionManager;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Session\SessionManager;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -39,11 +39,8 @@ class CsrfProtectionTest extends TestCase
             ValidateCsrfToken::class,
             function ($app) {
 
-                return new class(
-                    $app,
-                    $app->make(Encrypter::class)
-                ) extends ValidateCsrfToken {
-
+                return new class($app, $app->make(Encrypter::class)) extends ValidateCsrfToken
+                {
                     protected function runningUnitTests()
                     {
                         return false;
@@ -137,8 +134,7 @@ class CsrfProtectionTest extends TestCase
                 ->headers
                 ->getCookies()
         )->first(
-            fn ($cookie) =>
-                $cookie->getName() === 'XSRF-TOKEN'
+            fn ($cookie) => $cookie->getName() === 'XSRF-TOKEN'
         );
 
         $this->assertNotNull($cookieSessao);

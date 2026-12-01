@@ -113,7 +113,7 @@ class LoginConcurrencySecurityTest extends TestCase
                     if (
                         $senhaValida
                         && $hash === $hashOriginal
-                        && !$alteracaoSimulada
+                        && ! $alteracaoSimulada
                     ) {
 
                         $alteracaoSimulada = true;
@@ -135,8 +135,7 @@ class LoginConcurrencySecurityTest extends TestCase
         // Preserva o comportamento real do needsRehash.
         Hash::shouldReceive('needsRehash')
             ->andReturnUsing(
-                fn ($hash) =>
-                    $hasher->needsRehash($hash)
+                fn ($hash) => $hasher->needsRehash($hash)
             )
             ->byDefault();
 

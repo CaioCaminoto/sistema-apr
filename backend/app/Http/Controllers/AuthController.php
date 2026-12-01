@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
-use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\AuditoriaService;
+use App\Services\EmissorAutenticacao;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,9 +18,9 @@ use Illuminate\Validation\ValidationException;
 class AuthController extends Controller
 {
     public function __construct(
-        private readonly AuditoriaService $auditoria
-    ) {
-    }
+        private readonly AuditoriaService $auditoria,
+        private readonly EmissorAutenticacao $emissor,
+    ) {}
 
     /**
      * Realiza o cadastro de um novo usuario.
@@ -36,7 +36,7 @@ class AuthController extends Controller
 
         // Valida a configuracao antes de criar
         // uma conta que depende da emissao de token.
-        $expiracao = $this->obterExpiracaoToken(
+        $expiracao = $this->emissor->obterExpiracaoToken(
             $request
         );
 
@@ -74,7 +74,7 @@ class AuthController extends Controller
                 //
                 // Caso ocorra uma excecao, o Laravel
                 // desfaz as alteracoes no banco.
-                return $this->responderAutenticacao(
+                return $this->emissor->responderAutenticacao(
                     $request,
                     $user,
                     $expiracao,
@@ -87,10 +87,7 @@ class AuthController extends Controller
             // Trata conflitos de unicidade, inclusive
             // cadastros simultaneos de e-mails equivalentes.
             $emailExistente = User::query()
-                ->whereRaw(
-                    'LOWER(TRIM(email)) = LOWER(TRIM(?))',
-                    [$dados['email']]
-                )
+                ->emailEquivalente($dados['email'])
                 ->exists();
 
             if ($emailExistente) {
@@ -108,7 +105,7 @@ class AuthController extends Controller
 
         // Inicia a autenticacao por sessao somente apos a transacao.
         // No modo Bearer, a resposta ja foi preparada dentro dela.
-        $resposta ??= $this->responderAutenticacao(
+        $resposta ??= $this->emissor->responderAutenticacao(
             $request,
             $user,
             $expiracao,
@@ -139,10 +136,7 @@ class AuthController extends Controller
         // Permite localizar contas antigas,
         // mesmo com diferencas de capitalizacao.
         $user = User::query()
-            ->whereRaw(
-                'LOWER(TRIM(email)) = LOWER(TRIM(?))',
-                [$dados['email']]
-            )
+            ->emailEquivalente($dados['email'])
             ->first();
 
         // Utiliza o hash real quando a conta existe.
@@ -159,7 +153,7 @@ class AuthController extends Controller
 
         // O hash ficticio nunca pode autenticar
         // uma conta inexistente.
-        if (!$user || !$senhaValida) {
+        if (! $user || ! $senhaValida) {
 
             $this->auditoria->registrarLoginInvalido($request->hasSession());
 
@@ -172,7 +166,7 @@ class AuthController extends Controller
 
         // Valida a configuracao de expiracao
         // antes de modificar senhas ou emitir tokens.
-        $expiracao = $this->obterExpiracaoToken(
+        $expiracao = $this->emissor->obterExpiracaoToken(
             $request
         );
 
@@ -218,7 +212,7 @@ class AuthController extends Controller
                 // tenha sido removido ou sua senha alterada
                 // depois da verificacao inicial.
                 if (
-                    !$usuarioBloqueado
+                    ! $usuarioBloqueado
                     || $usuarioBloqueado->password !== $hashOriginal
                 ) {
 
@@ -261,7 +255,7 @@ class AuthController extends Controller
                 // Conclui a autenticacao utilizando os dados
                 // atualizados do usuario e mantendo o bloqueio
                 // ate o encerramento da transacao.
-                return $this->responderAutenticacao(
+                return $this->emissor->responderAutenticacao(
                     $request,
                     $usuarioBloqueado,
                     $expiracao
@@ -283,98 +277,6 @@ class AuthController extends Controller
         );
 
         return $resposta;
-    }
-
-    /**
-     * Valida a configuracao de expiracao dos tokens.
-     *
-     * A autenticacao por sessao nao depende
-     * da expiracao dos Bearer Tokens.
-     *
-     * Retorna null exclusivamente para autenticacao
-     * por sessao.
-     */
-    private function obterExpiracaoToken(
-        Request $request
-    ): ?int {
-
-        // Preserva a autenticacao por sessao.
-        if ($request->hasSession()) {
-
-            return null;
-        }
-
-        // Obtem a configuracao do Sanctum.
-        $expiracao = config('sanctum.expiration');
-
-        // Aplica o principio Fail Closed.
-        if (
-            !is_int($expiracao)
-            || $expiracao <= 0
-        ) {
-
-            abort(
-                503,
-                'Servico de autenticacao temporariamente indisponivel.'
-            );
-        }
-
-        return $expiracao;
-    }
-
-    /**
-     * Autenticacao por sessao ou Bearer Token.
-     *
-     * Utiliza UserResource para controlar os
-     * atributos retornados ao cliente.
-     *
-     * Recebe a expiracao previamente validada.
-     */
-    private function responderAutenticacao(
-        Request $request,
-        User $user,
-        ?int $expiracao,
-        int $status = 200
-    ): JsonResponse {
-
-        // Filtra os dados autorizados do usuario.
-        $dadosUsuario = (new UserResource($user))
-            ->resolve($request);
-
-        // O valor null representa autenticacao por sessao.
-        if ($expiracao === null) {
-
-            Auth::guard('web')->login($user);
-
-            // Protecao contra Session Fixation.
-            $request->session()->regenerate();
-
-            return response()->json([
-                'user' => $dadosUsuario,
-                'tipo_autenticacao' => 'session',
-            ], $status);
-        }
-
-        // Emite um Bearer Token com expiracao individual.
-        //
-        // A expiracao ja foi validada anteriormente.
-        //
-        // O Sanctum armazena apenas o hash do segredo.
-        // O token em texto puro e retornado ao cliente
-        // somente no momento de sua emissao.
-        $token = $user
-            ->createToken(
-                'auth_token',
-                ['*'],
-                now()->addMinutes($expiracao)
-            )
-            ->plainTextToken;
-
-        return response()->json([
-            'user' => $dadosUsuario,
-            'token' => $token,
-            'tipo_autenticacao' => 'bearer',
-        ], $status);
     }
 
     /**

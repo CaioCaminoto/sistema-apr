@@ -54,7 +54,7 @@ class AuthAuditSecurityTest extends TestCase
 
         Log::forgetChannel('auditoria');
 
-        $handler = new TestHandler();
+        $handler = new TestHandler;
         Log::channel('auditoria')->getLogger()->setHandlers([$handler]);
 
         return $handler;
@@ -125,7 +125,7 @@ class AuthAuditSecurityTest extends TestCase
         ], $registro->context);
         $this->assertSame([], $registro->extra);
 
-        $conteudo = (new LineFormatter())->format($registro);
+        $conteudo = (new LineFormatter)->format($registro);
         foreach ($segredos as $segredo) {
             $this->assertNotSame('', $segredo);
             $this->assertStringNotContainsString($segredo, $conteudo);

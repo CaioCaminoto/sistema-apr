@@ -13,9 +13,9 @@ class SecurityHeaders
      */
     private const CSP =
         "default-src 'none'; "
-        . "frame-ancestors 'none'; "
-        . "base-uri 'none'; "
-        . "form-action 'none'";
+        ."frame-ancestors 'none'; "
+        ."base-uri 'none'; "
+        ."form-action 'none'";
 
     /**
      * Adiciona cabecalhos HTTP de seguranca
@@ -30,8 +30,8 @@ class SecurityHeaders
 
         // Preserva as demais rotas da aplicacao.
         if (
-            !$request->is('api', 'api/*')
-            && !$request->is('sanctum/csrf-cookie')
+            ! $request->is('api', 'api/*')
+            && ! $request->is('sanctum/csrf-cookie')
         ) {
             return $response;
         }

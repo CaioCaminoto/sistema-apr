@@ -16,14 +16,14 @@ class RoleMiddleware
         $user = $request->user();
 
         // Verifica se o usuário está autenticado.
-        if (!$user) {
+        if (! $user) {
             return response()->json([
                 'message' => 'Usuário não autenticado.',
             ], 401);
         }
 
         // Verifica se o perfil possui a permissão necessária.
-        if (!in_array($user->role, $roles, true)) {
+        if (! in_array($user->role, $roles, true)) {
             return response()->json([
                 'message' => 'Você não possui permissão para realizar esta ação.',
             ], 403);

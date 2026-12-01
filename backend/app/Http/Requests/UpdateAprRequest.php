@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Rules\InteiroSemCoercao;
+use App\Support\IdentificadorRota;
 
 class UpdateAprRequest extends StoreAprRequest
 {
@@ -11,24 +12,15 @@ class UpdateAprRequest extends StoreAprRequest
      */
     public function authorize(): bool
     {
-        if (!parent::authorize()) {
+        if (! parent::authorize()) {
             return false;
         }
 
         // Valida o identificador recebido pela rota.
-        $id = filter_var(
+        $id = IdentificadorRota::validarOuFalhar(
             $this->route('apr'),
-            FILTER_VALIDATE_INT,
-            [
-                'options' => [
-                    'min_range' => 1,
-                ],
-            ]
+            'APR nao encontrada.'
         );
-
-        if ($id === false) {
-            abort(404, 'APR nao encontrada.');
-        }
 
         // Verifica a propriedade da APR.
         $existe = $this->user()
@@ -37,7 +29,7 @@ class UpdateAprRequest extends StoreAprRequest
             ->exists();
 
         // Nao revela a existencia de APRs de outros usuarios.
-        if (!$existe) {
+        if (! $existe) {
             abort(404, 'APR nao encontrada.');
         }
 
@@ -79,7 +71,7 @@ class UpdateAprRequest extends StoreAprRequest
         $regras['versao'] = [
             'bail',
             'required',
-            new InteiroSemCoercao(),
+            new InteiroSemCoercao,
             'integer',
             'min:1',
             'max:2147483647',
@@ -96,17 +88,13 @@ class UpdateAprRequest extends StoreAprRequest
         return array_merge(
             parent::messages(),
             [
-                'versao.required' =>
-                    'Informe a versao atual da APR.',
+                'versao.required' => 'Informe a versao atual da APR.',
 
-                'versao.integer' =>
-                    'A versao da APR deve ser um numero inteiro.',
+                'versao.integer' => 'A versao da APR deve ser um numero inteiro.',
 
-                'versao.min' =>
-                    'A versao da APR deve ser positiva.',
+                'versao.min' => 'A versao da APR deve ser positiva.',
 
-                'versao.max' =>
-                    'A versao da APR ultrapassa o limite permitido.',
+                'versao.max' => 'A versao da APR ultrapassa o limite permitido.',
             ]
         );
     }

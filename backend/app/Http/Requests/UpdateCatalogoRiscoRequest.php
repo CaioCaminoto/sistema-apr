@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\CatalogoRisco;
+use App\Support\IdentificadorRota;
 
 class UpdateCatalogoRiscoRequest extends StoreCatalogoRiscoRequest
 {
@@ -13,32 +14,22 @@ class UpdateCatalogoRiscoRequest extends StoreCatalogoRiscoRequest
     public function authorize(): bool
     {
         // Exige privilegios administrativos.
-        if (!parent::authorize()) {
+        if (! parent::authorize()) {
             return false;
         }
 
         // Valida o identificador recebido pela rota.
-        $id = filter_var(
+        $id = IdentificadorRota::validarOuFalhar(
             $this->route('catalogo_risco'),
-            FILTER_VALIDATE_INT,
-            [
-                'options' => [
-                    'min_range' => 1,
-                ],
-            ]
+            'Item do catalogo nao encontrado.'
         );
-
-        // Rejeita identificadores invalidos.
-        if ($id === false) {
-            abort(404, 'Item do catalogo nao encontrado.');
-        }
 
         // Verifica se o item existe.
         $existe = CatalogoRisco::query()
             ->whereKey($id)
             ->exists();
 
-        if (!$existe) {
+        if (! $existe) {
             abort(404, 'Item do catalogo nao encontrado.');
         }
 

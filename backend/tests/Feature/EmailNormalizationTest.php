@@ -200,7 +200,7 @@ class EmailNormalizationTest extends TestCase
     {
         $dados = $this->dadosCadastro('aluno@example.com');
 
-        $request = new RegisterRequest();
+        $request = new RegisterRequest;
 
         // Utiliza o validador real do Laravel.
         $validator = validator(

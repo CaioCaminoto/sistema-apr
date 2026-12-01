@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
-use DateTimeImmutable;
-use Illuminate\Support\Facades\Route;
 use App\Models\User;
+use DateTimeImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -126,7 +126,7 @@ class ApiCacheSecurityTest extends TestCase
         $this->assertRespostaSemCache($response);
     }
 
-        /**
+    /**
      * Garante que a API remova validadores de cache
      * definidos anteriormente na resposta.
      */
@@ -163,7 +163,7 @@ class ApiCacheSecurityTest extends TestCase
         );
     }
 
-        /**
+    /**
      * Impede o armazenamento da resposta
      * utilizada para inicializar a sessao.
      */
@@ -183,7 +183,7 @@ class ApiCacheSecurityTest extends TestCase
         $this->assertRespostaSemCache($response);
     }
 
-        /**
+    /**
      * Garante que a politica de cache da API
      * nao interfira nas demais rotas.
      */

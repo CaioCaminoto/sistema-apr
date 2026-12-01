@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -66,14 +67,14 @@ class RegistrationAtomicityTest extends TestCase
 
         // Simula uma falha antes da gravacao
         // do token no banco de dados.
-        if (!$aposInsercao) {
+        if (! $aposInsercao) {
 
             DB::connection()->beforeExecuting(
                 function (string $sql) use (
                     &$falhaSimulada
                 ): void {
 
-                    if (!$this->insercaoDeToken($sql)) {
+                    if (! $this->insercaoDeToken($sql)) {
 
                         return;
                     }
@@ -96,7 +97,7 @@ class RegistrationAtomicityTest extends TestCase
                 ): void {
 
                     if (
-                        !$this->insercaoDeToken(
+                        ! $this->insercaoDeToken(
                             $evento->sql
                         )
                     ) {
@@ -148,129 +149,130 @@ class RegistrationAtomicityTest extends TestCase
         // Nenhuma sessao autenticada deve existir.
         $this->assertGuest('web');
     }
+
     /**
- * Permite uma nova tentativa de cadastro
- * apos uma falha temporaria na emissao do token.
- */
-public function test_permite_novo_cadastro_apos_rollback(): void
-{
-    config([
-        'sanctum.expiration' => 120,
-    ]);
-
-    $falhaSimulada = false;
-
-    // Simula uma falha apenas na primeira tentativa.
-    DB::listen(
-        function (QueryExecuted $evento) use (
-            &$falhaSimulada
-        ): void {
-
-            if (
-                $falhaSimulada
-                || !$this->insercaoDeToken($evento->sql)
-            ) {
-
-                return;
-            }
-
-            $falhaSimulada = true;
-
-            throw new RuntimeException(
-                'Falha temporaria na emissao do token.'
-            );
-        }
-    );
-
-    // Dados utilizados nas duas tentativas.
-    $dados = [
-        'name' => 'Aluno de Teste',
-        'email' => self::EMAIL,
-        'password' => self::SENHA,
-    ];
-
-    // PRIMEIRA TENTATIVA
-    //
-    // A emissao do token falha e toda
-    // a operacao deve ser desfeita.
-    $primeiraResposta = $this->postJson(
-        '/api/register',
-        $dados
-    );
-
-    $this->assertTrue(
-        $falhaSimulada
-    );
-
-    $primeiraResposta
-        ->assertStatus(500)
-        ->assertJsonMissingPath('token');
-
-    $this->assertDatabaseMissing('users', [
-        'email' => self::EMAIL,
-    ]);
-
-    $this->assertDatabaseCount(
-        'personal_access_tokens',
-        0
-    );
-
-    $this->assertGuest('web');
-
-    // SEGUNDA TENTATIVA
-    //
-    // A falha temporaria ja foi simulada.
-    // O cadastro deve funcionar normalmente.
-    $segundaResposta = $this->postJson(
-        '/api/register',
-        $dados
-    );
-
-    $segundaResposta
-        ->assertCreated()
-        ->assertJsonPath(
-            'tipo_autenticacao',
-            'bearer'
-        )
-        ->assertJsonPath(
-            'user.email',
-            self::EMAIL
-        )
-        ->assertJsonStructure([
-            'user',
-            'token',
+     * Permite uma nova tentativa de cadastro
+     * apos uma falha temporaria na emissao do token.
+     */
+    public function test_permite_novo_cadastro_apos_rollback(): void
+    {
+        config([
+            'sanctum.expiration' => 120,
         ]);
 
-    $usuarioId = $segundaResposta->json(
-        'user.id'
-    );
+        $falhaSimulada = false;
 
-    // Confirma que a conta foi criada.
-    $this->assertDatabaseHas('users', [
-        'id' => $usuarioId,
-        'email' => self::EMAIL,
-    ]);
+        // Simula uma falha apenas na primeira tentativa.
+        DB::listen(
+            function (QueryExecuted $evento) use (
+                &$falhaSimulada
+            ): void {
 
-    // Confirma que o token pertence ao novo usuario.
-    $this->assertDatabaseHas(
-        'personal_access_tokens',
-        [
-            'tokenable_id' => $usuarioId,
-            'tokenable_type' => \App\Models\User::class,
-        ]
-    );
+                if (
+                    $falhaSimulada
+                    || ! $this->insercaoDeToken($evento->sql)
+                ) {
 
-    // Impede contas ou tokens duplicados.
-    $this->assertDatabaseCount(
-        'users',
-        1
-    );
+                    return;
+                }
 
-    $this->assertDatabaseCount(
-        'personal_access_tokens',
-        1
-    );
+                $falhaSimulada = true;
 
-    $this->assertGuest('web');
+                throw new RuntimeException(
+                    'Falha temporaria na emissao do token.'
+                );
+            }
+        );
+
+        // Dados utilizados nas duas tentativas.
+        $dados = [
+            'name' => 'Aluno de Teste',
+            'email' => self::EMAIL,
+            'password' => self::SENHA,
+        ];
+
+        // PRIMEIRA TENTATIVA
+        //
+        // A emissao do token falha e toda
+        // a operacao deve ser desfeita.
+        $primeiraResposta = $this->postJson(
+            '/api/register',
+            $dados
+        );
+
+        $this->assertTrue(
+            $falhaSimulada
+        );
+
+        $primeiraResposta
+            ->assertStatus(500)
+            ->assertJsonMissingPath('token');
+
+        $this->assertDatabaseMissing('users', [
+            'email' => self::EMAIL,
+        ]);
+
+        $this->assertDatabaseCount(
+            'personal_access_tokens',
+            0
+        );
+
+        $this->assertGuest('web');
+
+        // SEGUNDA TENTATIVA
+        //
+        // A falha temporaria ja foi simulada.
+        // O cadastro deve funcionar normalmente.
+        $segundaResposta = $this->postJson(
+            '/api/register',
+            $dados
+        );
+
+        $segundaResposta
+            ->assertCreated()
+            ->assertJsonPath(
+                'tipo_autenticacao',
+                'bearer'
+            )
+            ->assertJsonPath(
+                'user.email',
+                self::EMAIL
+            )
+            ->assertJsonStructure([
+                'user',
+                'token',
+            ]);
+
+        $usuarioId = $segundaResposta->json(
+            'user.id'
+        );
+
+        // Confirma que a conta foi criada.
+        $this->assertDatabaseHas('users', [
+            'id' => $usuarioId,
+            'email' => self::EMAIL,
+        ]);
+
+        // Confirma que o token pertence ao novo usuario.
+        $this->assertDatabaseHas(
+            'personal_access_tokens',
+            [
+                'tokenable_id' => $usuarioId,
+                'tokenable_type' => User::class,
+            ]
+        );
+
+        // Impede contas ou tokens duplicados.
+        $this->assertDatabaseCount(
+            'users',
+            1
+        );
+
+        $this->assertDatabaseCount(
+            'personal_access_tokens',
+            1
+        );
+
+        $this->assertGuest('web');
     }
 }

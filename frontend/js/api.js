@@ -7,6 +7,14 @@
 
     const METODOS_SEGUROS = ['GET', 'HEAD', 'OPTIONS'];
 
+    // Configuracao compartilhada pelas requisicoes da API e do Sanctum.
+    const OPCOES_SEGURAS = Object.freeze({
+        mode: 'cors',
+        credentials: 'include',
+        redirect: 'error',
+        cache: 'no-store'
+    });
+
     /**
      * Recupera o valor de um cookie pelo nome.
      * Um cookie malformado e tratado como ausente.
@@ -66,10 +74,7 @@
             `${BASE_URL}/sanctum/csrf-cookie`,
             {
                 method: 'GET',
-                mode: 'cors',
-                credentials: 'include',
-                redirect: 'error',
-                cache: 'no-store',
+                ...OPCOES_SEGURAS,
                 headers: {
                     'Accept': 'application/json'
                 }
@@ -143,10 +148,7 @@
             ...fetchOptions,
             method,
             headers,
-            mode: 'cors',
-            credentials: 'include',
-            redirect: 'error',
-            cache: 'no-store'
+            ...OPCOES_SEGURAS
         });
 
         // Nao repete automaticamente operacoes que falharam.

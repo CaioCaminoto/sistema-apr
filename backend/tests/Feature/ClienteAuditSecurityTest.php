@@ -47,7 +47,7 @@ class ClienteAuditSecurityTest extends TestCase
         ]);
 
         Log::forgetChannel('auditoria');
-        $handler = new TestHandler();
+        $handler = new TestHandler;
         Log::channel('auditoria')->getLogger()->setHandlers([$handler]);
 
         return $handler;
@@ -107,7 +107,7 @@ class ClienteAuditSecurityTest extends TestCase
         $this->assertSame([], $registro->extra);
 
         // Alem da lista exata de campos, verifica a saida formatada.
-        $conteudo = (new LineFormatter())->format($registro);
+        $conteudo = (new LineFormatter)->format($registro);
         foreach ([
             'CLIENTE_FICTICIO_AUDIT',
             'ENDERECO_FICTICIO_AUDIT',
@@ -322,6 +322,7 @@ class ClienteAuditSecurityTest extends TestCase
         try {
             Cliente::$evento(function () use (&$executado): bool {
                 $executado = true;
+
                 return false;
             });
 

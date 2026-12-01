@@ -1,3 +1,4 @@
+/* Reset e tipografia do documento */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -5,12 +6,14 @@
     font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Área de visualização */
 body {
     background-color: #e5e7eb;
     color: #000000;
     padding: 18px;
 }
 
+/* Barra de ações e botões */
 .barra-acoes {
     max-width: 210mm;
     margin: 0 auto 14px auto;
@@ -63,6 +66,7 @@ body {
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
 }
 
+/* Estilos gerais das tabelas */
 table {
     width: 100%;
     border-collapse: collapse;
@@ -80,6 +84,7 @@ th, td {
     color: #000000;
 }
 
+/* Cabeçalho institucional */
 .tabela-cabecalho td {
     vertical-align: middle;
 }
@@ -111,6 +116,7 @@ th, td {
     font-size: 10.5px;
 }
 
+/* Campos do documento */
 .celula-campo {
     height: 30px;
     padding: 2px 6px 3px 6px;
@@ -136,6 +142,7 @@ th, td {
     vertical-align: middle;
 }
 
+/* Cabeçalhos das tabelas */
 .faixa-titulo {
     background-color: #e6e6e6;
     text-align: center;
@@ -146,6 +153,7 @@ th, td {
     vertical-align: middle;
 }
 
+/* Etapas e medidas de controle */
 .tabela-etapas td {
     height: 48px;
     font-size: 9.5px;
@@ -176,6 +184,7 @@ th, td {
     white-space: pre-line;
 }
 
+/* Executantes */
 .tabela-executantes td {
     height: 21px;
     font-size: 10px;
@@ -183,6 +192,7 @@ th, td {
     padding: 2px 6px;
 }
 
+/* Responsável técnico e assinatura */
 .tabela-responsavel td {
     padding: 6px 8px;
     font-size: 10.5px;
@@ -193,12 +203,14 @@ th, td {
     height: 32px;
 }
 
+/* Mensagens de carregamento e erro */
 .aviso-status {
     text-align: center;
     padding: 40px;
     font-size: 14px;
 }
 
+/* Configuração de impressão A4 */
 @media print {
 
     @page {
@@ -224,12 +236,27 @@ th, td {
         padding: 0;
         box-shadow: none;
     }
-
 }
 
 /* Estilos antes definidos no HTML e no JavaScript. */
-.apr-logo-impressao { width: 132px; height: auto; display: inline-block; }
-.apr-exec-nome { width: 44.5%; }
-.apr-exec-funcao { width: 30%; }
-.apr-exec-matricula { width: 20%; }
-td.apr-exec-matricula { text-align: center; }
+.apr-logo-impressao {
+    width: 132px;
+    height: auto;
+    display: inline-block;
+}
+
+.apr-exec-nome {
+    width: 44.5%;
+}
+
+.apr-exec-funcao {
+    width: 30%;
+}
+
+.apr-exec-matricula {
+    width: 20%;
+}
+
+td.apr-exec-matricula {
+    text-align: center;
+}

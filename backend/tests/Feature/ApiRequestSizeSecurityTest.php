@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Laravel\Sanctum\Sanctum;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -62,7 +62,7 @@ class ApiRequestSizeSecurityTest extends TestCase
         int $tamanho,
         int $statusEsperado
     ): void {
-        $conteudo = '{}' . str_repeat(
+        $conteudo = '{}'.str_repeat(
             ' ',
             $tamanho - 2
         );
@@ -90,8 +90,7 @@ class ApiRequestSizeSecurityTest extends TestCase
         if ($statusEsperado === 413) {
 
             $resposta->assertExactJson([
-                'message' =>
-                    'O tamanho da requisicao excede o limite permitido.',
+                'message' => 'O tamanho da requisicao excede o limite permitido.',
             ]);
 
             $resposta->assertJsonMissingPath('token');
@@ -141,7 +140,7 @@ class ApiRequestSizeSecurityTest extends TestCase
         int $tamanho,
         int $statusEsperado
     ): void {
-        $conteudo = '{}' . str_repeat(
+        $conteudo = '{}'.str_repeat(
             ' ',
             $tamanho - 2
         );
@@ -169,8 +168,7 @@ class ApiRequestSizeSecurityTest extends TestCase
         if ($statusEsperado === 413) {
 
             $resposta->assertExactJson([
-                'message' =>
-                    'O tamanho da requisicao excede o limite permitido.',
+                'message' => 'O tamanho da requisicao excede o limite permitido.',
             ]);
         }
 
@@ -202,8 +200,7 @@ class ApiRequestSizeSecurityTest extends TestCase
         $resposta
             ->assertStatus(413)
             ->assertExactJson([
-                'message' =>
-                    'O tamanho da requisicao excede o limite permitido.',
+                'message' => 'O tamanho da requisicao excede o limite permitido.',
             ]);
 
         $this->assertDatabaseCount(
@@ -224,7 +221,7 @@ class ApiRequestSizeSecurityTest extends TestCase
             'cors.allowed_origins' => [$origem],
         ]);
 
-        $conteudo = '{}' . str_repeat(
+        $conteudo = '{}'.str_repeat(
             ' ',
             self::LIMITE_AUTH - 1
         );
@@ -267,7 +264,7 @@ class ApiRequestSizeSecurityTest extends TestCase
         $resposta->assertHeaderMissing('Last-Modified');
     }
 
-        /**
+    /**
      * Garante que uma APR com todos os campos
      * em seus limites maximos seja aceita.
      */

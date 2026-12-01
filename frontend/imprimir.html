@@ -1,29 +1,21 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Content-Security-Policy"
           content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' http://127.0.0.1:8000; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Análise Preliminar de Risco - APR</title>
-
     <link rel="stylesheet" href="css/imprimir.css">
-
 </head>
 
 <body>
-
     <div class="barra-acoes">
-
         <span>
             <strong>Layout APR — SENAI</strong>
             (Clique ao lado para salvar em PDF)
         </span>
-
         <div class="botoes">
-
             <button
                 type="button"
                 id="btn-imprimir"
@@ -32,7 +24,6 @@
             >
                 Imprimir / Salvar PDF
             </button>
-
             <button
                 type="button"
                 class="btn btn-voltar"
@@ -40,17 +31,12 @@
             >
                 Voltar ao Painel
             </button>
-
         </div>
-
     </div>
-
     <div class="folha-apr" id="conteudo-apr">
-
         <div class="aviso-status">
             Carregando documento...
         </div>
-
     </div>
 
     <!-- Estrutura fixa da ficha de impressão -->
@@ -58,27 +44,20 @@
         <!-- Cabeçalho Institucional -->
 
         <table class="tabela-cabecalho">
-
             <tr>
-
                 <td class="bloco-logo">
-
                     <img
                         src="img/logo-senai.png"
                         alt="SENAI"
                         class="apr-logo-impressao"
                     >
-
                 </td>
-
                 <td class="bloco-titulo">
 
                     ANÁLISE PRELIMINAR DE RISCO - APR
 
                 </td>
-
                 <td class="bloco-unidade">
-
                     <strong>SENAI</strong><br>
 
                     Av. Brasil, 2801.<br>
@@ -92,292 +71,177 @@
                     Fone: (19) 3471-2600
 
                 </td>
-
             </tr>
-
         </table>
-
 
         <!-- Dados do Cliente -->
 
         <table>
-
             <tr>
-
                 <td colspan="12" class="celula-campo">
-
                     <span class="campo-label">
                         CLIENTE
                     </span>
-
                     <div class="campo-valor" data-campo="cliente.nome"></div>
-
                 </td>
-
             </tr>
-
             <tr>
-
                 <td colspan="7" class="celula-campo">
-
                     <span class="campo-label">
                         ENDEREÇO
                     </span>
-
                     <div class="campo-valor" data-campo="cliente.endereco"></div>
-
                 </td>
-
                 <td colspan="2" class="celula-campo">
-
                     <span class="campo-label">
                         Nº.
                     </span>
-
                     <div class="campo-valor" data-campo="cliente.numero"></div>
-
                 </td>
-
                 <td colspan="3" class="celula-campo">
-
                     <span class="campo-label">
                         COMPLEMENTO
                     </span>
-
                     <div class="campo-valor" data-campo="cliente.complemento"></div>
-
                 </td>
-
             </tr>
-
             <tr>
-
                 <td colspan="5" class="celula-campo">
-
                     <span class="campo-label">
                         BAIRRO
                     </span>
-
                     <div class="campo-valor" data-campo="cliente.bairro"></div>
-
                 </td>
-
                 <td colspan="5" class="celula-campo">
-
                     <span class="campo-label">
                         CIDADE
                     </span>
-
                     <div class="campo-valor" data-campo="cliente.cidade"></div>
-
                 </td>
-
                 <td colspan="2" class="celula-campo">
-
                     <span class="campo-label">
                         ESTADO
                     </span>
-
                     <div class="campo-valor" data-campo="cliente.estado"></div>
-
                 </td>
-
             </tr>
-
             <tr>
-
                 <td colspan="3" class="celula-campo">
-
                     <span class="campo-label">
                         TEL. RESID.
                     </span>
-
                     <div class="campo-valor" data-campo="cliente.tel_residencial"></div>
-
                 </td>
-
                 <td colspan="3" class="celula-campo">
-
                     <span class="campo-label">
                         TEL. CEL.
                     </span>
-
                     <div class="campo-valor" data-campo="cliente.tel_celular"></div>
-
                 </td>
-
                 <td colspan="6" class="celula-campo">
-
                     <span class="campo-label">
                         E-MAIL
                     </span>
-
                     <div class="campo-valor" data-campo="cliente.email"></div>
-
                 </td>
-
             </tr>
-
         </table>
-
 
         <!-- Local e Atividade -->
 
         <table>
-
             <tr>
-
                 <td class="linha-inline">
-
                     <strong>LOCAL:</strong>
-
                     <span data-campo="apr.local"></span>
-
                 </td>
-
             </tr>
-
             <tr>
-
                 <td class="linha-inline">
-
                     <strong>ATIVIDADE:</strong>
-
                     <span data-campo="apr.atividade"></span>
-
                 </td>
-
             </tr>
-
         </table>
-
 
         <!-- Etapas da Atividade -->
 
         <table class="tabela-etapas">
-
             <thead>
-
                 <tr>
-
                     <th colspan="2" class="faixa-titulo">
                         ETAPA DA ATIVIDADE
                     </th>
-
                     <th rowspan="2" class="faixa-titulo col-riscos">
                         RISCOS ENVOLVIDOS
                     </th>
-
                     <th rowspan="2" class="faixa-titulo col-medidas">
                         MEDIDAS DE CONTROLE DE RISCO
                     </th>
-
                 </tr>
-
                 <tr>
-
                     <th class="faixa-titulo col-num">
                         Nº.
                     </th>
-
                     <th class="faixa-titulo col-desc">
                         DESCRIÇÃO
                     </th>
-
                 </tr>
-
             </thead>
-
             <tbody id="linhas-etapas"></tbody>
-
         </table>
-
 
         <!-- Executantes dos Serviços -->
 
         <table class="tabela-executantes">
-
             <thead>
-
                 <tr>
-
                     <th colspan="4" class="faixa-titulo">
                         EXECUTANTES DOS SERVIÇOS
                     </th>
-
                 </tr>
-
                 <tr>
-
                     <th class="faixa-titulo col-num">
                         Nº.
                     </th>
-
                     <th class="faixa-titulo apr-exec-nome">
                         NOME
                     </th>
-
                     <th class="faixa-titulo apr-exec-funcao">
                         FUNÇÃO
                     </th>
-
                     <th class="faixa-titulo apr-exec-matricula">
                         MATRÍCULA
                     </th>
-
                 </tr>
-
             </thead>
-
             <tbody id="linhas-executantes"></tbody>
-
         </table>
-
 
         <!-- Responsável Técnico -->
 
         <table class="tabela-responsavel">
-
             <thead>
-
                 <tr>
-
                     <th class="faixa-titulo">
                         RESPONSÁVEL TÉCNICO
                     </th>
-
                 </tr>
-
             </thead>
-
             <tbody>
-
                 <tr>
-
                     <td>
-
                         <strong>NOME:</strong>
-
                         <span data-campo="apr.responsavel_nome"></span>
-
                     </td>
-
                 </tr>
-
                 <tr>
-
                     <td class="linha-assinatura">
-
                         <strong>ASSINATURA:</strong>
-
                     </td>
-
                 </tr>
-
                 <tr>
-
                     <td>
-
                         <strong>DATA:</strong>
 
                         &nbsp; <span data-campo="data.dia"></span>
@@ -385,13 +249,9 @@
                         &nbsp;/&nbsp; <span data-campo="data.mes"></span>
 
                         &nbsp;/&nbsp; <span data-campo="data.ano"></span>
-
                     </td>
-
                 </tr>
-
             </tbody>
-
         </table>
     </template>
 
@@ -399,8 +259,5 @@
 
     <script src="js/api.js"></script>
     <script src="js/imprimir.js"></script>
-
-
 </body>
-
 </html>

@@ -4,10 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Session\SessionManager;
 use Illuminate\Session\Store;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -288,7 +288,7 @@ class SessionLifecycleSecurityTest extends TestCase
         ]);
 
         $resposta = $this->get(
-            $url . '/sanctum/csrf-cookie'
+            $url.'/sanctum/csrf-cookie'
         );
 
         $resposta->assertNoContent();
@@ -300,13 +300,11 @@ class SessionLifecycleSecurityTest extends TestCase
         );
 
         $sessao = $cookies->first(
-            fn ($cookie) =>
-                $cookie->getName() === config('session.cookie')
+            fn ($cookie) => $cookie->getName() === config('session.cookie')
         );
 
         $csrf = $cookies->first(
-            fn ($cookie) =>
-                $cookie->getName() === 'XSRF-TOKEN'
+            fn ($cookie) => $cookie->getName() === 'XSRF-TOKEN'
         );
 
         $this->assertNotNull($sessao);

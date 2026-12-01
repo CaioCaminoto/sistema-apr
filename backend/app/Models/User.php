@@ -5,6 +5,8 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -16,10 +18,11 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasApiTokens;
+    use HasApiTokens, HasFactory, Notifiable;
 
     // Perfis de acesso.
     public const ROLE_ALUNO = 'aluno';
+
     public const ROLE_ADMIN = 'admin';
 
     /**
@@ -31,6 +34,20 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Localiza e-mails equivalentes, preservando contas antigas.
+     */
+    #[Scope]
+    protected function emailEquivalente(
+        Builder $query,
+        string $email
+    ): Builder {
+        return $query->whereRaw(
+            'LOWER(TRIM(email)) = LOWER(TRIM(?))',
+            [$email]
+        );
     }
 
     /**

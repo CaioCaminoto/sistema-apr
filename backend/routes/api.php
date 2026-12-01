@@ -21,7 +21,6 @@ Route::post('/register', [AuthController::class, 'register'])
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:login');
 
-
 // ==========================================
 // ROTAS PROTEGIDAS POR AUTENTICACAO
 // ==========================================
@@ -35,7 +34,6 @@ Route::middleware('auth:sanctum')->group(function () {
     // Permanece disponivel mesmo durante
     // um bloqueio por excesso de requisicoes.
     Route::post('/logout', [AuthController::class, 'logout']);
-
 
     // ==========================================
     // ROTAS AUTENTICADAS COM RATE LIMITING
@@ -57,7 +55,6 @@ Route::middleware('auth:sanctum')->group(function () {
                 );
             });
 
-
             // ==========================================
             // GERENCIAMENTO DE CLIENTES
             // ==========================================
@@ -67,7 +64,6 @@ Route::middleware('auth:sanctum')->group(function () {
                 ClienteController::class
             );
 
-
             // ==========================================
             // GERENCIAMENTO DE APRS
             // ==========================================
@@ -76,7 +72,6 @@ Route::middleware('auth:sanctum')->group(function () {
                 'aprs',
                 AprController::class
             );
-
 
             // ==========================================
             // CATALOGO DE RISCOS - CONSULTA
@@ -88,13 +83,12 @@ Route::middleware('auth:sanctum')->group(function () {
                 CatalogoRiscoController::class
             )->only(['index', 'show']);
 
-
             // ==========================================
             // CATALOGO DE RISCOS - ADMINISTRACAO
             // ==========================================
 
             // Alteracoes exclusivas de administradores.
-            Route::middleware('role:' . User::ROLE_ADMIN)
+            Route::middleware('role:'.User::ROLE_ADMIN)
                 ->group(function () {
 
                     Route::apiResource(

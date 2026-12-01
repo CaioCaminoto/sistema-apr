@@ -5,35 +5,24 @@
     <meta http-equiv="Content-Security-Policy"
           content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' http://127.0.0.1:8000; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Painel do Aluno - Sistema APR</title>
-
     <link rel="stylesheet" href="style.css">
-
     <link rel="stylesheet" href="css/dashboard.css">
-
 </head>
 
 <body>
-
     <header class="topbar">
-
         <div class="marca">
-
             <img
                 src="img/logo-senai.png"
                 alt="SENAI"
                 class="logo-senai"
             >
-
             <h1>Sistema APR — Painel do Aluno</h1>
-
         </div>
 
         <div class="header-actions">
-
             <span id="nome-aluno"></span>
-
             <button
                 type="button"
                 id="btn-sair"
@@ -42,13 +31,10 @@
             >
                 Sair
             </button>
-
         </div>
-
     </header>
 
     <main class="container">
-
         <div
             id="alerta-geral"
             class="alerta"
@@ -59,11 +45,8 @@
         <!-- Lista de APRs do Aluno -->
 
         <section id="secao-lista-aprs" class="card hidden">
-
             <div class="bloco-topo">
-
                 <h2>Minhas APRs Registradas</h2>
-
                 <button
                     type="button"
                     class="btn btn-primary"
@@ -71,23 +54,17 @@
                 >
                     + Nova APR
                 </button>
-
             </div>
-
             <div id="lista-aprs">
                 <p>Carregando suas APRs...</p>
             </div>
-
         </section>
 
         <!-- Formulário de Nova APR -->
 
         <section id="secao-nova-apr" class="card hidden">
-
             <div class="bloco-topo">
-
                 <h2>Preencher Nova APR</h2>
-
                 <button
                     type="button"
                     class="btn btn-secondary btn-sm"
@@ -95,19 +72,15 @@
                 >
                     Fechar
                 </button>
-
             </div>
 
             <form id="form-apr">
-
                 <!-- Histórico de APRs -->
 
                 <div class="historico-box">
-
                     <label for="historico_apr">
                         Reutilizar dados de uma APR anterior (opcional)
                     </label>
-
                     <select
                         id="historico_apr"
                         disabled
@@ -116,7 +89,6 @@
                             Carregando histórico de APRs...
                         </option>
                     </select>
-
                     <small>
                         Copia cliente, local, atividade, responsável técnico,
                         as etapas (descrição, riscos e EPIs) e os executantes
@@ -125,23 +97,18 @@
                         A data de emissão continua sendo a de hoje.
                         Revise tudo antes de salvar.
                     </small>
-
                 </div>
 
                 <!-- Seleção e cadastro de cliente -->
 
                 <div class="form-group">
-
                     <label for="cliente_id">Cliente / Empresa</label>
-
                     <div class="apr-cliente-linha">
-
                         <select id="cliente_id" required>
                             <option value="">
                                 Selecione um cliente...
                             </option>
                         </select>
-
                         <button
                             type="button"
                             class="btn btn-secondary"
@@ -149,176 +116,132 @@
                         >
                             + Novo Cliente
                         </button>
-
                     </div>
-
                 </div>
 
                 <!-- Cadastro rápido de cliente -->
-
                 <div id="box-novo-cliente" class="sub-card hidden">
-
                     <h4 class="apr-cliente-titulo">
                         Cadastrar Novo Cliente
                     </h4>
-
                     <p class="apr-cliente-ajuda">
                         Já vem preenchido com os dados do SENAI Americana.
                         Altere se o cliente for outro.
                     </p>
 
                     <div class="grid-2">
-
                         <div class="form-group">
-
                             <label for="cli-nome">
                                 Nome / Razão Social *
                             </label>
-
                             <input
                                 type="text"
                                 id="cli-nome"
                                 value="SENAI Americana"
                                 placeholder="Ex: Metalúrgica Americana Ltda"
                             >
-
                         </div>
 
                         <div class="form-group">
-
                             <label for="cli-email">E-mail *</label>
-
                             <input
                                 type="email"
                                 id="cli-email"
                                 value="secretaria507@sp.senai.br"
                                 placeholder="contato@empresa.com.br"
                             >
-
                         </div>
-
                     </div>
 
                     <div class="grid-3">
-
                         <div class="form-group">
-
                             <label for="cli-endereco">Endereço *</label>
-
                             <input
                                 type="text"
                                 id="cli-endereco"
                                 value="Av. Brasil"
                                 placeholder="Av. Brasil"
                             >
-
                         </div>
 
                         <div class="form-group">
-
                             <label for="cli-numero">Número *</label>
-
                             <input
                                 type="text"
                                 id="cli-numero"
                                 value="2801"
                                 placeholder="2801"
                             >
-
                         </div>
 
                         <div class="form-group">
-
                             <label for="cli-complemento">
                                 Complemento
                             </label>
-
                             <input
                                 type="text"
                                 id="cli-complemento"
                                 placeholder="Galpão 2"
                             >
-
                         </div>
-
                     </div>
 
                     <div class="grid-3">
-
                         <div class="form-group">
-
                             <label for="cli-bairro">Bairro *</label>
-
                             <input
                                 type="text"
                                 id="cli-bairro"
                                 value="Parque Residencial Nardini"
                                 placeholder="Jardim Glória"
                             >
-
                         </div>
 
                         <div class="form-group">
-
                             <label for="cli-cidade">Cidade *</label>
-
                             <input
                                 type="text"
                                 id="cli-cidade"
                                 value="Americana"
                             >
-
                         </div>
 
                         <div class="form-group">
-
                             <label for="cli-estado">
                                 Estado (UF) *
                             </label>
-
                             <input
                                 type="text"
                                 id="cli-estado"
                                 value="SP"
                                 maxlength="2"
                             >
-
                         </div>
-
                     </div>
 
                     <div class="grid-2">
-
                         <div class="form-group">
-
                             <label for="cli-tel-res">Telefone Fixo</label>
-
                             <input
                                 type="text"
                                 id="cli-tel-res"
                                 value="(19) 3471-2600"
                                 placeholder="(19) 3461-0000"
                             >
-
                         </div>
 
                         <div class="form-group">
-
                             <label for="cli-tel-cel">
                                 Telefone Celular *
                             </label>
-
                             <input
                                 type="text"
                                 id="cli-tel-cel"
                                 value="(19) 3471-2600"
                                 placeholder="(19) 99999-0000"
                             >
-
                         </div>
-
                     </div>
-
                     <button
                         type="button"
                         id="btn-salvar-cliente"
@@ -326,100 +249,77 @@
                     >
                         Salvar Cliente
                     </button>
-
                 </div>
 
                 <!-- Cabeçalho da atividade -->
 
                 <div class="grid-2">
-
                     <div class="form-group">
-
                         <label for="local">
                             Local do Serviço *
                         </label>
-
                         <input
                             type="text"
                             id="local"
                             required
                             placeholder="Ex: Oficina de Manutenção"
                         >
-
                     </div>
 
                     <div class="form-group">
-
                         <label for="data_emissao">
                             Data de Emissão *
                         </label>
-
                         <input
                             type="date"
                             id="data_emissao"
                             required
                         >
-
                     </div>
-
                 </div>
 
                 <div class="form-group">
-
                     <label for="atividade">
                         Atividade a ser Executada *
                     </label>
-
                     <input
                         type="text"
                         id="atividade"
                         required
                         placeholder="Descreva a atividade"
                     >
-
                 </div>
 
                 <div class="grid-2">
-
                     <div class="form-group">
-
                         <label for="responsavel_nome">
                             Responsável Técnico (Instrutor / Engenheiro) *
                         </label>
-
                         <input
                             type="text"
                             id="responsavel_nome"
                             required
                             placeholder="Nome do responsável"
                         >
-
                     </div>
 
                     <div class="form-group">
-
                         <label for="responsavel_crea">
                             Registro CREA / CFT (opcional)
                         </label>
-
                         <input
                             type="text"
                             id="responsavel_crea"
                             placeholder="Ex: SP-506123456/D"
                         >
-
                     </div>
-
                 </div>
-
                 <hr class="apr-separador">
 
                 <!-- Etapas da atividade -->
 
                 <div class="bloco-topo">
-
                     <h3>Etapas da Atividade, Riscos e EPIs</h3>
-
                     <button
                         type="button"
                         class="btn btn-secondary btn-sm"
@@ -427,19 +327,14 @@
                     >
                         + Adicionar Etapa
                     </button>
-
                 </div>
-
                 <div id="container-etapas"></div>
-
                 <hr class="apr-separador">
 
                 <!-- Executantes -->
 
                 <div class="bloco-topo">
-
                     <h3>Executantes da Atividade (Equipe)</h3>
-
                     <button
                         type="button"
                         class="btn btn-secondary btn-sm"
@@ -447,13 +342,10 @@
                     >
                         + Adicionar Executante
                     </button>
-
                 </div>
-
                 <div id="container-executantes"></div>
 
                 <div class="apr-form-acoes">
-
                     <button
                         type="submit"
                         id="btn-salvar-apr"
@@ -461,156 +353,113 @@
                     >
                         Salvar APR e Gerar Ficha
                     </button>
-
                 </div>
-
             </form>
-
         </section>
-
     </main>
 
     <!-- Template para criação das etapas -->
 
     <template id="template-etapa">
-
         <div class="bloco-item etapa-item">
-
             <div class="bloco-topo">
-
                 <strong class="titulo-etapa">Etapa</strong>
-
                 <button
                     type="button"
                     class="btn btn-danger btn-sm btn-remover-etapa"
                 >
                     Remover
                 </button>
-
             </div>
 
             <div class="catalogo-box">
-
                 <label>
                     Automação: Preencher Riscos e EPIs do Catálogo
                 </label>
-
                 <select class="select-catalogo"></select>
-
             </div>
 
             <div class="form-group">
-
                 <label>Descrição da Etapa *</label>
-
                 <input
                     type="text"
                     class="etapa-descricao"
                     required
                     placeholder="Descreva o passo da atividade"
                 >
-
             </div>
 
             <div class="grid-2">
-
                 <div class="form-group">
-
                     <label>Riscos Envolvidos *</label>
-
                     <textarea
                         rows="3"
                         class="etapa-riscos"
                         required
                         placeholder="Riscos identificados nesta etapa"
                     ></textarea>
-
                 </div>
 
                 <div class="form-group">
-
                     <label>
                         EPIs Obrigatórios e Medidas de Controle *
                     </label>
-
                     <textarea
                         rows="3"
                         class="etapa-medidas"
                         required
                         placeholder="EPIs e medidas preventivas"
                     ></textarea>
-
                 </div>
-
             </div>
-
         </div>
-
     </template>
 
     <!-- Template para criação dos executantes -->
 
     <template id="template-executante">
-
         <div class="bloco-item executante-item">
-
             <div class="bloco-topo">
-
                 <strong>Executante</strong>
-
                 <button
                     type="button"
                     class="btn btn-danger btn-sm btn-remover-executante"
                 >
                     Remover
                 </button>
-
             </div>
 
             <div class="grid-3">
-
                 <div class="form-group">
-
                     <label>Nome Completo *</label>
-
                     <input
                         type="text"
                         class="exec-nome"
                         required
                         placeholder="Nome do aluno/executante"
                     >
-
                 </div>
 
                 <div class="form-group">
-
                     <label>Função *</label>
-
                     <input
                         type="text"
                         class="exec-funcao"
                         required
                         placeholder="Ex: Aluno / Eletricista"
                     >
-
                 </div>
 
                 <div class="form-group">
-
                     <label>Matrícula / RA (opcional)</label>
-
                     <input
                         type="text"
                         class="exec-matricula"
                         placeholder="Ex: 20261045"
                     >
-
                 </div>
-
             </div>
-
         </div>
-
     </template>
 
     <!-- Serviço centralizado da API -->
@@ -618,6 +467,5 @@
     <script src="js/api.js"></script>
 
     <script src="js/dashboard.js"></script>
-
 </body>
 </html>

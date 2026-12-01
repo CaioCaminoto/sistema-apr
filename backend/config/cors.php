@@ -5,11 +5,10 @@ $allowedOrigins = array_values(array_unique(array_filter(
         'trim',
         explode(',', (string) env('CORS_ALLOWED_ORIGINS', ''))
     ),
-    static fn (string $origin): bool =>
-        preg_match(
-            '~^https?://[a-zA-Z0-9.-]+(?::[0-9]{1,5})?$~D',
-            $origin
-        ) === 1
+    static fn (string $origin): bool => preg_match(
+        '~^https?://[a-zA-Z0-9.-]+(?::[0-9]{1,5})?$~D',
+        $origin
+    ) === 1
 )));
 
 return [

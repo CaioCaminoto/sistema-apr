@@ -52,8 +52,8 @@ class AprTransactionTest extends TestCase
 
         return [
             'cliente_id' => $clienteId,
-            'local' => $prefixo . ' - Local',
-            'atividade' => $prefixo . ' - Atividade',
+            'local' => $prefixo.' - Local',
+            'atividade' => $prefixo.' - Atividade',
             'responsavel_nome' => 'Responsavel de Teste',
             'responsavel_crea' => null,
             'data_emissao' => '2026-11-30',
@@ -61,13 +61,13 @@ class AprTransactionTest extends TestCase
             'etapas' => [
                 [
                     'numero_etapa' => 1,
-                    'descricao' => $prefixo . ' - Etapa 1',
+                    'descricao' => $prefixo.' - Etapa 1',
                     'riscos_envolvidos' => 'Texto de teste',
                     'medidas_controle' => 'Texto de teste',
                 ],
                 [
                     'numero_etapa' => 2,
-                    'descricao' => $prefixo . ' - Etapa 2',
+                    'descricao' => $prefixo.' - Etapa 2',
                     'riscos_envolvidos' => 'Texto de teste',
                     'medidas_controle' => 'Texto de teste',
                 ],
@@ -75,12 +75,12 @@ class AprTransactionTest extends TestCase
 
             'executantes' => [
                 [
-                    'nome' => $prefixo . ' - Executante 1',
+                    'nome' => $prefixo.' - Executante 1',
                     'funcao' => 'Aluno',
                     'matricula' => null,
                 ],
                 [
-                    'nome' => $prefixo . ' - Executante 2',
+                    'nome' => $prefixo.' - Executante 2',
                     'funcao' => 'Aluno',
                     'matricula' => null,
                 ],
@@ -428,31 +428,27 @@ class AprTransactionTest extends TestCase
             $this->assertDatabaseHas('etapa_aprs', [
                 'apr_id' => $apr['id'],
                 'numero_etapa' => $numero,
-                'descricao' =>
-                    'Atualizado - Etapa ' . $numero,
+                'descricao' => 'Atualizado - Etapa '.$numero,
             ]);
 
             $this->assertDatabaseHas(
                 'executante_a_p_r_s',
                 [
                     'apr_id' => $apr['id'],
-                    'nome' =>
-                        'Atualizado - Executante ' . $numero,
+                    'nome' => 'Atualizado - Executante '.$numero,
                 ]
             );
 
             $this->assertDatabaseMissing('etapa_aprs', [
                 'apr_id' => $apr['id'],
-                'descricao' =>
-                    'Original - Etapa ' . $numero,
+                'descricao' => 'Original - Etapa '.$numero,
             ]);
 
             $this->assertDatabaseMissing(
                 'executante_a_p_r_s',
                 [
                     'apr_id' => $apr['id'],
-                    'nome' =>
-                        'Original - Executante ' . $numero,
+                    'nome' => 'Original - Executante '.$numero,
                 ]
             );
         }

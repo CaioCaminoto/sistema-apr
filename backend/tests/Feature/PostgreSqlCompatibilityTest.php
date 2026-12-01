@@ -113,7 +113,7 @@ class PostgreSqlCompatibilityTest extends TestCase
             );
 
             $response = $this->deleteJson(
-                '/api/clientes/' . $cliente->id
+                '/api/clientes/'.$cliente->id
             );
 
         } finally {
@@ -169,7 +169,7 @@ class PostgreSqlCompatibilityTest extends TestCase
         $exception = $this->criarExcecao(
             '23001',
             7,
-            'restrict violation: ' . self::DETALHE_INTERNO
+            'restrict violation: '.self::DETALHE_INTERNO
         );
 
         $response = $this->simularFalhaNaExclusao(
@@ -190,7 +190,7 @@ class PostgreSqlCompatibilityTest extends TestCase
         $exception = $this->criarExcecao(
             '23503',
             7,
-            'foreign key violation: ' . self::DETALHE_INTERNO
+            'foreign key violation: '.self::DETALHE_INTERNO
         );
 
         $response = $this->simularFalhaNaExclusao(
@@ -212,7 +212,7 @@ class PostgreSqlCompatibilityTest extends TestCase
             '23000',
             19,
             'FOREIGN KEY constraint failed: '
-                . self::DETALHE_INTERNO,
+                .self::DETALHE_INTERNO,
             'sqlite'
         );
 
@@ -237,7 +237,7 @@ class PostgreSqlCompatibilityTest extends TestCase
             '23000',
             19,
             'UNIQUE constraint failed: '
-                . self::DETALHE_INTERNO,
+                .self::DETALHE_INTERNO,
             'sqlite'
         );
 
@@ -265,7 +265,7 @@ class PostgreSqlCompatibilityTest extends TestCase
         $exception = $this->criarExcecao(
             '23505',
             7,
-            'unique violation: ' . self::DETALHE_INTERNO
+            'unique violation: '.self::DETALHE_INTERNO
         );
 
         $response = $this->simularFalhaNaExclusao(
@@ -291,7 +291,7 @@ class PostgreSqlCompatibilityTest extends TestCase
         $exception = $this->criarExcecao(
             '42P01',
             7,
-            'undefined table: ' . self::DETALHE_INTERNO
+            'undefined table: '.self::DETALHE_INTERNO
         );
 
         $response = $this->simularFalhaNaExclusao(

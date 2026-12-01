@@ -11,6 +11,7 @@ class StoreAprRequest extends FormRequest
 {
     // Limites de validacao das APRs.
     public const MAX_ETAPAS = 50;
+
     public const MAX_EXECUTANTES = 50;
 
     /**
@@ -35,7 +36,7 @@ class StoreAprRequest extends FormRequest
             'cliente_id' => [
                 'bail',
                 'required',
-                new InteiroSemCoercao(),
+                new InteiroSemCoercao,
                 'integer',
                 'min:1',
                 Rule::exists('clientes', 'id')
@@ -88,7 +89,7 @@ class StoreAprRequest extends FormRequest
                 'array',
                 'list',
                 'min:1',
-                'max:' . self::MAX_ETAPAS,
+                'max:'.self::MAX_ETAPAS,
             ],
 
             'etapas.*' => [
@@ -99,7 +100,7 @@ class StoreAprRequest extends FormRequest
             'etapas.*.numero_etapa' => [
                 'bail',
                 'nullable',
-                new InteiroSemCoercao(),
+                new InteiroSemCoercao,
                 'integer',
                 'min:1',
                 'max:2147483647',
@@ -136,7 +137,7 @@ class StoreAprRequest extends FormRequest
                 'array',
                 'list',
                 'min:1',
-                'max:' . self::MAX_EXECUTANTES,
+                'max:'.self::MAX_EXECUTANTES,
             ],
 
             'executantes.*' => [
@@ -187,7 +188,7 @@ class StoreAprRequest extends FormRequest
             $lista = $this->input($campo);
 
             if (
-                !is_array($lista)
+                ! is_array($lista)
                 || count($lista) <= $limite
             ) {
                 continue;
@@ -200,7 +201,7 @@ class StoreAprRequest extends FormRequest
                 if (
                     str_starts_with(
                         $atributo,
-                        $campo . '.'
+                        $campo.'.'
                     )
                 ) {
                     unset($regras[$atributo]);
@@ -258,104 +259,71 @@ class StoreAprRequest extends FormRequest
     {
         return [
 
-            'cliente_id.required' =>
-                'Selecione um cliente.',
+            'cliente_id.required' => 'Selecione um cliente.',
 
-            'cliente_id.integer' =>
-                'O identificador do cliente deve ser inteiro.',
+            'cliente_id.integer' => 'O identificador do cliente deve ser inteiro.',
 
-            'cliente_id.min' =>
-                'O identificador do cliente e invalido.',
+            'cliente_id.min' => 'O identificador do cliente e invalido.',
 
-            'cliente_id.exists' =>
-                'O cliente informado nao esta disponivel.',
+            'cliente_id.exists' => 'O cliente informado nao esta disponivel.',
 
-            'local.required' =>
-                'Informe o local da atividade.',
+            'local.required' => 'Informe o local da atividade.',
 
-            'atividade.required' =>
-                'Informe a atividade.',
+            'atividade.required' => 'Informe a atividade.',
 
-            'responsavel_nome.required' =>
-                'Informe o nome do responsavel.',
+            'responsavel_nome.required' => 'Informe o nome do responsavel.',
 
-            'data_emissao.required' =>
-                'Informe a data de emissao.',
+            'data_emissao.required' => 'Informe a data de emissao.',
 
-            'data_emissao.string' =>
-                'A data de emissao deve ser um texto.',
+            'data_emissao.string' => 'A data de emissao deve ser um texto.',
 
-            'data_emissao.date_format' =>
-                'A data deve estar no formato AAAA-MM-DD.',
+            'data_emissao.date_format' => 'A data deve estar no formato AAAA-MM-DD.',
 
-            'data_emissao.not_regex' =>
-                'O ano da data de emissao deve ser maior que zero.',
+            'data_emissao.not_regex' => 'O ano da data de emissao deve ser maior que zero.',
 
-            'etapas.required' =>
-                'Adicione pelo menos uma etapa.',
+            'etapas.required' => 'Adicione pelo menos uma etapa.',
 
-            'etapas.min' =>
-                'Adicione pelo menos uma etapa.',
+            'etapas.min' => 'Adicione pelo menos uma etapa.',
 
-            'etapas.max' =>
-                'A APR pode possuir no maximo 50 etapas.',
+            'etapas.max' => 'A APR pode possuir no maximo 50 etapas.',
 
-            'etapas.list' =>
-                'A lista de etapas possui uma estrutura invalida.',
+            'etapas.list' => 'A lista de etapas possui uma estrutura invalida.',
 
-            'etapas.*.array' =>
-                'A etapa possui campos invalidos.',
+            'etapas.*.array' => 'A etapa possui campos invalidos.',
 
-            'etapas.*.numero_etapa.min' =>
-                'O numero da etapa deve ser positivo.',
+            'etapas.*.numero_etapa.min' => 'O numero da etapa deve ser positivo.',
 
-            'etapas.*.numero_etapa.max' =>
-                'O numero da etapa ultrapassa o limite permitido.',
+            'etapas.*.numero_etapa.max' => 'O numero da etapa ultrapassa o limite permitido.',
 
-            'etapas.*.descricao.required' =>
-                'Informe a descricao da etapa.',
+            'etapas.*.descricao.required' => 'Informe a descricao da etapa.',
 
-            'etapas.*.descricao.max' =>
-                'A descricao deve possuir ate 3000 caracteres.',
+            'etapas.*.descricao.max' => 'A descricao deve possuir ate 3000 caracteres.',
 
-            'etapas.*.riscos_envolvidos.required' =>
-                'Informe os riscos envolvidos.',
+            'etapas.*.riscos_envolvidos.required' => 'Informe os riscos envolvidos.',
 
-            'etapas.*.riscos_envolvidos.max' =>
-                'Os riscos devem possuir ate 3000 caracteres.',
+            'etapas.*.riscos_envolvidos.max' => 'Os riscos devem possuir ate 3000 caracteres.',
 
-            'etapas.*.medidas_controle.required' =>
-                'Informe as medidas de controle.',
+            'etapas.*.medidas_controle.required' => 'Informe as medidas de controle.',
 
-            'etapas.*.medidas_controle.max' =>
-                'As medidas devem possuir ate 5000 caracteres.',
+            'etapas.*.medidas_controle.max' => 'As medidas devem possuir ate 5000 caracteres.',
 
-            'executantes.required' =>
-                'Adicione pelo menos um executante.',
+            'executantes.required' => 'Adicione pelo menos um executante.',
 
-            'executantes.min' =>
-                'Adicione pelo menos um executante.',
+            'executantes.min' => 'Adicione pelo menos um executante.',
 
-            'executantes.max' =>
-                'A APR pode possuir no maximo 50 executantes.',
+            'executantes.max' => 'A APR pode possuir no maximo 50 executantes.',
 
-            'executantes.list' =>
-                'A lista de executantes possui uma estrutura invalida.',
+            'executantes.list' => 'A lista de executantes possui uma estrutura invalida.',
 
-            'executantes.*.array' =>
-                'O executante possui campos invalidos.',
+            'executantes.*.array' => 'O executante possui campos invalidos.',
 
-            'executantes.*.nome.required' =>
-                'Informe o nome do executante.',
+            'executantes.*.nome.required' => 'Informe o nome do executante.',
 
-            'executantes.*.funcao.required' =>
-                'Informe a funcao do executante.',
+            'executantes.*.funcao.required' => 'Informe a funcao do executante.',
 
-            'executantes.*.matricula.max' =>
-                'A matricula deve possuir ate 50 caracteres.',
+            'executantes.*.matricula.max' => 'A matricula deve possuir ate 50 caracteres.',
 
-            'not_regex' =>
-                'O campo :attribute possui caracteres invalidos.',
+            'not_regex' => 'O campo :attribute possui caracteres invalidos.',
 
         ];
     }

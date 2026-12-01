@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use App\Models\CatalogoRisco;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -189,7 +189,7 @@ class CatalogoRiscoAuthorizationTest extends TestCase
             'email' => 'aluno@example.com',
             'password' => 'Frase de teste 2026!',
         ])->assertCreated()
-          ->assertJsonPath('user.role', User::ROLE_ALUNO);
+            ->assertJsonPath('user.role', User::ROLE_ALUNO);
 
         $this->assertDatabaseHas('users', [
             'email' => 'aluno@example.com',
@@ -206,7 +206,7 @@ class CatalogoRiscoAuthorizationTest extends TestCase
             'password' => 'Frase de teste 2026!',
             'role' => 'admin',
         ])->assertUnprocessable()
-          ->assertJsonValidationErrors(['role']);
+            ->assertJsonValidationErrors(['role']);
 
         $this->assertDatabaseMissing('users', [
             'email' => 'usuario@example.com',

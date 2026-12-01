@@ -46,7 +46,7 @@ class CatalogoAuditSecurityTest extends TestCase
         ]);
 
         Log::forgetChannel('auditoria');
-        $handler = new TestHandler();
+        $handler = new TestHandler;
         Log::channel('auditoria')->getLogger()->setHandlers([$handler]);
 
         return $handler;
@@ -117,7 +117,7 @@ class CatalogoAuditSecurityTest extends TestCase
         ], $registro->context);
         $this->assertSame([], $registro->extra);
 
-        $conteudo = (new LineFormatter())->format($registro);
+        $conteudo = (new LineFormatter)->format($registro);
         foreach ([
             ...array_values($this->dadosCatalogo()),
             'ALTERACAO_FICTICIA_AUDIT',
@@ -217,6 +217,7 @@ class CatalogoAuditSecurityTest extends TestCase
             // Simula cancelamento explicito da operacao pelo Eloquent.
             CatalogoRisco::$evento(function () use (&$executado): bool {
                 $executado = true;
+
                 return false;
             });
             $resposta = $this->executarOperacao($operacao, $id);

@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Support\IdentificadorRota;
+
 class UpdateClienteRequest extends StoreClienteRequest
 {
     /**
@@ -9,25 +11,15 @@ class UpdateClienteRequest extends StoreClienteRequest
      */
     public function authorize(): bool
     {
-        if (!parent::authorize()) {
+        if (! parent::authorize()) {
             return false;
         }
 
         // Valida o identificador recebido pela rota.
-        $id = filter_var(
+        $id = IdentificadorRota::validarOuFalhar(
             $this->route('cliente'),
-            FILTER_VALIDATE_INT,
-            [
-                'options' => [
-                    'min_range' => 1,
-                ],
-            ]
+            'Cliente nao encontrado.'
         );
-
-        // Rejeita identificadores invalidos.
-        if ($id === false) {
-            abort(404, 'Cliente nao encontrado.');
-        }
 
         // Verifica se o cliente pertence ao usuario.
         $existe = $this->user()
@@ -36,7 +28,7 @@ class UpdateClienteRequest extends StoreClienteRequest
             ->exists();
 
         // Protege os registros de outros usuarios.
-        if (!$existe) {
+        if (! $existe) {
             abort(404, 'Cliente nao encontrado.');
         }
 

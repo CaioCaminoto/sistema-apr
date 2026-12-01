@@ -58,7 +58,7 @@ class AprValidationExpansionTest extends TestCase
         int $quantidade,
         bool $dentroDoLimite
     ): void {
-        $usuario = new User();
+        $usuario = new User;
 
         $usuario->setRawAttributes([
             'id' => 1,
@@ -86,7 +86,7 @@ class AprValidationExpansionTest extends TestCase
             ),
         ];
 
-        $request = new $classeRequest();
+        $request = new $classeRequest;
 
         $request->setUserResolver(
             fn () => $usuario
@@ -97,11 +97,10 @@ class AprValidationExpansionTest extends TestCase
 
         $regras = array_filter(
             $request->rules(),
-            static fn (string $atributo): bool =>
-                $atributo === $campo
+            static fn (string $atributo): bool => $atributo === $campo
                 || str_starts_with(
                     $atributo,
-                    $campo . '.'
+                    $campo.'.'
                 ),
             ARRAY_FILTER_USE_KEY
         );
@@ -118,11 +117,10 @@ class AprValidationExpansionTest extends TestCase
 
         $regrasFilhas = array_filter(
             array_keys($validator->getRules()),
-            static fn (string $atributo): bool =>
-                str_starts_with(
-                    $atributo,
-                    $campo . '.'
-                )
+            static fn (string $atributo): bool => str_starts_with(
+                $atributo,
+                $campo.'.'
+            )
         );
 
         if ($dentroDoLimite) {

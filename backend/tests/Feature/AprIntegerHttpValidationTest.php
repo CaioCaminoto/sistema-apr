@@ -148,7 +148,7 @@ class AprIntegerHttpValidationTest extends TestCase
             )
         );
 
-        if (!$valido) {
+        if (! $valido) {
 
             $camposInvalidos = [
                 'cliente_id',

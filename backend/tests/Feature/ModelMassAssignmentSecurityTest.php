@@ -107,7 +107,7 @@ class ModelMassAssignmentSecurityTest extends TestCase
     ): void {
 
         /** @var Model $model */
-        $model = new $classeModel();
+        $model = new $classeModel;
 
         // Preserva os atributos originais.
         $atributosOriginais = $model->getAttributes();

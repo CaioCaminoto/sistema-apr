@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Rules\SenhaCompativelComHash;
 
-class LoginRequest extends FormRequest
+class LoginRequest extends AutenticacaoRequest
 {
     /**
      * Permite o acesso publico ao login.
@@ -12,20 +12,6 @@ class LoginRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
-    }
-
-    /**
-     * Normaliza o e-mail antes da validacao.
-     */
-    protected function prepareForValidation(): void
-    {
-        $email = $this->input('email');
-
-        if (is_string($email)) {
-            $this->merge([
-                'email' => strtolower(trim($email, ' ')),
-            ]);
-        }
     }
 
     /**
@@ -49,25 +35,7 @@ class LoginRequest extends FormRequest
                 'string',
                 'max:1024',
 
-                function ($attribute, $value, $fail) {
-
-                    if (str_contains($value, "\0")) {
-                        $fail(
-                            'A senha possui caracteres invalidos.'
-                        );
-
-                        return;
-                    }
-
-                    if (
-                        config('hashing.driver', 'bcrypt') === 'bcrypt'
-                        && strlen($value) > 72
-                    ) {
-                        $fail(
-                            'A senha ultrapassa o limite de 72 bytes.'
-                        );
-                    }
-                },
+                new SenhaCompativelComHash,
             ],
         ];
     }
@@ -79,26 +47,19 @@ class LoginRequest extends FormRequest
     {
         return [
 
-            'email.required' =>
-                'Informe seu e-mail.',
+            'email.required' => 'Informe seu e-mail.',
 
-            'email.string' =>
-                'O e-mail deve ser um texto.',
+            'email.string' => 'O e-mail deve ser um texto.',
 
-            'email.email' =>
-                'Informe um e-mail valido.',
+            'email.email' => 'Informe um e-mail valido.',
 
-            'email.max' =>
-                'O e-mail deve possuir no maximo 255 caracteres.',
+            'email.max' => 'O e-mail deve possuir no maximo 255 caracteres.',
 
-            'password.required' =>
-                'Informe uma senha.',
+            'password.required' => 'Informe uma senha.',
 
-            'password.string' =>
-                'A senha deve ser um texto.',
+            'password.string' => 'A senha deve ser um texto.',
 
-            'password.max' =>
-                'A senha ultrapassa o tamanho permitido.',
+            'password.max' => 'A senha ultrapassa o tamanho permitido.',
         ];
     }
 }

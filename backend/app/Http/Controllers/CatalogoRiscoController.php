@@ -6,14 +6,13 @@ use App\Http\Requests\StoreCatalogoRiscoRequest;
 use App\Http\Requests\UpdateCatalogoRiscoRequest;
 use App\Models\CatalogoRisco;
 use App\Services\AuditoriaService;
+use App\Support\IdentificadorRota;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class CatalogoRiscoController extends Controller
 {
-    public function __construct(private readonly AuditoriaService $auditoria)
-    {
-    }
+    public function __construct(private readonly AuditoriaService $auditoria) {}
 
     /**
      * Lista os itens do catalogo de riscos.
@@ -42,7 +41,7 @@ class CatalogoRiscoController extends Controller
         $item = CatalogoRisco::create($dados);
 
         // Nao indica sucesso se um evento do model cancelar a criacao.
-        if (!$item->exists) {
+        if (! $item->exists) {
             abort(500);
         }
 
@@ -76,7 +75,7 @@ class CatalogoRiscoController extends Controller
         $item = $this->buscarItem($id);
 
         // Atualiza somente os campos validados.
-        if (!$item->update($request->validated())) {
+        if (! $item->update($request->validated())) {
             abort(500);
         }
 
@@ -126,20 +125,10 @@ class CatalogoRiscoController extends Controller
      */
     private function buscarItem(string $id): CatalogoRisco
     {
-        $idValidado = filter_var(
+        $idValidado = IdentificadorRota::validarOuFalhar(
             $id,
-            FILTER_VALIDATE_INT,
-            [
-                'options' => [
-                    'min_range' => 1,
-                ],
-            ]
+            'Item do catalogo nao encontrado.'
         );
-
-        // Rejeita identificadores invalidos.
-        if ($idValidado === false) {
-            abort(404, 'Item do catalogo nao encontrado.');
-        }
 
         return CatalogoRisco::query()
             ->findOrFail($idValidado);

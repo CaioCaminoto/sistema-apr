@@ -150,15 +150,13 @@ class SecureErrorHandlingTest extends TestCase
 
         Route::post('/api/teste-erro-csrf', function () {
 
-            throw new TokenMismatchException();
-
+            throw new TokenMismatchException;
         });
 
         $this->postJson('/api/teste-erro-csrf')
             ->assertStatus(419)
             ->assertExactJson([
-                'message' =>
-                    'Sessao expirada ou token CSRF invalido. Tente novamente.',
+                'message' => 'Sessao expirada ou token CSRF invalido. Tente novamente.',
             ]);
     }
 
@@ -230,8 +228,7 @@ class SecureErrorHandlingTest extends TestCase
             ->assertStatus(503)
             ->assertHeader('Retry-After', '60')
             ->assertExactJson([
-                'message' =>
-                    'Servico temporariamente indisponivel.',
+                'message' => 'Servico temporariamente indisponivel.',
             ]);
     }
 }

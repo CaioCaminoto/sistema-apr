@@ -92,8 +92,8 @@ class AprClientConsistencyTest extends TestCase
                 // Identifica a consulta utilizada
                 // pela regra exists no SQLite.
                 if (
-                    !str_contains($sql, 'count(')
-                    || !str_contains($sql, '"clientes"')
+                    ! str_contains($sql, 'count(')
+                    || ! str_contains($sql, '"clientes"')
                 ) {
                     return;
                 }

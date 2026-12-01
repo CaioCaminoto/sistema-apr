@@ -140,7 +140,7 @@ class CorsSecurityTest extends TestCase
         );
     }
 
-        /**
+    /**
      * Garante a compatibilidade do CORS com
      * atualizacoes autenticadas da API.
      */
@@ -152,11 +152,9 @@ class CorsSecurityTest extends TestCase
             [
                 'Origin' => 'http://127.0.0.1:5500',
 
-                'Access-Control-Request-Method' =>
-                    'PATCH',
+                'Access-Control-Request-Method' => 'PATCH',
 
-                'Access-Control-Request-Headers' =>
-                    'content-type, x-xsrf-token, authorization',
+                'Access-Control-Request-Headers' => 'content-type, x-xsrf-token, authorization',
             ]
         );
 
@@ -214,7 +212,7 @@ class CorsSecurityTest extends TestCase
         $this->assertNotContains('*', $cabecalhos);
     }
 
-        /**
+    /**
      * Impede que o CORS autorize metodos
      * ausentes da configuracao.
      */
@@ -226,8 +224,7 @@ class CorsSecurityTest extends TestCase
             [
                 'Origin' => 'http://127.0.0.1:5500',
 
-                'Access-Control-Request-Method' =>
-                    'TRACE',
+                'Access-Control-Request-Method' => 'TRACE',
             ]
         );
 
@@ -254,7 +251,7 @@ class CorsSecurityTest extends TestCase
         );
     }
 
-        /**
+    /**
      * Impede que o CORS autorize cabecalhos
      * ausentes da configuracao.
      */
@@ -266,11 +263,9 @@ class CorsSecurityTest extends TestCase
             [
                 'Origin' => 'http://127.0.0.1:5500',
 
-                'Access-Control-Request-Method' =>
-                    'POST',
+                'Access-Control-Request-Method' => 'POST',
 
-                'Access-Control-Request-Headers' =>
-                    'x-teste-interno',
+                'Access-Control-Request-Headers' => 'x-teste-interno',
             ]
         );
 
@@ -297,7 +292,7 @@ class CorsSecurityTest extends TestCase
         );
     }
 
-        /**
+    /**
      * Garante que requisicoes comuns tambem
      * respeitem as origens autorizadas.
      */

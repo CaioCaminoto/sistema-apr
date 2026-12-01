@@ -205,178 +205,177 @@ class TokenIssuanceSecurityTest extends TestCase
     }
 
     /**
- * Garante que o cadastro tambem emite tokens
- * com expiracao individual.
- */
-public function test_token_emitido_no_cadastro_possui_expiracao(): void
-{
-    $this->travelTo(now()->startOfSecond());
+     * Garante que o cadastro tambem emite tokens
+     * com expiracao individual.
+     */
+    public function test_token_emitido_no_cadastro_possui_expiracao(): void
+    {
+        $this->travelTo(now()->startOfSecond());
 
-    try {
-        $response = $this->postJson('/api/register', [
-            'name' => 'Usuario de Teste',
-            'email' => 'cadastro@example.com',
-            'password' => self::SENHA,
-        ]);
-
-        $response
-            ->assertCreated()
-            ->assertJsonPath('tipo_autenticacao', 'bearer')
-            ->assertJsonStructure([
-                'user',
-                'token',
+        try {
+            $response = $this->postJson('/api/register', [
+                'name' => 'Usuario de Teste',
+                'email' => 'cadastro@example.com',
+                'password' => self::SENHA,
             ]);
 
-        $user = User::query()
-            ->where('email', 'cadastro@example.com')
-            ->firstOrFail();
+            $response
+                ->assertCreated()
+                ->assertJsonPath('tipo_autenticacao', 'bearer')
+                ->assertJsonStructure([
+                    'user',
+                    'token',
+                ]);
 
-        $token = $user->tokens()->sole();
+            $user = User::query()
+                ->where('email', 'cadastro@example.com')
+                ->firstOrFail();
 
-        // Confirma que o cadastro define a expiracao.
-        $this->assertNotNull(
-            $token->expires_at
-        );
+            $token = $user->tokens()->sole();
 
-        // Confirma que respeita o prazo configurado.
-        $this->assertSame(
-            now()
-                ->addMinutes(
-                    (int) config('sanctum.expiration')
+            // Confirma que o cadastro define a expiracao.
+            $this->assertNotNull(
+                $token->expires_at
+            );
+
+            // Confirma que respeita o prazo configurado.
+            $this->assertSame(
+                now()
+                    ->addMinutes(
+                        (int) config('sanctum.expiration')
+                    )
+                    ->getTimestamp(),
+                $token->expires_at->getTimestamp()
+            );
+        } finally {
+            $this->travelBack();
+        }
+    }
+
+    /**
+     * A ampliacao da expiracao global nao deve
+     * prolongar a validade individual de tokens antigos.
+     */
+    public function test_aumento_do_prazo_global_nao_prolonga_token(): void
+    {
+        $this->travelTo(now()->startOfSecond());
+
+        try {
+            $user = $this->criarUsuario();
+
+            // Emite um token com validade de 120 minutos.
+            $response = $this->postJson('/api/login', [
+                'email' => $user->email,
+                'password' => self::SENHA,
+            ]);
+
+            $response
+                ->assertOk()
+                ->assertJsonStructure(['token']);
+
+            $tokenPublico = $response->json('token');
+
+            $token = $user->tokens()->sole();
+
+            $this->assertNotNull($token->expires_at);
+
+            $expiracaoOriginal = $token
+                ->expires_at
+                ->getTimestamp();
+
+            // Simula uma ampliacao do prazo global.
+            config([
+                'sanctum.expiration' => 240,
+            ]);
+
+            // Recarrega os guards com a nova configuracao.
+            app('auth')->forgetGuards();
+
+            // Avanca o relogio em 121 minutos.
+            $this->travel(121)->minutes();
+
+            // O token ainda estaria dentro do novo
+            // prazo global de 240 minutos.
+            $this->assertTrue(
+                $token->created_at->gt(
+                    now()->subMinutes(240)
                 )
-                ->getTimestamp(),
-            $token->expires_at->getTimestamp()
-        );
-    } finally {
-        $this->travelBack();
+            );
+
+            // Entretanto, sua validade individual venceu.
+            $this->withToken($tokenPublico)
+                ->getJson('/api/user')
+                ->assertUnauthorized();
+
+            $token->refresh();
+
+            // A expiracao original deve ser preservada.
+            $this->assertSame(
+                $expiracaoOriginal,
+                $token->expires_at->getTimestamp()
+            );
+        } finally {
+            $this->travelBack();
+        }
     }
-}
 
-/**
- * A ampliacao da expiracao global nao deve
- * prolongar a validade individual de tokens antigos.
- */
-public function test_aumento_do_prazo_global_nao_prolonga_token(): void
-{
-    $this->travelTo(now()->startOfSecond());
+    /**
+     * O logout de um usuario nao deve revogar
+     * tokens pertencentes a outros usuarios.
+     */
+    public function test_logout_preserva_tokens_de_outro_usuario(): void
+    {
+        $primeiroUsuario = $this->criarUsuario();
 
-    try {
-        $user = $this->criarUsuario();
+        $segundoUsuario = $this->criarUsuario();
 
-        // Emite um token com validade de 120 minutos.
-        $response = $this->postJson('/api/login', [
-            'email' => $user->email,
-            'password' => self::SENHA,
+        $primeiroToken = $primeiroUsuario->createToken(
+            'primeira-sessao',
+            ['*'],
+            now()->addMinutes(120)
+        );
+
+        $segundoToken = $segundoUsuario->createToken(
+            'segunda-sessao',
+            ['*'],
+            now()->addMinutes(120)
+        );
+
+        // Realiza o logout do primeiro usuario.
+        $this->withToken($primeiroToken->plainTextToken)
+            ->postJson('/api/logout')
+            ->assertOk();
+
+        // Somente o token utilizado deve ser revogado.
+        $this->assertDatabaseMissing(
+            'personal_access_tokens',
+            [
+                'id' => $primeiroToken->accessToken->id,
+            ]
+        );
+
+        // O token do segundo usuario deve permanecer.
+        $this->assertDatabaseHas(
+            'personal_access_tokens',
+            [
+                'id' => $segundoToken->accessToken->id,
+                'tokenable_id' => $segundoUsuario->id,
+                'tokenable_type' => $segundoUsuario->getMorphClass(),
+            ]
+        );
+
+        $this->assertDatabaseCount(
+            'personal_access_tokens',
+            1
+        );
+
+        // Confirma que nenhum usuario foi excluido.
+        $this->assertDatabaseHas('users', [
+            'id' => $primeiroUsuario->id,
         ]);
 
-        $response
-            ->assertOk()
-            ->assertJsonStructure(['token']);
-
-        $tokenPublico = $response->json('token');
-
-        $token = $user->tokens()->sole();
-
-        $this->assertNotNull($token->expires_at);
-
-        $expiracaoOriginal = $token
-            ->expires_at
-            ->getTimestamp();
-
-        // Simula uma ampliacao do prazo global.
-        config([
-            'sanctum.expiration' => 240,
+        $this->assertDatabaseHas('users', [
+            'id' => $segundoUsuario->id,
         ]);
-
-        // Recarrega os guards com a nova configuracao.
-        app('auth')->forgetGuards();
-
-        // Avanca o relogio em 121 minutos.
-        $this->travel(121)->minutes();
-
-        // O token ainda estaria dentro do novo
-        // prazo global de 240 minutos.
-        $this->assertTrue(
-            $token->created_at->gt(
-                now()->subMinutes(240)
-            )
-        );
-
-        // Entretanto, sua validade individual venceu.
-        $this->withToken($tokenPublico)
-            ->getJson('/api/user')
-            ->assertUnauthorized();
-
-        $token->refresh();
-
-        // A expiracao original deve ser preservada.
-        $this->assertSame(
-            $expiracaoOriginal,
-            $token->expires_at->getTimestamp()
-        );
-    } finally {
-        $this->travelBack();
     }
-}
-
-/**
- * O logout de um usuario nao deve revogar
- * tokens pertencentes a outros usuarios.
- */
-public function test_logout_preserva_tokens_de_outro_usuario(): void
-{
-    $primeiroUsuario = $this->criarUsuario();
-
-    $segundoUsuario = $this->criarUsuario();
-
-    $primeiroToken = $primeiroUsuario->createToken(
-        'primeira-sessao',
-        ['*'],
-        now()->addMinutes(120)
-    );
-
-    $segundoToken = $segundoUsuario->createToken(
-        'segunda-sessao',
-        ['*'],
-        now()->addMinutes(120)
-    );
-
-    // Realiza o logout do primeiro usuario.
-    $this->withToken($primeiroToken->plainTextToken)
-        ->postJson('/api/logout')
-        ->assertOk();
-
-    // Somente o token utilizado deve ser revogado.
-    $this->assertDatabaseMissing(
-        'personal_access_tokens',
-        [
-            'id' => $primeiroToken->accessToken->id,
-        ]
-    );
-
-    // O token do segundo usuario deve permanecer.
-    $this->assertDatabaseHas(
-        'personal_access_tokens',
-        [
-            'id' => $segundoToken->accessToken->id,
-            'tokenable_id' => $segundoUsuario->id,
-            'tokenable_type' => $segundoUsuario->getMorphClass(),
-        ]
-    );
-
-    $this->assertDatabaseCount(
-        'personal_access_tokens',
-        1
-    );
-
-    // Confirma que nenhum usuario foi excluido.
-    $this->assertDatabaseHas('users', [
-        'id' => $primeiroUsuario->id,
-    ]);
-
-    $this->assertDatabaseHas('users', [
-        'id' => $segundoUsuario->id,
-    ]);
-}
-
 }

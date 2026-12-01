@@ -1,3 +1,4 @@
+/* Reset e tipografia global */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -14,12 +15,14 @@
     --senai-grafite: #1f1f1f;
 }
 
+/* Estilos gerais da página */
 body {
     background-color: #f4f4f4;
     color: #1f2937;
     line-height: 1.5;
 }
 
+/* Cabeçalho institucional */
 .topbar {
     background-color: var(--senai-branco);
     color: var(--senai-grafite);
@@ -52,12 +55,24 @@ body {
     padding-left: 16px;
 }
 
+/* Responsividade do cabeçalho */
 @media (max-width: 640px) {
-    .topbar { flex-wrap: wrap; padding: 10px 14px; }
-    .logo-senai { height: 30px; }
-    .topbar h1 { font-size: 0.95rem; padding-left: 12px; }
+    .topbar {
+        flex-wrap: wrap;
+        padding: 10px 14px;
+    }
+
+    .logo-senai {
+        height: 30px;
+    }
+
+    .topbar h1 {
+        font-size: 0.95rem;
+        padding-left: 12px;
+    }
 }
 
+/* Estrutura e containers */
 .container {
     max-width: 1100px;
     margin: 24px auto;
@@ -72,6 +87,7 @@ body {
     margin-bottom: 20px;
 }
 
+/* Autenticação e abas */
 .auth-wrapper {
     max-width: 420px;
     margin: 60px auto;
@@ -100,6 +116,7 @@ body {
     border-bottom-color: var(--senai-vermelho);
 }
 
+/* Formulários */
 .form-group {
     margin-bottom: 14px;
 }
@@ -126,6 +143,7 @@ input:focus, select:focus, textarea:focus {
     box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.15);
 }
 
+/* Botões */
 .btn {
     display: inline-block;
     padding: 10px 16px;
@@ -158,12 +176,14 @@ input:focus, select:focus, textarea:focus {
     color: var(--senai-vermelho);
 }
 
+/* Títulos dos cards */
 .card h2 {
     color: var(--senai-grafite);
     border-left: 4px solid var(--senai-vermelho);
     padding-left: 10px;
 }
 
+/* Botões de exclusão e largura total */
 .btn-danger {
     background-color: var(--senai-grafite);
     color: var(--senai-branco);
@@ -177,6 +197,7 @@ input:focus, select:focus, textarea:focus {
     width: 100%;
 }
 
+/* Mensagens do sistema */
 .alerta {
     padding: 10px 12px;
     border-radius: 6px;
@@ -197,6 +218,7 @@ input:focus, select:focus, textarea:focus {
     display: block;
 }
 
+/* Utilitários de visibilidade */
 .hidden {
     display: none !important;
 }

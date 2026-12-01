@@ -136,11 +136,10 @@ class ModelCastingSecurityTest extends TestCase
      */
     public function test_data_de_verificacao_possui_cast(): void
     {
-        $usuario = new User();
+        $usuario = new User;
 
         $usuario->setRawAttributes([
-            'email_verified_at' =>
-                '2026-11-30 12:30:00',
+            'email_verified_at' => '2026-11-30 12:30:00',
         ]);
 
         $this->assertInstanceOf(
@@ -161,7 +160,7 @@ class ModelCastingSecurityTest extends TestCase
      */
     public function test_versao_da_apr_possui_cast_inteiro(): void
     {
-        $apr = new Apr();
+        $apr = new Apr;
 
         // Toda nova APR deve iniciar na versao 1.
         $this->assertSame(

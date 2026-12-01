@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Support\Facades\Log;
 use Monolog\Formatter\LineFormatter;
 use Monolog\Handler\TestHandler;
+use Monolog\LogRecord;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -15,7 +16,7 @@ class SanitizarExcecoesTest extends TestCase
      */
     private function configurarHandler(string $canal): TestHandler
     {
-        $handler = new TestHandler();
+        $handler = new TestHandler;
 
         Log::channel($canal)
             ->getLogger()
@@ -73,7 +74,7 @@ class SanitizarExcecoesTest extends TestCase
         );
 
         // Verifica tambem o registro formatado.
-        $conteudo = (new LineFormatter())->format(
+        $conteudo = (new LineFormatter)->format(
             $registro
         );
 
@@ -243,7 +244,7 @@ class SanitizarExcecoesTest extends TestCase
         ]);
 
         $registro = $handler->getRecords()[0];
-        $conteudo = (new LineFormatter())->format($registro);
+        $conteudo = (new LineFormatter)->format($registro);
 
         foreach (['SENHA_FICTICIA_06', 'TOKEN_FICTICIO_06',
             'CREDENCIAL_FICTICIA_06', 'COOKIE_FICTICIO_06'] as $segredo) {
@@ -278,7 +279,7 @@ class SanitizarExcecoesTest extends TestCase
         ]);
 
         $registro = $handler->getRecords()[0];
-        $conteudo = (new LineFormatter())->format($registro);
+        $conteudo = (new LineFormatter)->format($registro);
 
         foreach (range(1, 7) as $numero) {
             $this->assertStringNotContainsString(
@@ -306,7 +307,7 @@ class SanitizarExcecoesTest extends TestCase
         );
 
         $registro = $handler->getRecords()[0];
-        $conteudo = (new LineFormatter())->format($registro);
+        $conteudo = (new LineFormatter)->format($registro);
 
         $this->assertStringNotContainsString('SEGREDO_INTERPOLACAO_08', $conteudo);
         $this->assertStringContainsString('login', $registro->message);
@@ -348,7 +349,7 @@ class SanitizarExcecoesTest extends TestCase
         ]);
 
         $registro = $handler->getRecords()[0];
-        $conteudo = (new LineFormatter())->format($registro);
+        $conteudo = (new LineFormatter)->format($registro);
 
         $this->assertFalse(is_object($registro->context['objeto'] ?? null));
         $this->assertStringNotContainsString('SEGREDO_OBJETO_10', $conteudo);
@@ -363,7 +364,7 @@ class SanitizarExcecoesTest extends TestCase
         $handler = $this->configurarHandler('daily');
 
         Log::channel('daily')->getLogger()->pushProcessor(
-            static fn (\Monolog\LogRecord $record): \Monolog\LogRecord => $record->with(
+            static fn (LogRecord $record): LogRecord => $record->with(
                 extra: [
                     'token' => 'SEGREDO_EXTRA_11',
                     'operacao' => 'teste',
@@ -374,7 +375,7 @@ class SanitizarExcecoesTest extends TestCase
         Log::channel('daily')->warning('Operacao de teste.');
 
         $registro = $handler->getRecords()[0];
-        $conteudo = (new LineFormatter())->format($registro);
+        $conteudo = (new LineFormatter)->format($registro);
 
         $this->assertStringNotContainsString('SEGREDO_EXTRA_11', $conteudo);
         $this->assertSame('teste', $registro->extra['operacao']);

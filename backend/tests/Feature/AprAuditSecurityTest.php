@@ -49,7 +49,7 @@ class AprAuditSecurityTest extends TestCase
         ]);
 
         Log::forgetChannel('auditoria');
-        $handler = new TestHandler();
+        $handler = new TestHandler;
         Log::channel('auditoria')->getLogger()->setHandlers([$handler]);
 
         return $handler;
@@ -126,7 +126,7 @@ class AprAuditSecurityTest extends TestCase
         ], $registro->context);
         $this->assertSame([], $registro->extra);
 
-        $conteudo = (new LineFormatter())->format($registro);
+        $conteudo = (new LineFormatter)->format($registro);
         foreach ([
             'CLIENTE_FICTICIO_AUDIT_APR',
             'LOCAL_FICTICIO_AUDIT_APR',
@@ -150,6 +150,7 @@ class AprAuditSecurityTest extends TestCase
             $estado[$tabela] = DB::table($tabela)
                 ->orderBy('id')->get()->map(fn ($registro) => (array) $registro)->all();
         }
+
         return $estado;
     }
 
@@ -346,6 +347,7 @@ class AprAuditSecurityTest extends TestCase
         try {
             $model::$evento(function () use (&$executado): bool {
                 $executado = true;
+
                 return false;
             });
 

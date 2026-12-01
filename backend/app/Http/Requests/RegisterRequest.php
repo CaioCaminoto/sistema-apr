@@ -3,9 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Models\User;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Rules\SenhaCompativelComHash;
 
-class RegisterRequest extends FormRequest
+class RegisterRequest extends AutenticacaoRequest
 {
     /**
      * Permite o cadastro publico de usuarios.
@@ -13,20 +13,6 @@ class RegisterRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
-    }
-
-    /**
-     * Normaliza o e-mail antes da validacao.
-     */
-    protected function prepareForValidation(): void
-    {
-        $email = $this->input('email');
-
-        if (is_string($email)) {
-            $this->merge([
-                'email' => strtolower(trim($email, ' ')),
-            ]);
-        }
     }
 
     /**
@@ -54,10 +40,7 @@ class RegisterRequest extends FormRequest
                 function ($attribute, $value, $fail) {
 
                     $emailExistente = User::query()
-                        ->whereRaw(
-                            'LOWER(TRIM(email)) = LOWER(TRIM(?))',
-                            [$value]
-                        )
+                        ->emailEquivalente($value)
                         ->exists();
 
                     if ($emailExistente) {
@@ -73,25 +56,7 @@ class RegisterRequest extends FormRequest
                 'min:15',
                 'max:64',
 
-                function ($attribute, $value, $fail) {
-
-                    if (str_contains($value, "\0")) {
-                        $fail(
-                            'A senha possui caracteres invalidos.'
-                        );
-
-                        return;
-                    }
-
-                    if (
-                        config('hashing.driver', 'bcrypt') === 'bcrypt'
-                        && strlen($value) > 72
-                    ) {
-                        $fail(
-                            'A senha ultrapassa o limite de 72 bytes.'
-                        );
-                    }
-                },
+                new SenhaCompativelComHash,
             ],
 
             // Impede a escolha de privilegios.
@@ -108,44 +73,31 @@ class RegisterRequest extends FormRequest
     {
         return [
 
-            'name.required' =>
-                'Informe seu nome completo.',
+            'name.required' => 'Informe seu nome completo.',
 
-            'name.string' =>
-                'O nome deve ser um texto.',
+            'name.string' => 'O nome deve ser um texto.',
 
-            'name.max' =>
-                'O nome deve possuir no maximo 255 caracteres.',
+            'name.max' => 'O nome deve possuir no maximo 255 caracteres.',
 
-            'name.not_regex' =>
-                'O nome possui caracteres invalidos.',
+            'name.not_regex' => 'O nome possui caracteres invalidos.',
 
-            'email.required' =>
-                'Informe seu e-mail.',
+            'email.required' => 'Informe seu e-mail.',
 
-            'email.string' =>
-                'O e-mail deve ser um texto.',
+            'email.string' => 'O e-mail deve ser um texto.',
 
-            'email.email' =>
-                'Informe um e-mail valido.',
+            'email.email' => 'Informe um e-mail valido.',
 
-            'email.max' =>
-                'O e-mail deve possuir no maximo 255 caracteres.',
+            'email.max' => 'O e-mail deve possuir no maximo 255 caracteres.',
 
-            'password.required' =>
-                'Informe uma senha.',
+            'password.required' => 'Informe uma senha.',
 
-            'password.string' =>
-                'A senha deve ser um texto.',
+            'password.string' => 'A senha deve ser um texto.',
 
-            'password.min' =>
-                'A senha deve possuir pelo menos 15 caracteres.',
+            'password.min' => 'A senha deve possuir pelo menos 15 caracteres.',
 
-            'password.max' =>
-                'A senha deve possuir no maximo 64 caracteres.',
+            'password.max' => 'A senha deve possuir no maximo 64 caracteres.',
 
-            'role.missing' =>
-                'Nao e permitido definir o perfil de acesso.',
+            'role.missing' => 'Nao e permitido definir o perfil de acesso.',
         ];
     }
 }

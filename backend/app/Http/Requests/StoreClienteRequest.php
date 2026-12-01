@@ -150,77 +150,53 @@ class StoreClienteRequest extends FormRequest
     {
         return [
 
-            'nome.required' =>
-                'Informe o nome do cliente.',
+            'nome.required' => 'Informe o nome do cliente.',
 
-            'nome.max' =>
-                'O nome deve possuir ate 255 caracteres.',
+            'nome.max' => 'O nome deve possuir ate 255 caracteres.',
 
-            'endereco.required' =>
-                'Informe o endereco do cliente.',
+            'endereco.required' => 'Informe o endereco do cliente.',
 
-            'endereco.max' =>
-                'O endereco deve possuir ate 255 caracteres.',
+            'endereco.max' => 'O endereco deve possuir ate 255 caracteres.',
 
-            'numero.required' =>
-                'Informe o numero do endereco.',
+            'numero.required' => 'Informe o numero do endereco.',
 
-            'numero.max' =>
-                'O numero deve possuir ate 20 caracteres.',
+            'numero.max' => 'O numero deve possuir ate 20 caracteres.',
 
-            'complemento.max' =>
-                'O complemento deve possuir ate 255 caracteres.',
+            'complemento.max' => 'O complemento deve possuir ate 255 caracteres.',
 
-            'bairro.required' =>
-                'Informe o bairro.',
+            'bairro.required' => 'Informe o bairro.',
 
-            'bairro.max' =>
-                'O bairro deve possuir ate 255 caracteres.',
+            'bairro.max' => 'O bairro deve possuir ate 255 caracteres.',
 
-            'cidade.required' =>
-                'Informe a cidade.',
+            'cidade.required' => 'Informe a cidade.',
 
-            'cidade.max' =>
-                'A cidade deve possuir ate 255 caracteres.',
+            'cidade.max' => 'A cidade deve possuir ate 255 caracteres.',
 
-            'estado.required' =>
-                'Informe o estado.',
+            'estado.required' => 'Informe o estado.',
 
-            'estado.size' =>
-                'O estado deve possuir uma sigla de dois caracteres.',
+            'estado.size' => 'O estado deve possuir uma sigla de dois caracteres.',
 
-            'estado.in' =>
-                'Informe uma unidade federativa brasileira valida.',
+            'estado.in' => 'Informe uma unidade federativa brasileira valida.',
 
-            'tel_residencial.max' =>
-                'O telefone residencial deve possuir ate 20 caracteres.',
+            'tel_residencial.max' => 'O telefone residencial deve possuir ate 20 caracteres.',
 
-            'tel_residencial.regex' =>
-                'Informe um telefone residencial valido.',
+            'tel_residencial.regex' => 'Informe um telefone residencial valido.',
 
-            'tel_celular.required' =>
-                'Informe o telefone celular.',
+            'tel_celular.required' => 'Informe o telefone celular.',
 
-            'tel_celular.max' =>
-                'O telefone celular deve possuir ate 20 caracteres.',
+            'tel_celular.max' => 'O telefone celular deve possuir ate 20 caracteres.',
 
-            'tel_celular.regex' =>
-                'Informe um telefone celular valido.',
+            'tel_celular.regex' => 'Informe um telefone celular valido.',
 
-            'email.required' =>
-                'Informe o e-mail do cliente.',
+            'email.required' => 'Informe o e-mail do cliente.',
 
-            'email.email' =>
-                'Informe um e-mail valido.',
+            'email.email' => 'Informe um e-mail valido.',
 
-            'email.max' =>
-                'O e-mail deve possuir ate 255 caracteres.',
+            'email.max' => 'O e-mail deve possuir ate 255 caracteres.',
 
-            'string' =>
-                'O campo :attribute deve ser um texto.',
+            'string' => 'O campo :attribute deve ser um texto.',
 
-            'not_regex' =>
-                'O campo :attribute possui caracteres invalidos.',
+            'not_regex' => 'O campo :attribute possui caracteres invalidos.',
 
         ];
     }

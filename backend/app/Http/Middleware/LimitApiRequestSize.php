@@ -28,7 +28,7 @@ class LimitApiRequestSize
     ): Response {
 
         // Nao interfere nas demais rotas da aplicacao.
-        if (!$request->is('api', 'api/*')) {
+        if (! $request->is('api', 'api/*')) {
             return $next($request);
         }
 
@@ -70,8 +70,7 @@ class LimitApiRequestSize
     private function respostaLimiteExcedido(): Response
     {
         return response()->json([
-            'message' =>
-                'O tamanho da requisicao excede o limite permitido.',
+            'message' => 'O tamanho da requisicao excede o limite permitido.',
         ], 413);
     }
 }
