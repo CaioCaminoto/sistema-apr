@@ -277,9 +277,19 @@ function alternarFormularioApr() {
 
     if (!user || redirecionando) return;
 
-    document
-        .getElementById('secao-nova-apr')
-        .classList.toggle('hidden');
+    const formulario = document.getElementById('secao-nova-apr');
+    const estavaFechado = formulario.classList.contains('hidden');
+
+    if (estavaFechado) {
+        formulario.classList.remove('hidden');
+        document.getElementById('btn-fechar-apr').focus({ preventScroll: true });
+        formulario.scrollIntoView({ behavior: 'auto', block: 'start' });
+    } else {
+        formulario.classList.add('hidden');
+        document.getElementById('btn-nova-apr').focus({ preventScroll: true });
+        document.getElementById('secao-lista-aprs')
+            .scrollIntoView({ behavior: 'auto', block: 'start' });
+    }
 
 }
 

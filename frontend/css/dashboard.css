@@ -1,149 +1,70 @@
-/* Ações do cabeçalho */
-.header-actions {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
+/* Cabeçalho e áreas do painel */
+.header-actions { display: flex; align-items: center; gap: 12px; min-width: 0; }
+#nome-aluno { color: var(--texto-suave); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+#secao-lista-aprs > .bloco-topo:first-child,
+#secao-nova-apr > .bloco-topo:first-child { padding-bottom: 22px; margin-bottom: 24px; border-bottom: 1px solid var(--borda); }
+.grid-2, .grid-3 { display: grid; gap: 18px; align-items: start; }
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-3 { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); }
+.bloco-topo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.bloco-topo h2, .bloco-topo h3 { min-width: 0; }
+.bloco-item { background: #f9fafc; border: 1px solid var(--borda); border-radius: 12px; padding: clamp(14px, 2vw, 22px); margin-bottom: 18px; }
+.bloco-item > .bloco-topo { padding-bottom: 12px; border-bottom: 1px solid var(--borda); }
+.bloco-item > .bloco-topo strong { font-size: 1rem; }
+.btn-sm { min-height: 40px; padding: 8px 12px; font-size: .86rem; }
 
-/* Grids dos formulários */
-.grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-}
+/* Catálogos e histórico */
+.catalogo-box, .historico-box { border-radius: 12px; padding: clamp(14px, 2vw, 20px); margin-bottom: 20px; }
+.catalogo-box { background: var(--senai-vermelho-claro); border: 1px solid #edc7cf; }
+.catalogo-box label { color: #8d172a; }
+.catalogo-box p { margin-bottom: 12px; }
+.catalogo-box small, .historico-box small { display: block; margin-top: 8px; font-weight: 400; color: var(--texto-suave); }
+.catalogo-box label > input, .catalogo-box label > select { margin-top: 7px; }
+.catalogo-box svg { vertical-align: -.15em; margin-right: 4px; }
+.historico-box { background: #f0f5fa; border: 1px solid #d1deeb; }
+#resultado-busca-aprs { font-weight: 600; }
+#secao-lista-aprs > .grid-2 { padding: 16px; border: 1px solid var(--borda); background: #f9fafc; border-radius: 12px; margin-bottom: 16px; }
+#secao-lista-aprs > .grid-2 .form-group { margin-bottom: 0; }
 
-.grid-3 {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    gap: 14px;
+/* Tabela: rolagem contida, não na página inteira */
+#lista-aprs { overflow-x: auto; max-width: 100%; border-radius: 10px; }
+#lista-aprs table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; margin: 0; }
+#lista-aprs th, #lista-aprs td { padding: 14px 12px; text-align: left; font-size: .9rem; border-bottom: 1px solid #e1e6ee; vertical-align: middle; overflow-wrap: anywhere; }
+#lista-aprs th { background: #edf1f6; color: #364153; font-weight: 700; }
+#lista-aprs th:first-child { border-top-left-radius: 10px; }
+#lista-aprs th:last-child { border-top-right-radius: 10px; }
+#lista-aprs tbody tr:hover { background: #f8fafc; }
+#lista-aprs td:first-child { font-weight: 700; color: #9f0d25; white-space: nowrap; }
+/* Preserve códigos, datas e ações em uma única linha. */
+#lista-aprs th:nth-child(2), #lista-aprs td:nth-child(2) {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    min-width: 110px;
 }
+#lista-aprs td.acoes-tabela { white-space: nowrap; }
+#secao-nova-apr, #secao-lista-aprs { scroll-margin-top: 16px; }
+.acoes-tabela .btn + .btn { margin-left: 6px; }
+.apr-lista-vazia, .apr-lista-erro { padding: 24px 16px; border: 1px dashed var(--borda); border-radius: 10px; text-align: center; color: var(--texto-suave); }
+.apr-lista-erro { color: #991b1b; background: #fff1f2; }
 
-/* Blocos de etapas e executantes */
-.bloco-item {
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    padding: 16px;
-    margin-bottom: 14px;
-    background-color: #f9fafb;
-}
-
-.bloco-topo {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-}
-
-/* Catálogo de riscos */
-.catalogo-box {
-    background-color: var(--senai-vermelho-claro);
-    border: 1px solid #ffc4c4;
-    padding: 10px 12px;
-    border-radius: 6px;
-    margin-bottom: 12px;
-}
-
-.catalogo-box label {
-    color: var(--senai-vermelho-escuro);
-}
-
-/* Histórico de APRs */
-.historico-box {
-    background-color: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    padding: 14px;
-    border-radius: 6px;
-    margin-bottom: 18px;
-}
-
-.historico-box select {
-    width: 100%;
-}
-
-.historico-box small {
-    display: block;
-    margin-top: 8px;
-    color: #4b5563;
-}
-
-/* Tabelas e ações */
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 10px;
-}
-
-th, td {
-    border-bottom: 1px solid #e5e7eb;
-    padding: 10px 8px;
-    text-align: left;
-    font-size: 0.92rem;
-}
-
-th {
-    background-color: var(--senai-grafite);
-    color: var(--senai-branco);
-    font-weight: 600;
-}
-
-.acoes-tabela {
-    display: flex;
-    gap: 8px;
-}
-
-.btn-sm {
-    padding: 6px 10px;
-    font-size: 0.85rem;
-}
-
-/* Cadastro rápido de cliente */
-.sub-card {
-    border: 1px dashed #9ca3af;
-    padding: 16px;
-    border-radius: 6px;
-    margin-top: 10px;
-    margin-bottom: 16px;
-    background-color: #f9fafb;
-}
-
-/* Responsividade dos grids */
+/* Cadastro e formulário */
+.sub-card { background: #f9fafc; border: 1px dashed #aeb9c7; border-radius: 12px; padding: 20px; margin: 12px 0 20px; }
+.apr-cliente-linha { display: flex; align-items: stretch; gap: 10px; }
+.apr-cliente-linha select { flex: 1; }
+.apr-cliente-linha .btn { flex-shrink: 0; }
+.apr-cliente-titulo { margin-bottom: 6px; }
+.apr-cliente-ajuda { color: var(--texto-suave); font-size: .88rem; margin-bottom: 18px; }
+.apr-separador { margin: 28px 0; border: 0; border-top: 1px solid var(--borda); }
+.apr-form-acoes { display: flex; justify-content: flex-end; padding-top: 18px; margin-top: 24px; border-top: 1px solid var(--borda); }
 @media (max-width: 768px) {
-    .grid-2, .grid-3 {
-        grid-template-columns: 1fr;
-    }
+    .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+    .header-actions { flex-wrap: wrap; }
+    .apr-cliente-linha { flex-direction: column; }
+    .apr-form-acoes .btn { width: 100%; }
+    #secao-lista-aprs > .grid-2 { padding: 12px; }
 }
-
-/* Estilos antes definidos no HTML e no JavaScript. */
-.apr-cliente-linha {
-    display: flex;
-    gap: 10px;
-}
-
-.apr-cliente-titulo {
-    margin-bottom: 4px;
-}
-
-.apr-cliente-ajuda {
-    font-size: 0.85rem;
-    color: #6b7280;
-    margin-bottom: 12px;
-}
-
-.apr-separador {
-    margin: 20px 0;
-    border: 0;
-    border-top: 1px solid #e5e7eb;
-}
-
-.apr-form-acoes {
-    margin-top: 20px;
-    text-align: right;
-}
-
-.apr-lista-vazia {
-    color: #6b7280;
-}
-
-.apr-lista-erro {
-    color: #dc2626;
+@media (max-width: 480px) {
+    #secao-lista-aprs > .bloco-topo:first-child .btn { width: 100%; }
+    .header-actions { width: 100%; justify-content: space-between; }
+    .bloco-topo { align-items: flex-start; }
 }
