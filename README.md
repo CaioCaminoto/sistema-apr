@@ -1805,10 +1805,10 @@ Projeto desenvolvido em equipe no curso técnico de Desenvolvimento de Sistemas 
 | Autor | GitHub |
 |---|---|
 | Caio Martins Marcellino | [![GitHub](https://img.shields.io/badge/GitHub-caiomarcellino11-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/caiomarcellino11) |
-| Felipe Rua | A adicionar <!-- GitHub de Felipe Rua --> |
-| Caio Araujo | A adicionar <!-- GitHub de Caio Araujo --> |
-| Gabriel da Costa | A adicionar <!-- GitHub de Gabriel da Costa --> |
-| Davi | A adicionar <!-- GitHub de Davi --> |
+| Felipe Rua | [![GitHub](https://img.shields.io/badge/GitHub-Ferua2010-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/Ferua2010) |
+| Caio Araujo | [![GitHub](https://img.shields.io/badge/GitHub-CaioCaminoto-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/CaioCaminoto) |
+| Gabriel da Costa | [![GitHub](https://img.shields.io/badge/GitHub-GabrielFernandes2009-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/GabrielFernandes2009) |
+| Davi | [![GitHub](https://img.shields.io/badge/GitHub-davizanquin--coder-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/davizanquin-coder) |
 
 ### Instituição
 
